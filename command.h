@@ -4,6 +4,7 @@
 #include <array>
 #include <vector>
 #include <cstdint>
+#include <string>
 #include <memory>
 
 class CommandField
@@ -83,7 +84,7 @@ public:
         : CommandField(name, defaultValue, value)
     {}
 
-    BooleanCommandField(std::string name, std::uint64_t defaultValue)
+    BooleanCommandField(std::string name, std::uint64_t defaultValue=0)
         : CommandField(name, defaultValue)
     {}
 
@@ -115,7 +116,7 @@ public:
 template <int CommandFieldCount>
 class Command
 {
-private:
+protected:
     std::array<std::shared_ptr<CommandField>, CommandFieldCount> m_fields;
 public:
     int fieldCount() const { return CommandFieldCount; }
