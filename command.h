@@ -16,11 +16,12 @@ public:
     };
 private:
     std::string m_name;
+    bool m_enabled;
     std::uint64_t m_defaultValue;
     std::uint64_t m_value;
 public:
     CommandField(std::string name, std::uint64_t defaultValue=0, std::uint64_t value=defaultValue)
-        : m_name(name), m_defaultValue(defaultValue), m_value(value)
+        : m_name(name), m_enabled(true), m_defaultValue(defaultValue), m_value(value)
     {}
 
     std::string name() const {
@@ -29,6 +30,14 @@ public:
 
     std::uint64_t value() const {
         return m_value;
+    }
+
+    bool enabled() const {
+        return m_enabled;
+    }
+
+    void enable(bool enabled=true) {
+        m_enabled = enabled;
     }
 
     void setValue(std::uint64_t newValue) {
@@ -47,7 +56,7 @@ class NumericCommandField : public CommandField
 {
 public:
     NumericCommandField(std::string name, std::uint64_t defaultValue=0, std::uint64_t value=defaultValue)
-        : m_name(name), m_defaultValue(defaultValue), m_value(value)
+        : CommandField(name, defaultValue, value)
     {}
 
     virtual Type type() const override final {
@@ -63,7 +72,7 @@ class BooleanCommandField : public CommandField
 {
 public:
     BooleanCommandField(std::string name, std::uint64_t defaultValue=0, std::uint64_t value=defaultValue)
-        : m_name(name), m_defaultValue(defaultValue), m_value(value)
+        : CommandField(name, defaultValue, value)
     {}
 
     virtual Type type() const override final {
@@ -79,7 +88,7 @@ class MnemonicCommandField : public CommandField
 {
 public:
     MnemonicCommandField(std::string name, std::uint64_t defaultValue=0, std::uint64_t value=defaultValue)
-        : m_name(name), m_defaultValue(defaultValue), m_value(value)
+        : CommandField(name, defaultValue, value)
     {}
 
     virtual Type type() const override {
