@@ -53,7 +53,7 @@ public:
     virtual std::shared_ptr<PinGroup> addPins(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value) {
         throw std::runtime_error("you cannot add a series of pins to single pin");
     }
-    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue=false) {
+    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue) {
         return addPin(name, defaultValue, defaultValue);
     }
     virtual std::shared_ptr<PinGroup> addPins(std::string name, int width, std::uint64_t defaultValue) {
@@ -72,7 +72,8 @@ public:
         if (width < 1)
             return;
 
-        for (std::uint64_t mask = 1 << (width - 1); mask; mask >>= 1) {
+        for (int i = 0; i < width; i++) {
+            std::uint64_t mask = (1 << width);
             addPin("", defaultValue&mask, value&mask);
         }
     }
@@ -113,7 +114,8 @@ public:
     virtual void setValue(std::uint64_t newValue) {
         std::uint64_t mask = 0;
 
-        for (std::shared_ptr<SinglePin> pin : m_pins) {
+        for (auto iter = m_pins.rbegin(); iter != m_pins.rend(); iter++) {
+            auto pin = *iter;
             mask = (1 << pin->width()) - 1;
             pin->setValue(newValue & mask);
             newValue >>= pin->width();
@@ -137,7 +139,8 @@ public:
 
         std::shared_ptr<PinGroup> pinGroup(new PinGroup(name));
 
-        for (std::uint64_t mask = 1 << (width - 1); mask; mask >>= 1) {
+        for (int i = 0; i < width; i++) {
+            std::uint64_t mask = (1 << width);
             pinGroup->addPin("", defaultValue&mask, value&mask);
         }
 
