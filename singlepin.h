@@ -53,7 +53,7 @@ public:
     virtual std::shared_ptr<PinGroup> addPins(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value) {
         throw std::runtime_error("you cannot add a series of pins to single pin");
     }
-    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue) {
+    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue=false) {
         return addPin(name, defaultValue, defaultValue);
     }
     virtual std::shared_ptr<PinGroup> addPins(std::string name, int width, std::uint64_t defaultValue) {

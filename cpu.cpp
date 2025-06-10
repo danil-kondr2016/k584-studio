@@ -22,18 +22,18 @@ MicroprocessorUnit::MicroprocessorUnit()
     m_DO = std::make_shared<PinGroup>("ШВ", 16, 0, 0);
     m_DA = std::make_shared<PinGroup>("ША", 16, 0, 0);
     m_OutFlags = std::make_shared<PinGroup>("Выходные флаги");
-    m_CO3 = m_OutFlags->addPin("ПАЛУ3");
-    m_CO2 = m_OutFlags->addPin("ПАЛУ2");
-    m_CO1 = m_OutFlags->addPin("ПАЛУ1");
-    m_CO0 = m_OutFlags->addPin("ПАЛУ0");
-    m_INV_WRLFT = m_OutFlags->addPin("!СДЛ1", true);
-    m_INV_WRRT = m_OutFlags->addPin("!СДП1", true);
-    m_INV_XWRLFT = m_OutFlags->addPin("!СДЛ2", true);
-    m_INV_XWRRT = m_OutFlags->addPin("!СДП2", true);
-    m_XWR0 = m_OutFlags->addPin("РРР0");
-    m_XWR3 = m_OutFlags->addPin("РРР3");
-    m_A15 = m_OutFlags->addPin("A15");
-    m_B15 = m_OutFlags->addPin("B15");
+    m_CO3 = m_OutFlags->addPin("ПАЛУ3", false, false);
+    m_CO2 = m_OutFlags->addPin("ПАЛУ2", false, false);
+    m_CO1 = m_OutFlags->addPin("ПАЛУ1", false, false);
+    m_CO0 = m_OutFlags->addPin("ПАЛУ0", false, false);
+    m_INV_WRLFT = m_OutFlags->addPin("!СДЛ1", true, true);
+    m_INV_WRRT = m_OutFlags->addPin("!СДП1", true, true);
+    m_INV_XWRLFT = m_OutFlags->addPin("!СДЛ2", true, true);
+    m_INV_XWRRT = m_OutFlags->addPin("!СДП2", true, true);
+    m_XWR0 = m_OutFlags->addPin("РРР0", false, false);
+    m_XWR3 = m_OutFlags->addPin("РРР3", false, false);
+    m_A15 = m_OutFlags->addPin("A15", false, false);
+    m_B15 = m_OutFlags->addPin("B15", false, false);
 }
 
 void MicroprocessorUnit::execute()
@@ -123,22 +123,25 @@ void MicroprocessorUnit::adc(
     bool carry = m_CarryIn->value();
     bool ci = carry;
 
-    A = getArgument(var);
+    A = getArgument(arg1);
     if (inverseArg1)
         A = (~A) & 0xFFFF;
 
-    B = getArgument(var);
+    B = getArgument(arg2);
     if (inverseArg2)
         B = (~B) & 0xFFFF;
-
-    auto carries[] = {m_CO0, m_CO1, m_CO2, m_CO3};
 
     for (int i = 0; i < 4; i++) {
         unsigned A_section = (A >> (i * 4)) & 0xF;
         unsigned B_section = (B >> (i * 4)) & 0xF;
 
         carry = ((A_section + B_section + (carry ? 1 : 0)) >> 4 & 1) != 0;
-        carries[i]->setValue(carry);
+        switch (i) {
+        case 0: m_CO0->setValue(carry); break;
+        case 1: m_CO1->setValue(carry); break;
+        case 2: m_CO2->setValue(carry); break;
+        case 3: m_CO3->setValue(carry); break;
+        }
     }
 
     V = (A + B + (ci ? 1 : 0)) & 0xFFFF;
@@ -154,11 +157,11 @@ void MicroprocessorUnit::logic_and(
 {
     std::uint64_t A, B, V;
 
-    A = getArgument(var);
+    A = getArgument(arg1);
     if (inverseArg1)
         A = (~A) & 0xFFFF;
 
-    B = getArgument(var);
+    B = getArgument(arg2);
     if (inverseArg2)
         B = (~B) & 0xFFFF;
 
@@ -176,11 +179,11 @@ void MicroprocessorUnit::logic_or(
 {
     std::uint64_t A, B, V;
 
-    A = getArgument(var);
+    A = getArgument(arg1);
     if (inverseArg1)
         A = (~A) & 0xFFFF;
 
-    B = getArgument(var);
+    B = getArgument(arg2);
     if (inverseArg2)
         B = (~B) & 0xFFFF;
 
@@ -196,8 +199,8 @@ void MicroprocessorUnit::logic_xor(
 {
     std::uint64_t A, B, V;
 
-    A = getArgument(var);
-    B = getArgument(var);
+    A = getArgument(arg1);
+    B = getArgument(arg2);
 
     V = A ^ B;
     if (inverseResult) V = (~V) & 0xFFFF;
@@ -211,9 +214,7 @@ void MicroprocessorUnit::shift(
     bool old_sign)
 {
     using OP = CPUCommand::Nanoinstruction::Operation;
-    using WR = CPUCommand::Nanoinstruction::Variable::WR;
-    using XWR = CPUCommand::Nanoinstruction::Variable::XWR;
-    using WR_XWR = CPUCommand::Nanoinstruction::Variable::WR_XWR;
+    using VAR = CPUCommand::Nanoinstruction::Variable;
 
     int bit, sign;
     std::uint64_t A, B, V;
@@ -231,7 +232,7 @@ void MicroprocessorUnit::shift(
     case OP::LSL:
         m_INV_WRLFT->setValue(!sign);
         A <<= 1;
-        if (var == WR_XWR) {
+        if (var == VAR::WR_XWR) {
             bit = (B & 0x8000) ? 1 : 0;
             m_INV_XWRLFT->setValue(!bit);
             m_INV_WRRT->setValue(!bit);
@@ -244,7 +245,7 @@ void MicroprocessorUnit::shift(
         bit = A & 1;
         A >>= 1;
         m_INV_WRRT->setValue(!bit);
-        if (var == WR_XWR) {
+        if (var == VAR::WR_XWR) {
             m_INV_XWRLFT->setValue(!bit);
             m_INV_XWRRT->setValue(!(B & 1));
             B >>= 1;
@@ -255,7 +256,7 @@ void MicroprocessorUnit::shift(
     case OP::ASL:
         m_INV_WRLFT->setValue(!sign);
         A <<= 1;
-        if (var == WR_XWR) {
+        if (var == VAR::WR_XWR) {
             if (m_P0->value()) {
                 bit = (B >> 15) & 1;
             }
@@ -281,7 +282,7 @@ void MicroprocessorUnit::shift(
         A >>= 1;
         A = (A & 0x7FFF) | (old_sign ? 0x8000 : 0x0000);
         m_INV_WRRT->setValue(!bit);
-        if (var == WR_XWR) {
+        if (var == VAR::WR_XWR) {
             if (m_P0->value()) {
                 m_INV_XWRRT->setValue(!(B & 1));
                 m_INV_XWRLFT->setValue(!bit);
@@ -299,12 +300,12 @@ void MicroprocessorUnit::shift(
 
         break;
     case OP::RSL:
-        if (var == WR) {
+        if (var == VAR::WR) {
             A = (A << 1) | sign;
             m_INV_WRLFT->setValue(!sign);
             m_INV_WRRT->setValue(!sign);
         }
-        else if (var == WR_XWR) {
+        else if (var == VAR::WR_XWR) {
             bit = (B & 0x8000) >> 15;
             A = (A << 1) | bit;
             B = (B << 1) | sign;
@@ -314,13 +315,13 @@ void MicroprocessorUnit::shift(
         }
         break;
     case OP::RSR:
-        if (var == WR) {
+        if (var == VAR::WR) {
             bit = A & 1;
             A = (A >> 1) | (bit << 15);
             m_INV_WRLFT->setValue(!bit);
             m_INV_WRRT->setValue(!bit);
         }
-        else if (var == WR_XWR) {
+        else if (var == VAR::WR_XWR) {
             sign = (B & 1) << 15;
             bit = (A & 1) << 15;
 
@@ -329,12 +330,12 @@ void MicroprocessorUnit::shift(
 
             m_INV_WRRT->setValue(!bit);
             m_INV_XWRLFT->setValue(!bit);
-            m_INV_XWRRT->setvalue(!sign);
+            m_INV_XWRRT->setValue(!sign);
             m_INV_WRLFT->setValue(!sign);
         }
         break;
     }
 
-    setOutput(WR, A);
-    setOutput(XWR, B);
+    setOutput(VAR::WR, A);
+    setOutput(VAR::XWR, B);
 }
