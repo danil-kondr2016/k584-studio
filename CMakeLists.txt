@@ -27,6 +27,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         command.h
         register.h
         device.h
+        cpu.h cpu.cpp
         cpucommand.h
         cpucommand.cpp
     )
