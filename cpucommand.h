@@ -83,15 +83,7 @@ public:
     class NanoinstructionTable : public std::array<Nanoinstruction, 512>
     {
     private:
-        void alu(InstructionDescription &descr);
-        void sum(InstructionDescription &descr);
-        void set(InstructionDescription &descr);
-        void lsl(InstructionDescription &descr);
-        void lsr(InstructionDescription &descr);
-        void asl(InstructionDescription &descr);
-        void asr(InstructionDescription &descr);
-        void rsl(InstructionDescription &descr);
-        void rsr(InstructionDescription &descr);
+        void generateNanoinstruction(InstructionDescription &descr);
     public:
         NanoinstructionTable(InstructionDescriptionTable &table);
     };

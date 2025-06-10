@@ -77,35 +77,7 @@ CPUCommand::NanoinstructionTable::NanoinstructionTable(InstructionDescriptionTab
             }
         }
 
-        switch (descr.operation) {
-        case Operation::ALU:
-            alu(descr);
-            break;
-        case Operation::SUM:
-            sum(descr);
-            break;
-        case Operation::SET:
-            set(descr);
-            break;
-        case Operation::LSL:
-            lsl(descr);
-            break;
-        case Operation::LSR:
-            lsr(descr);
-            break;
-        case Operation::ASL:
-            asl(descr);
-            break;
-        case Operation::ASR:
-            asr(descr);
-            break;
-        case Operation::RSL:
-            rsl(descr);
-            break;
-        case Operation::RSR:
-            rsr(descr);
-            break;
-        }
+        generateNanoinstruction(descr);
     }
 }
 
@@ -131,9 +103,7 @@ static const CPUCommand::Nanoinstruction::Variable var_regs[8] = {
     CPUCommand::Nanoinstruction::Variable::RF7,
 };
 
-// TODO: дедупликация кода
-
-void CPUCommand::NanoinstructionTable::alu(InstructionDescription &descr)
+void CPUCommand::NanoinstructionTable::generateNanoinstruction(InstructionDescription &descr)
 {
     bool reg = false;
 
@@ -147,12 +117,25 @@ void CPUCommand::NanoinstructionTable::alu(InstructionDescription &descr)
     Nanoinstruction::Variable var;
     Nanoinstruction::Argument arg1, arg2;
 
+    Nanoinstruction::Operation op;
+    switch (descr.operation) {
+    case Operation::SET: op = Nanoinstruction::Operation::SET; break;
+    case Operation::SUM: op = Nanoinstruction::Operation::SUM; break;
+    case Operation::LSL: op = Nanoinstruction::Operation::LSL; break;
+    case Operation::LSR: op = Nanoinstruction::Operation::LSR; break;
+    case Operation::ASL: op = Nanoinstruction::Operation::ASL; break;
+    case Operation::ASR: op = Nanoinstruction::Operation::ASR; break;
+    case Operation::RSL: op = Nanoinstruction::Operation::RSL; break;
+    case Operation::RSR: op = Nanoinstruction::Operation::RSR; break;
+    }
+
     for (int r = 0; r < (reg?8:1); r++) {
         switch (descr.target) {
         case Variable::REG: var = var_regs[r]; break;
         case Variable::WR:  var = Nanoinstruction::Variable::WR; break;
         case Variable::XWR: var = Nanoinstruction::Variable::XWR; break;
         case Variable::DO:  var = Nanoinstruction::Variable::DO; break;
+        case Variable::WR_XWR: var = Nanoinstruction::Variable::WR_XWR; break;
         }
 
         switch (descr.arg1) {
@@ -171,354 +154,139 @@ void CPUCommand::NanoinstructionTable::alu(InstructionDescription &descr)
         case Argument::DI:   arg2 = Nanoinstruction::Argument::DI; break;
         }
 
-        for (int i = 0; i < 16; i++) {
-            unsigned instruction_index = descr.bit_value | (i << 5) | (reg ? (r & 7) : 0);
-            at(instruction_index).wr_to_da = descr.wr_to_da;
-            switch (i) {
-            case 0: /* V := !C */
-                at(instruction_index).operation = Nanoinstruction::Operation::SET_NC;
-                at(instruction_index).target = var;
-                break;
-            case 1: /* V := B - A - 1 + C */
-                at(instruction_index).operation = Nanoinstruction::Operation::ADD;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg2;
-                at(instruction_index).arg2 = arg1;
-                at(instruction_index).inv_arg2 = true;
-                break;
-            case 2: /* V := A - B - 1 + C */
-                at(instruction_index).operation = Nanoinstruction::Operation::ADD;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                at(instruction_index).inv_arg2 = true;
-                break;
-            case 3: /* V := A + B + C */
-                at(instruction_index).operation = Nanoinstruction::Operation::ADD;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                break;
-            case 4: /* V := B + C */
-                at(instruction_index).operation = Nanoinstruction::Operation::ADD;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg2;
-                at(instruction_index).inv_arg1 = false;
-                break;
-            case 5: /* V := !B + C */
-                at(instruction_index).operation = Nanoinstruction::Operation::ADD;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg2;
-                at(instruction_index).inv_arg1 = true;
-                break;
-            case 6: /* V := A + C */
-                at(instruction_index).operation = Nanoinstruction::Operation::ADD;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).inv_arg1 = false;
-                break;
-            case 7: /* V := !A + C */
-                at(instruction_index).operation = Nanoinstruction::Operation::ADD;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).inv_arg1 = true;
-                break;
-            case 8: /* V := A and B */
-                at(instruction_index).operation = Nanoinstruction::Operation::AND;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                break;
-            case 9: /* V := A xor B */
-                at(instruction_index).operation = Nanoinstruction::Operation::XOR;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                break;
-            case 10: /* V := !(A xor B) */
-                at(instruction_index).operation = Nanoinstruction::Operation::NXOR;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                break;
-            case 11: /* V := !A and B */
-                at(instruction_index).operation = Nanoinstruction::Operation::AND;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                at(instruction_index).inv_arg1 = true;
-                break;
-            case 12: /* V := A and !B */
-                at(instruction_index).operation = Nanoinstruction::Operation::AND;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                at(instruction_index).inv_arg2 = true;
-                break;
-            case 13: /* V := A or !B */
-                at(instruction_index).operation = Nanoinstruction::Operation::OR;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                at(instruction_index).inv_arg2 = true;
-                break;
-            case 14: /* V := !A or B */
-                at(instruction_index).operation = Nanoinstruction::Operation::OR;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                at(instruction_index).inv_arg1 = true;
-                break;
-            case 15: /* V := A or B */
-                at(instruction_index).operation = Nanoinstruction::Operation::OR;
-                at(instruction_index).target = var;
-                at(instruction_index).arg1 = arg1;
-                at(instruction_index).arg2 = arg2;
-                break;
+        unsigned instruction_index = 0;
+
+        switch (descr.operation) {
+        case Operation::ALU:
+            for (int i = 0; i < 16; i++) {
+                unsigned instruction_index = descr.bit_value | (i << 5) | (reg ? (r & 7) : 0);
+                at(instruction_index).wr_to_da = descr.wr_to_da;
+                switch (i) {
+                case 0: /* V := !C */
+                    at(instruction_index).operation = Nanoinstruction::Operation::SET_NC;
+                    at(instruction_index).target = var;
+                    break;
+                case 1: /* V := B - A - 1 + C */
+                    at(instruction_index).operation = Nanoinstruction::Operation::ADD;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg2;
+                    at(instruction_index).arg2 = arg1;
+                    at(instruction_index).inv_arg2 = true;
+                    break;
+                case 2: /* V := A - B - 1 + C */
+                    at(instruction_index).operation = Nanoinstruction::Operation::ADD;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    at(instruction_index).inv_arg2 = true;
+                    break;
+                case 3: /* V := A + B + C */
+                    at(instruction_index).operation = Nanoinstruction::Operation::ADD;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    break;
+                case 4: /* V := B + C */
+                    at(instruction_index).operation = Nanoinstruction::Operation::ADD;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg2;
+                    at(instruction_index).inv_arg1 = false;
+                    break;
+                case 5: /* V := !B + C */
+                    at(instruction_index).operation = Nanoinstruction::Operation::ADD;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg2;
+                    at(instruction_index).inv_arg1 = true;
+                    break;
+                case 6: /* V := A + C */
+                    at(instruction_index).operation = Nanoinstruction::Operation::ADD;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).inv_arg1 = false;
+                    break;
+                case 7: /* V := !A + C */
+                    at(instruction_index).operation = Nanoinstruction::Operation::ADD;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).inv_arg1 = true;
+                    break;
+                case 8: /* V := A and B */
+                    at(instruction_index).operation = Nanoinstruction::Operation::AND;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    break;
+                case 9: /* V := A xor B */
+                    at(instruction_index).operation = Nanoinstruction::Operation::XOR;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    break;
+                case 10: /* V := !(A xor B) */
+                    at(instruction_index).operation = Nanoinstruction::Operation::NXOR;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    break;
+                case 11: /* V := !A and B */
+                    at(instruction_index).operation = Nanoinstruction::Operation::AND;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    at(instruction_index).inv_arg1 = true;
+                    break;
+                case 12: /* V := A and !B */
+                    at(instruction_index).operation = Nanoinstruction::Operation::AND;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    at(instruction_index).inv_arg2 = true;
+                    break;
+                case 13: /* V := A or !B */
+                    at(instruction_index).operation = Nanoinstruction::Operation::OR;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    at(instruction_index).inv_arg2 = true;
+                    break;
+                case 14: /* V := !A or B */
+                    at(instruction_index).operation = Nanoinstruction::Operation::OR;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    at(instruction_index).inv_arg1 = true;
+                    break;
+                case 15: /* V := A or B */
+                    at(instruction_index).operation = Nanoinstruction::Operation::OR;
+                    at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
+                    break;
+                }
             }
+            break;
+        case Operation::SUM:
+        case Operation::SET:
+        case Operation::LSR:
+        case Operation::LSL:
+        case Operation::ASL:
+        case Operation::ASR:
+        case Operation::RSL:
+        case Operation::RSR:
+            instruction_index = descr.bit_value | (reg ? (r & 7) : 0);
+            at(instruction_index).wr_to_da = descr.wr_to_da;
+            at(instruction_index).operation = op;
+            at(instruction_index).target = var;
+            at(instruction_index).arg1 = arg1;
+            at(instruction_index).arg2 = arg2;
+            at(instruction_index).inv_arg1 = descr.inv_arg1;
+            at(instruction_index).inv_arg2 = descr.inv_arg2;
+            break;
         }
+
+
+
     }
-}
-
-void CPUCommand::NanoinstructionTable::sum(InstructionDescription &descr)
-{
-    bool reg = false;
-
-    if (descr.target == Variable::REG)
-        reg = true;
-    if (descr.arg1 == Argument::REG)
-        reg = true;
-    if (descr.arg2 == Argument::REG)
-        reg = true;
-
-
-    Nanoinstruction::Variable var;
-    Nanoinstruction::Argument arg1, arg2;
-
-    for (int r = 0; r < (reg?8:1); r++) {
-        switch (descr.target) {
-        case Variable::REG: var = var_regs[r]; break;
-        case Variable::WR:  var = Nanoinstruction::Variable::WR; break;
-        case Variable::XWR: var = Nanoinstruction::Variable::XWR; break;
-        case Variable::DO:  var = Nanoinstruction::Variable::DO; break;
-        }
-
-        switch (descr.arg1) {
-        case Argument::NONE: arg1 = Nanoinstruction::Argument::NONE; break;
-        case Argument::REG:  arg1 = arg_regs[r]; break;
-        case Argument::WR:   arg1 = Nanoinstruction::Argument::WR; break;
-        case Argument::XWR:  arg1 = Nanoinstruction::Argument::XWR; break;
-        case Argument::DI:   arg1 = Nanoinstruction::Argument::DI; break;
-        }
-
-        switch (descr.arg2) {
-        case Argument::NONE: arg2 = Nanoinstruction::Argument::NONE; break;
-        case Argument::REG:  arg2 = arg_regs[r]; break;
-        case Argument::WR:   arg2 = Nanoinstruction::Argument::WR; break;
-        case Argument::XWR:  arg2 = Nanoinstruction::Argument::XWR; break;
-        case Argument::DI:   arg2 = Nanoinstruction::Argument::DI; break;
-        }
-
-        unsigned instruction_index = descr.bit_value | (reg ? (r & 7) : 0);
-        at(instruction_index).wr_to_da = descr.wr_to_da;
-        at(instruction_index).operation = Nanoinstruction::Operation::SUM;
-        at(instruction_index).target = var;
-        at(instruction_index).arg1 = arg1;
-        at(instruction_index).arg2 = arg2;
-    }
-}
-
-void CPUCommand::NanoinstructionTable::set(InstructionDescription &descr)
-{
-    bool reg = false;
-
-    if (descr.target == Variable::REG)
-        reg = true;
-    if (descr.arg1 == Argument::REG)
-        reg = true;
-    if (descr.arg2 == Argument::REG)
-        reg = true;
-
-    Nanoinstruction::Variable var;
-    Nanoinstruction::Argument arg1, arg2;
-
-    for (int r = 0; r < (reg?8:1); r++) {
-        switch (descr.target) {
-        case Variable::REG: var = var_regs[r]; break;
-        case Variable::WR:  var = Nanoinstruction::Variable::WR; break;
-        case Variable::XWR: var = Nanoinstruction::Variable::XWR; break;
-        case Variable::DO:  var = Nanoinstruction::Variable::DO; break;
-        }
-
-        switch (descr.arg1) {
-        case Argument::NONE: arg1 = Nanoinstruction::Argument::NONE; break;
-        case Argument::REG:  arg1 = arg_regs[r]; break;
-        case Argument::WR:   arg1 = Nanoinstruction::Argument::WR; break;
-        case Argument::XWR:  arg1 = Nanoinstruction::Argument::XWR; break;
-        case Argument::DI:   arg1 = Nanoinstruction::Argument::DI; break;
-        }
-
-        switch (descr.arg2) {
-        case Argument::NONE: arg2 = Nanoinstruction::Argument::NONE; break;
-        case Argument::REG:  arg2 = arg_regs[r]; break;
-        case Argument::WR:   arg2 = Nanoinstruction::Argument::WR; break;
-        case Argument::XWR:  arg2 = Nanoinstruction::Argument::XWR; break;
-        case Argument::DI:   arg2 = Nanoinstruction::Argument::DI; break;
-        }
-
-        unsigned instruction_index = descr.bit_value | (reg ? (r & 7) : 0);
-        at(instruction_index).wr_to_da = descr.wr_to_da;
-        at(instruction_index).operation = Nanoinstruction::Operation::SET;
-        at(instruction_index).target = var;
-        at(instruction_index).arg1 = arg1;
-        at(instruction_index).arg2 = arg2;
-    }
-}
-
-void CPUCommand::NanoinstructionTable::lsl(InstructionDescription &descr)
-{
-    unsigned instruction_index = descr.bit_value;
-    at(instruction_index).wr_to_da = descr.wr_to_da;
-
-    if (descr.target == Variable::WR)
-        at(instruction_index).target = Nanoinstruction::Variable::WR;
-    else if (descr.target == Variable::WR_XWR)
-        at(instruction_index).target = Nanoinstruction::Variable::WR_XWR;
-
-    at(instruction_index).operation = Nanoinstruction::Operation::LSL;
-    at(instruction_index).arg1 = Nanoinstruction::Argument::WR;
-}
-
-void CPUCommand::NanoinstructionTable::lsr(InstructionDescription &descr)
-{
-    unsigned instruction_index = descr.bit_value;
-    at(instruction_index).wr_to_da = descr.wr_to_da;
-
-    if (descr.target == Variable::WR)
-        at(instruction_index).target = Nanoinstruction::Variable::WR;
-    else if (descr.target == Variable::WR_XWR)
-        at(instruction_index).target = Nanoinstruction::Variable::WR_XWR;
-
-    at(instruction_index).operation = Nanoinstruction::Operation::LSR;
-    at(instruction_index).arg1 = Nanoinstruction::Argument::WR;
-}
-
-void CPUCommand::NanoinstructionTable::asl(InstructionDescription &descr)
-{
-    unsigned instruction_index = descr.bit_value;
-    at(instruction_index).wr_to_da = descr.wr_to_da;
-
-    if (descr.target == Variable::WR)
-        at(instruction_index).target = Nanoinstruction::Variable::WR;
-    else if (descr.target == Variable::WR_XWR)
-        at(instruction_index).target = Nanoinstruction::Variable::WR_XWR;
-
-    at(instruction_index).operation = Nanoinstruction::Operation::ASL;
-    at(instruction_index).arg1 = Nanoinstruction::Argument::WR;
-}
-
-void CPUCommand::NanoinstructionTable::asr(InstructionDescription &descr)
-{
-    bool reg = false;
-
-    if (descr.arg1 == Argument::REG)
-        reg = true;
-    if (descr.arg2 == Argument::REG)
-        reg = true;
-
-    Nanoinstruction::Variable var;
-    Nanoinstruction::Argument arg1, arg2;
-
-    for (int r = 0; r < (reg?8:1); r++) {
-        switch (descr.target) {
-        case Variable::WR:  var = Nanoinstruction::Variable::WR; break;
-        case Variable::WR_XWR: var = Nanoinstruction::Variable::WR_XWR; break;
-        }
-
-        switch (descr.arg1) {
-        case Argument::NONE: arg1 = Nanoinstruction::Argument::NONE; break;
-        case Argument::REG:  arg1 = arg_regs[r]; break;
-        case Argument::WR:   arg1 = Nanoinstruction::Argument::WR; break;
-        case Argument::XWR:  arg1 = Nanoinstruction::Argument::XWR; break;
-        case Argument::DI:   arg1 = Nanoinstruction::Argument::DI; break;
-        }
-
-        switch (descr.arg2) {
-        case Argument::NONE: arg2 = Nanoinstruction::Argument::NONE; break;
-        case Argument::REG:  arg2 = arg_regs[r]; break;
-        case Argument::WR:   arg2 = Nanoinstruction::Argument::WR; break;
-        case Argument::XWR:  arg2 = Nanoinstruction::Argument::XWR; break;
-        case Argument::DI:   arg2 = Nanoinstruction::Argument::DI; break;
-        }
-
-        unsigned instruction_index = descr.bit_value | (reg ? (r & 7) : 0);
-        at(instruction_index).wr_to_da = descr.wr_to_da;
-        at(instruction_index).operation = Nanoinstruction::Operation::ASR;
-        at(instruction_index).target = var;
-        at(instruction_index).arg1 = arg1;
-        at(instruction_index).arg2 = arg2;
-        at(instruction_index).inv_arg1 = descr.inv_arg1;
-        at(instruction_index).inv_arg2 = descr.inv_arg2;
-    }
-}
-
-void CPUCommand::NanoinstructionTable::rsl(InstructionDescription &descr)
-{
-    bool reg = false;
-
-    if (descr.arg1 == Argument::REG)
-        reg = true;
-    if (descr.arg2 == Argument::REG)
-        reg = true;
-
-    Nanoinstruction::Variable var;
-    Nanoinstruction::Argument arg1, arg2;
-
-    for (int r = 0; r < (reg?8:1); r++) {
-        switch (descr.target) {
-        case Variable::WR:  var = Nanoinstruction::Variable::WR; break;
-        case Variable::WR_XWR: var = Nanoinstruction::Variable::WR_XWR; break;
-        }
-
-        switch (descr.arg1) {
-        case Argument::NONE: arg1 = Nanoinstruction::Argument::NONE; break;
-        case Argument::REG:  arg1 = arg_regs[r]; break;
-        case Argument::WR:   arg1 = Nanoinstruction::Argument::WR; break;
-        case Argument::XWR:  arg1 = Nanoinstruction::Argument::XWR; break;
-        case Argument::DI:   arg1 = Nanoinstruction::Argument::DI; break;
-        }
-
-        switch (descr.arg2) {
-        case Argument::NONE: arg2 = Nanoinstruction::Argument::NONE; break;
-        case Argument::REG:  arg2 = arg_regs[r]; break;
-        case Argument::WR:   arg2 = Nanoinstruction::Argument::WR; break;
-        case Argument::XWR:  arg2 = Nanoinstruction::Argument::XWR; break;
-        case Argument::DI:   arg2 = Nanoinstruction::Argument::DI; break;
-        }
-
-        unsigned instruction_index = descr.bit_value | (reg ? (r & 7) : 0);
-        at(instruction_index).wr_to_da = descr.wr_to_da;
-        at(instruction_index).operation = Nanoinstruction::Operation::RSL;
-        at(instruction_index).target = var;
-        at(instruction_index).arg1 = arg1;
-        at(instruction_index).arg2 = arg2;
-        at(instruction_index).inv_arg1 = descr.inv_arg1;
-        at(instruction_index).inv_arg2 = descr.inv_arg2;
-    }
-}
-
-void CPUCommand::NanoinstructionTable::rsr(InstructionDescription &descr)
-{
-    unsigned instruction_index = descr.bit_value;
-    at(instruction_index).wr_to_da = descr.wr_to_da;
-
-    if (descr.target == Variable::WR)
-        at(instruction_index).target = Nanoinstruction::Variable::WR;
-    else if (descr.target == Variable::WR_XWR)
-        at(instruction_index).target = Nanoinstruction::Variable::WR_XWR;
-
-    at(instruction_index).operation = Nanoinstruction::Operation::RSR;
-    at(instruction_index).arg1 = Nanoinstruction::Argument::WR;
 }
 
 std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCarry, bool carry, bool formatRF, bool formatOp)
