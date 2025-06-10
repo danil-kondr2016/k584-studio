@@ -1,0 +1,24 @@
+#ifndef DEVICE_H
+#define DEVICE_H
+
+#include <string>
+#include <vector>
+#include <memory>
+#include <cstdint>
+
+#include "singlepin.h"
+#include "register.h"
+
+class Device
+{
+public:
+    virtual std::string name() const = 0;
+    virtual std::vector<std::shared_ptr<SinglePin>> inputs() const = 0;
+    virtual std::vector<std::shared_ptr<SinglePin>> outputs() const = 0;
+    virtual std::vector<std::shared_ptr<Register>> registers() const = 0;
+
+    virtual void execute() = 0;
+    virtual void reset() = 0;
+};
+
+#endif // DEVICE_H
