@@ -131,6 +131,8 @@ static const CPUCommand::Nanoinstruction::Variable var_regs[8] = {
     CPUCommand::Nanoinstruction::Variable::RF7,
 };
 
+// TODO: дедупликация кода
+
 void CPUCommand::NanoinstructionTable::alu(InstructionDescription &descr)
 {
     bool reg = false;
@@ -621,16 +623,13 @@ std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCar
 
                 if (instruction.inv_arg2) {
                     switch (instruction.operation) {
-                    case OP::AND:
-                    case OP::OR:
-                    case OP::XOR:
-                    case OP::NXOR:
-                        result += "!"; break;
                     case OP::ADD: case OP::SUM:
                     case OP::LSL: case OP::LSR:
                     case OP::ASL: case OP::ASR:
                     case OP::RSL: case OP::RSR:
                         result += " - "; break;
+                    default:
+                        result += "!"; break;
                     }
                 }
                 else {
@@ -653,6 +652,7 @@ std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCar
                 case OP::RSL: case OP::RSR:
                     if (instruction.inv_arg2)
                         result += " - 1";
+                    break;
                 }
             }
         }
