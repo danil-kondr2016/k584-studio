@@ -74,6 +74,9 @@ void MicroprocessorUnit::execute()
         adc(cmd.target, cmd.arg1, cmd.arg2, cmd.inv_arg1, cmd.inv_arg2);
         shift(cmd.operation, cmd.target, old_wr&0x8000);
         break;
+    case OP::SET:
+        setOutput(cmd.target, getArgument(cmd.arg1));
+        break;
     default:
         return;
     }
