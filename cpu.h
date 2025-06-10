@@ -135,6 +135,14 @@ public:
         m_OutFlags->reset();
         m_bufXWR = m_bufDA = 0;
     }
+
+    std::shared_ptr<PinGroup> command() {
+        return m_Command;
+    }
+
+    std::shared_ptr<SinglePin> carryIn() {
+        return m_CarryIn;
+    }
 };
 
 #endif // CPU_H
