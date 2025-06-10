@@ -14,14 +14,18 @@ public:
         Numeric,
         Mnemonics,
     };
-private:
+protected:
     std::string m_name;
     bool m_enabled;
     std::uint64_t m_defaultValue;
     std::uint64_t m_value;
 public:
-    CommandField(std::string name, std::uint64_t defaultValue=0, std::uint64_t value=defaultValue)
+    CommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
         : m_name(name), m_enabled(true), m_defaultValue(defaultValue), m_value(value)
+    {}
+
+    CommandField(std::string name, std::uint64_t defaultValue=0)
+        : m_name(name), m_enabled(true), m_defaultValue(defaultValue), m_value(defaultValue)
     {}
 
     std::string name() const {
@@ -55,8 +59,12 @@ public:
 class NumericCommandField : public CommandField
 {
 public:
-    NumericCommandField(std::string name, std::uint64_t defaultValue=0, std::uint64_t value=defaultValue)
+    NumericCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
         : CommandField(name, defaultValue, value)
+    {}
+
+    NumericCommandField(std::string name, std::uint64_t defaultValue=0)
+        : CommandField(name, defaultValue)
     {}
 
     virtual Type type() const override final {
@@ -71,8 +79,12 @@ public:
 class BooleanCommandField : public CommandField
 {
 public:
-    BooleanCommandField(std::string name, std::uint64_t defaultValue=0, std::uint64_t value=defaultValue)
+    BooleanCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
         : CommandField(name, defaultValue, value)
+    {}
+
+    BooleanCommandField(std::string name, std::uint64_t defaultValue)
+        : CommandField(name, defaultValue)
     {}
 
     virtual Type type() const override final {
@@ -87,8 +99,12 @@ public:
 class MnemonicCommandField : public CommandField
 {
 public:
-    MnemonicCommandField(std::string name, std::uint64_t defaultValue=0, std::uint64_t value=defaultValue)
+    MnemonicCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
         : CommandField(name, defaultValue, value)
+    {}
+
+    MnemonicCommandField(std::string name, std::uint64_t defaultValue)
+        : CommandField(name, defaultValue)
     {}
 
     virtual Type type() const override {

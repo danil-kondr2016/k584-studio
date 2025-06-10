@@ -11,8 +11,12 @@ private:
     std::uint64_t m_defaultValue;
     std::uint64_t m_value;
 public:
-    Register(std::string name, std::uint64_t defaultValue=0, std::uint64_t value=defaultValue)
+    Register(std::string name, std::uint64_t defaultValue, std::uint64_t value)
         : m_name(name), m_defaultValue(defaultValue), m_value(value)
+    {}
+
+    Register(std::string name, std::uint64_t defaultValue=0)
+        : m_name(name), m_defaultValue(defaultValue), m_value(defaultValue)
     {}
 
     std::string name() const {

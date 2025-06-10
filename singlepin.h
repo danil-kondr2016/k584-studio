@@ -15,8 +15,12 @@ private:
     bool m_defaultValue : 1;
     bool m_value        : 1;
 public:
-    SinglePin(std::string name, bool defaultValue, bool value=defaultValue)
+    SinglePin(std::string name, bool defaultValue, bool value)
         : m_name(name), m_defaultValue(defaultValue), m_value(value)
+    {}
+
+    SinglePin(std::string name, bool defaultValue=false)
+        : m_name(name), m_defaultValue(defaultValue), m_value(defaultValue)
     {}
 
     std::string name() const {
@@ -35,15 +39,21 @@ public:
         m_value = newValue != 0;
     }
 
-    virtual int width() const override {
+    virtual int width() const {
         return 1;
     }
 
-    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value=defaultValue) {
+    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value) {
         throw std::runtime_error("you cannot add a pin to single pin");
     }
-    virtual std::shared_ptr<SinglePin> addPins(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value=defaultValue) {
+    virtual std::shared_ptr<SinglePin> addPins(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value) {
         throw std::runtime_error("you cannot add a series of pins to single pin");
+    }
+    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue) {
+        return addPin(name, defaultValue, defaultValue);
+    }
+    virtual std::shared_ptr<SinglePin> addPins(std::string name, int width, std::uint64_t defaultValue) {
+        return addPins(name, width, defaultValue, defaultValue);
     }
 };
 
@@ -57,14 +67,14 @@ public:
     {}
 
     virtual void reset() override {
-        for (std::shared_ptr<SinglePin> &pin : m_pins)
+        for (std::shared_ptr<SinglePin> pin : m_pins)
             pin->reset();
     }
 
     virtual std::uint64_t value() const override {
         std::uint64_t result = 0;
 
-        for (std::shared_ptr<SinglePin> &pin : m_pins) {
+        for (std::shared_ptr<SinglePin> pin : m_pins) {
             result |= pin->value();
             result <<= pin->width();
         }
@@ -75,7 +85,7 @@ public:
     virtual int width() const override {
         int width = 0;
 
-        for (std::shared_ptr<SinglePin> &pin : m_pins) {
+        for (std::shared_ptr<SinglePin> pin : m_pins) {
             width += pin->width();
         }
 
@@ -85,14 +95,14 @@ public:
     virtual void setValue(std::uint64_t newValue) {
         std::uint64_t mask = 0;
 
-        for (std::shared_ptr<SinglePin> &pin : m_pins) {
+        for (std::shared_ptr<SinglePin> pin : m_pins) {
             mask = (1 << pin->width()) - 1;
             pin->setValue(newValue & mask);
             newValue >>= pin->width();
         }
     }
 
-    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value=defaultValue) {
+    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value) {
         if (width() + 1 > 64) {
             throw std::runtime_error("width of pin group should not exceed 64");
         }
@@ -102,7 +112,7 @@ public:
         return pin;
     }
 
-    virtual std::shared_ptr<SinglePin> addPins(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value=defaultValue) {
+    virtual std::shared_ptr<SinglePin> addPins(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value) {
         if (this->width() + width > 64) {
             throw std::runtime_error("width of pin group should not exceed 64");
         }
