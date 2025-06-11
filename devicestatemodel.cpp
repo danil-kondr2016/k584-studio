@@ -49,7 +49,7 @@ int DeviceStateModel::columnCount(const QModelIndex &parent) const
 
 QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
 {
-    if (role != Qt::DisplayRole && role != Qt::EditRole)
+    if (role != Qt::DisplayRole && role != Qt::EditRole && role != Qt::CheckStateRole)
         return QVariant();
 
     if (!index.isValid())
@@ -57,7 +57,10 @@ QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
 
     if (index.parent() == QModelIndex()) {
         int device = deviceId(index.internalId());
-        return QString::fromStdString(m_devices[device]->name());
+        if (role != Qt::CheckStateRole)
+            return QString::fromStdString(m_devices[device]->name());
+        else
+            return QVariant();
     }
 
     int parent_row = deviceId(index.internalId()); // номер строки-устройства
@@ -68,18 +71,35 @@ QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
     int first_registers = first_outputs + m_outputLists[parent_row].size();
     int size = first_registers + m_registerLists[parent_row].size();
 
+    if (role == Qt::CheckStateRole) {
+        if (index.column() != 1)
+            return QVariant();
+        if (first_inputs <= index_row && index_row < first_outputs) {
+            std::shared_ptr<SinglePin> input = m_inputLists[parent_row][index_row - first_inputs];
+            if (input->width() == 1)
+                return input->value() ? Qt::Checked : Qt::Unchecked;
+        }
+        else if (first_outputs <= index_row && index_row < first_registers) {
+            std::shared_ptr<SinglePin> output = m_outputLists[parent_row][index_row - first_outputs];
+            if (output->width() == 1)
+                return output->value() ? Qt::Checked : Qt::Unchecked;
+        }
+
+        return QVariant();
+    }
+
     if (first_inputs <= index_row && index_row < first_outputs) {
         std::shared_ptr<SinglePin> input = m_inputLists[parent_row][index_row - first_inputs];
         switch (index.column()) {
         case 0: return QString::fromStdString(input->name());
-        case 1: return input->value();
+        case 1: return input->width() > 1 ? input->value() : QVariant();
         }
     }
     else if (first_outputs <= index_row && index_row < first_registers) {
         std::shared_ptr<SinglePin> output = m_outputLists[parent_row][index_row - first_outputs];
         switch (index.column()) {
         case 0: return QString::fromStdString(output->name());
-        case 1: return output->value();
+        case 1: return output->width() > 1 ? output->value() : QVariant();
         }
     }
     else if (first_registers <= index_row && index_row < size) {
@@ -156,6 +176,24 @@ Qt::ItemFlags DeviceStateModel::flags(const QModelIndex &index) const
         return Qt::NoItemFlags;
 
     Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+
+    if (index.column() == 0)
+        return flags;
+
+    int device = deviceId(index.internalId());
+    if (deviceIdType(index.internalId()) == id_type::T_INPUT) {
+        int subDevice = subDeviceId(index.internalId());
+
+        if (m_inputLists[device][subDevice]->width() == 1)
+            flags |= Qt::ItemIsUserCheckable;
+    }
+
+    if (deviceIdType(index.internalId()) == id_type::T_OUTPUT) {
+        int subDevice = subDeviceId(index.internalId());
+
+        if (m_outputLists[device][subDevice]->width() == 1)
+            flags |= Qt::ItemIsUserCheckable;
+    }
 
     if (deviceIdType(index.internalId()) == id_type::T_REGISTER)
         flags |= Qt::ItemIsEditable;
