@@ -21,8 +21,10 @@ public:
     virtual std::string representation() const override;
 };
 
-class CPUCommand : public Command<2>
+class CPUCommand : public Command
 {
+private:
+    std::array<std::shared_ptr<CommandField>, 2> m_fields;
 public:
     struct Nanoinstruction {
         enum class Operation : std::uint8_t {
@@ -92,7 +94,20 @@ public:
     static const NanoinstructionTable lookup_table;
 
     CPUCommand();
-    virtual std::uint64_t commandWord() const = 0;
+    virtual int fieldCount() const override {
+        return m_fields.size();
+    }
+
+    virtual std::weak_ptr<CommandField> field(int index) override {
+        return m_fields[index];
+    }
+
+    virtual void reset() override {
+        for (std::shared_ptr<CommandField> field: m_fields)
+            field->reset();
+    }
+
+    virtual std::uint64_t commandWord() const;
 };
 
 

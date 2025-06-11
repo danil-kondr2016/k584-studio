@@ -113,22 +113,12 @@ public:
     }
 };
 
-template <int CommandFieldCount>
 class Command
 {
-protected:
-    std::array<std::shared_ptr<CommandField>, CommandFieldCount> m_fields;
 public:
-    int fieldCount() const { return CommandFieldCount; }
-    std::weak_ptr<CommandField> field(int index) {
-        return m_fields[index];
-    }
-
-    void reset() {
-        for (std::shared_ptr<CommandField> field: m_fields)
-            field->reset();
-    }
-
+    virtual int fieldCount() const = 0;
+    virtual std::weak_ptr<CommandField> field(int index) = 0;
+    virtual void reset() = 0;
     virtual std::uint64_t commandWord() const = 0;
 };
 

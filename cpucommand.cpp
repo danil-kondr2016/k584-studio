@@ -283,9 +283,6 @@ void CPUCommand::NanoinstructionTable::generateNanoinstruction(InstructionDescri
             at(instruction_index).inv_arg2 = descr.inv_arg2;
             break;
         }
-
-
-
     }
 }
 
