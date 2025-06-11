@@ -8,13 +8,15 @@
 #include <exception>
 #include <stdexcept>
 
+#include <QObject>
 #include <QDebug>
 
 class PinGroup;
 
-class SinglePin
+class SinglePin : public QObject
 {
-private:
+    Q_OBJECT
+
     std::string m_name;
     bool m_defaultValue : 1;
     bool m_value        : 1;
@@ -39,10 +41,6 @@ public:
         return m_value ? 1 : 0;
     }
 
-    virtual void setValue(std::uint64_t newValue) {
-        m_value = newValue != 0;
-    }
-
     virtual int width() const {
         return 1;
     }
@@ -59,11 +57,19 @@ public:
     virtual std::shared_ptr<PinGroup> addPins(std::string name, int width, std::uint64_t defaultValue) {
         return addPins(name, width, defaultValue, defaultValue);
     }
+public slots:
+    virtual void setValue(std::uint64_t newValue) {
+        m_value = newValue != 0;
+        emit valueChanged(m_value ? 1 : 0);
+    }
+signals:
+    void valueChanged(std::uint64_t newValue);
 };
 
 class PinGroup : public SinglePin
 {
-private:
+    Q_OBJECT
+
     std::vector<std::shared_ptr<SinglePin>> m_pins;
 public:
     PinGroup(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value)
@@ -111,17 +117,6 @@ public:
         return width;
     }
 
-    virtual void setValue(std::uint64_t newValue) {
-        std::uint64_t mask = 0;
-
-        for (auto iter = m_pins.rbegin(); iter != m_pins.rend(); iter++) {
-            auto pin = *iter;
-            mask = (1 << pin->width()) - 1;
-            pin->setValue(newValue & mask);
-            newValue >>= pin->width();
-        }
-    }
-
     virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value) {
         if (width() + 1 > 64) {
             throw std::runtime_error("width of pin group should not exceed 64");
@@ -146,6 +141,19 @@ public:
 
         m_pins.push_back(pinGroup);
         return pinGroup;
+    }
+public slots:
+    virtual void setValue(std::uint64_t newValue) {
+        std::uint64_t mask = 0;
+
+        for (auto iter = m_pins.rbegin(); iter != m_pins.rend(); iter++) {
+            auto pin = *iter;
+            mask = (1 << pin->width()) - 1;
+            pin->setValue(newValue & mask);
+            newValue >>= pin->width();
+        }
+
+        emit valueChanged(newValue);
     }
 };
 
