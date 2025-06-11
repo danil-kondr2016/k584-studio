@@ -149,3 +149,57 @@ QModelIndex DeviceStateModel::index(int row, int column, const QModelIndex &pare
 
     return createIndex(row, column, id);
 }
+
+Qt::ItemFlags DeviceStateModel::flags(const QModelIndex &index) const
+{
+    if (!index.isValid())
+        return Qt::NoItemFlags;
+
+    Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+
+    if (deviceIdType(index.internalId()) == id_type::T_REGISTER)
+        flags |= Qt::ItemIsEditable;
+
+    return flags;
+}
+
+bool DeviceStateModel::setData(const QModelIndex &index, const QVariant &value, int role)
+{
+    if (role != Qt::EditRole)
+        return false;
+
+    if (!index.isValid())
+        return false;
+
+    if (deviceIdType(index.internalId()) == id_type::T_NONE)
+        return false;
+
+    if (deviceIdType(index.internalId()) == id_type::T_DEVICE)
+        return false;
+
+    if (index.column() != 1)
+        return false;
+
+    int device = deviceId(index.internalId());
+    id_type type = deviceIdType(index.internalId());
+    int subDevice = subDeviceId(index.internalId());
+
+    bool ok;
+    qulonglong newValue;
+
+    switch (type) {
+    case id_type::T_INPUT:
+        return false;
+    case id_type::T_OUTPUT:
+        return false;
+    case id_type::T_REGISTER:
+        newValue = value.toULongLong(&ok);
+        if (!ok)
+            return false;
+        m_registerLists[device][subDevice]->setValue(newValue);
+        emit dataChanged(index, index);
+        break;
+    }
+
+    return true;
+}
