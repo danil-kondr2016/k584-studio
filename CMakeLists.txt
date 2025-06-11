@@ -30,6 +30,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         cpu.h cpu.cpp
         cpucommand.h
         cpucommand.cpp
+        devicestatemodel.h devicestatemodel.cpp
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET K584Emulator APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

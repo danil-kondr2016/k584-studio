@@ -2,6 +2,8 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "devicestatemodel.h"
+#include "cpu.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -19,5 +21,7 @@ public:
 
 private:
     Ui::MainWindow *ui;
+    DeviceStateModel *deviceStates;
+    std::shared_ptr<MicroprocessorUnit> cpu;
 };
 #endif // MAINWINDOW_H
