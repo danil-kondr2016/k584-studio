@@ -55,32 +55,29 @@ QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
     if (!index.isValid())
         return QVariant();
 
+    int device = deviceId(index.internalId());
+
     if (index.parent() == QModelIndex()) {
-        int device = deviceId(index.internalId());
+
         if (role != Qt::CheckStateRole)
             return QString::fromStdString(m_devices[device]->name());
         else
             return QVariant();
     }
 
-    int parent_row = deviceId(index.internalId()); // номер строки-устройства
-    int index_row = index.row();
-
-    int first_inputs = 0;
-    int first_outputs = first_inputs + m_inputLists[parent_row].size();
-    int first_registers = first_outputs + m_outputLists[parent_row].size();
-    int size = first_registers + m_registerLists[parent_row].size();
+    id_type type = deviceIdType(index.internalId());
+    int subDevice = subDeviceId(index.internalId());
 
     if (role == Qt::CheckStateRole) {
         if (index.column() != 1)
             return QVariant();
-        if (first_inputs <= index_row && index_row < first_outputs) {
-            std::shared_ptr<SinglePin> input = m_inputLists[parent_row][index_row - first_inputs];
+        if (type == id_type::T_INPUT) {
+            std::shared_ptr<SinglePin> input = m_inputLists[device][subDevice];
             if (input->width() == 1)
                 return input->value() ? Qt::Checked : Qt::Unchecked;
         }
-        else if (first_outputs <= index_row && index_row < first_registers) {
-            std::shared_ptr<SinglePin> output = m_outputLists[parent_row][index_row - first_outputs];
+        else if (type == id_type::T_OUTPUT) {
+            std::shared_ptr<SinglePin> output = m_outputLists[device][subDevice];
             if (output->width() == 1)
                 return output->value() ? Qt::Checked : Qt::Unchecked;
         }
@@ -88,22 +85,22 @@ QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
         return QVariant();
     }
 
-    if (first_inputs <= index_row && index_row < first_outputs) {
-        std::shared_ptr<SinglePin> input = m_inputLists[parent_row][index_row - first_inputs];
+    if (type == id_type::T_INPUT) {
+        std::shared_ptr<SinglePin> input = m_inputLists[device][subDevice];
         switch (index.column()) {
         case 0: return QString::fromStdString(input->name());
         case 1: return input->width() > 1 ? input->value() : QVariant();
         }
     }
-    else if (first_outputs <= index_row && index_row < first_registers) {
-        std::shared_ptr<SinglePin> output = m_outputLists[parent_row][index_row - first_outputs];
+    else if (type == id_type::T_OUTPUT) {
+        std::shared_ptr<SinglePin> output = m_outputLists[device][subDevice];
         switch (index.column()) {
         case 0: return QString::fromStdString(output->name());
         case 1: return output->width() > 1 ? output->value() : QVariant();
         }
     }
-    else if (first_registers <= index_row && index_row < size) {
-        std::shared_ptr<Register> reg = m_registerLists[parent_row][index_row - first_registers];
+    else if (type == id_type::T_REGISTER) {
+        std::shared_ptr<Register> reg = m_registerLists[device][subDevice];
         switch (index.column()) {
         case 0: return QString::fromStdString(reg->name());
         case 1: return reg->value();
