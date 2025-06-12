@@ -14,17 +14,20 @@
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QTreeView" name="treeView">
+   <widget class="QTreeView" name="stateTreeView">
     <property name="geometry">
      <rect>
-      <x>490</x>
+      <x>480</x>
       <y>10</y>
       <width>301</width>
-      <height>541</height>
+      <height>281</height>
      </rect>
     </property>
     <property name="alternatingRowColors">
      <bool>false</bool>
+    </property>
+    <property name="uniformRowHeights">
+     <bool>true</bool>
     </property>
     <attribute name="headerVisible">
      <bool>false</bool>
@@ -32,6 +35,16 @@
     <attribute name="headerCascadingSectionResizes">
      <bool>true</bool>
     </attribute>
+   </widget>
+   <widget class="QTreeView" name="cmdTreeView">
+    <property name="geometry">
+     <rect>
+      <x>480</x>
+      <y>300</y>
+      <width>301</width>
+      <height>241</height>
+     </rect>
+    </property>
    </widget>
   </widget>
   <widget class="QMenuBar" name="menubar">
