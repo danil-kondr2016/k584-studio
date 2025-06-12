@@ -7,6 +7,8 @@
 #include <string>
 #include <memory>
 
+#include "commandtree.h"
+
 class CommandField
 {
 public:
@@ -132,6 +134,8 @@ public:
     virtual std::uint64_t commandWord() const = 0;
     virtual int width() const = 0;
     virtual void setCommandWord(std::uint64_t word) = 0;
+
+    virtual std::shared_ptr<CommandTree> commandTree() const = 0;
 };
 
 #endif // COMMAND_H

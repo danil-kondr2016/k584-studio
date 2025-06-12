@@ -29,6 +29,7 @@ class CPUCommand : public Command
 {
 private:
     std::array<std::shared_ptr<CommandField>, 2> m_fields;
+    std::shared_ptr<CommandTree> m_commandTree;
 public:
     struct Nanoinstruction {
         enum class Operation : std::uint8_t {
@@ -115,10 +116,12 @@ public:
             field->reset();
     }
 
-    virtual std::uint64_t commandWord() const;
+    virtual std::uint64_t commandWord() const override;
 
-    virtual int width() const;
-    virtual void setCommandWord(std::uint64_t word);
+    virtual int width() const override;
+    virtual void setCommandWord(std::uint64_t word) override;
+
+    virtual std::shared_ptr<CommandTree> commandTree() const override;
 };
 
 
