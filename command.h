@@ -50,6 +50,7 @@ public:
     }
 
     virtual Type type() const = 0;
+    virtual int width() const = 0;
     virtual std::string representation() const = 0;
 
     virtual void reset() {
@@ -72,6 +73,10 @@ public:
         return Type::Numeric;
     }
 
+    virtual int width() const override final {
+        return -1;
+    }
+
     virtual std::string representation() const override final {
         return std::to_string(m_value);
     }
@@ -90,6 +95,10 @@ public:
 
     virtual Type type() const override final {
         return Type::Boolean;
+    }
+
+    virtual int width() const override final {
+        return 1;
     }
 
     virtual std::string representation() const override final {
