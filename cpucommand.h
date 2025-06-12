@@ -80,7 +80,11 @@ public:
 
     static const int instruction_kinds = 50;
 
-    using InstructionDescriptionTable = std::array<InstructionDescription, instruction_kinds>;
+    class InstructionDescriptionTable : public std::array<InstructionDescription, instruction_kinds>
+    {
+    public:
+        InstructionDescriptionTable(std::initializer_list<InstructionDescription> array);
+    };
 
     class NanoinstructionTable : public std::array<Nanoinstruction, 512>
     {

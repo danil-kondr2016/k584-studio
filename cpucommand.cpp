@@ -5,7 +5,7 @@ using Argument = CPUCommand::InstructionDescription::Argument;
 using Variable = CPUCommand::InstructionDescription::Variable;
 using InstructionDescription = CPUCommand::InstructionDescription;
 
-CPUCommand::InstructionDescriptionTable CPUCommand::instruction_set = {
+CPUCommand::InstructionDescriptionTable CPUCommand::instruction_set {
     // формат 1
     InstructionDescription{Operation::ALU, Argument::REG, Argument::WR,           Variable::REG,    false, false,  L"aaaa00rrr", true,      L"Операция над РОН и РР, результат в РОН"},                          //00
     InstructionDescription{Operation::ALU, Argument::REG, Argument::WR,           Variable::WR,     false, false,  L"aaaa01rrr", true,      L"Операция над РОН и РР, результат в РР"},                           //01
@@ -65,18 +65,26 @@ CPUCommand::InstructionDescriptionTable CPUCommand::instruction_set = {
 };
 const CPUCommand::NanoinstructionTable CPUCommand::lookup_table(CPUCommand::instruction_set);
 
+CPUCommand::InstructionDescriptionTable::InstructionDescriptionTable(std::initializer_list<InstructionDescription> array)
+{
+    int i = 0;
+
+    for (auto iter = array.begin(); iter != array.end(); iter++, i++) {
+        at(i) = *iter;
+        at(i).bit_mask = 0;
+        at(i).bit_value = 0;
+        for (int j = 0; j < 9; j++) {
+            if (at(i).bit_field[j] == L'0' || at(i).bit_field[j] == L'1') {
+                at(i).bit_value |= (at(i).bit_field[j] == L'1' ? 1 : 0) << (8 - j);
+                at(i).bit_mask |= 1 << (8 - j);
+            }
+        }
+    }
+}
+
 CPUCommand::NanoinstructionTable::NanoinstructionTable(InstructionDescriptionTable &table)
 {
     for (InstructionDescription &descr : table) {
-        descr.bit_mask = 0;
-        descr.bit_value = 0;
-        for (int j = 0; j < 9; j++) {
-            if (descr.bit_field[j] == L'0' || descr.bit_field[j] == L'1') {
-                descr.bit_value |= (descr.bit_field[j] == L'1' ? 1 : 0) << (8 - j);
-                descr.bit_mask |= 1 << (8 - j);
-            }
-        }
-
         generateNanoinstruction(descr);
     }
 }
