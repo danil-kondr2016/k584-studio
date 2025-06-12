@@ -16,18 +16,20 @@ public:
         virtual std::string name() const = 0;
         virtual std::uint64_t opcode() const = 0;
         virtual size_t childrenCount() const = 0;
-        virtual std::weak_ptr<Node> child(size_t index) const = 0;
-        virtual void addChild(std::weak_ptr<Node> node) = 0;
+        virtual Node *child(size_t index) const = 0;
+        virtual void addChild(std::unique_ptr<Node> &&node) = 0;
     };
 
     class Group : public Node
     {
     private:
-        std::vector<std::shared_ptr<Node>> m_nodes;
+        std::vector<std::unique_ptr<Node>> m_nodes;
         std::string m_name;
     public:
         Group(std::string name) : m_name(name)
         {}
+
+        ~Group();
 
         virtual std::string name() const override {
             return m_name;
@@ -41,12 +43,12 @@ public:
             return m_nodes.size();
         }
 
-        virtual std::weak_ptr<Node> child(size_t index) const {
+        virtual Node *child(size_t index) const {
             return m_nodes[index];
         }
 
-        virtual void addChild(std::weak_ptr<Node> node) {
-            m_nodes.push_back(node.lock());
+        virtual void addChild(std::unique_ptr<Node> &&node) {
+            m_nodes.push_back(node);
         }
     };
 
@@ -72,29 +74,23 @@ public:
             return 0;
         }
 
-        virtual std::weak_ptr<Node> child(size_t index) const override {
-            return std::weak_ptr<Node>();
+        virtual Node *child(size_t index) const override {
+            throw std::runtime_error("you cannot access children into leaf node");
         }
 
-        virtual void addChild(std::weak_ptr<Node> node) override {
+        virtual void addChild(std::unique_ptr<Node> &&node) override {
             throw std::runtime_error("you cannot add child into leaf node");
         }
     };
 private:
-    std::shared_ptr<Node> m_root;
+    std::unique_ptr<Node> m_root;
 public:
     CommandTree()
         : m_root(new Group("<root>"))
     {}
 
-    std::weak_ptr<Node> root() const {
+    std::unique_ptr<Node> root() const {
         return m_root;
-    }
-
-    std::weak_ptr<Group> addGroup(std::string name) {
-        std::shared_ptr<Group> node(new Group(name));
-        m_root->addChild(node);
-        return node;
     }
 };
 
