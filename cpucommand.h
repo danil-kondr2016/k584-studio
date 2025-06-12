@@ -18,6 +18,10 @@ public:
 
     static std::string mnemonics(unsigned command, bool formatCarry=true, bool carry=false, bool formatRF=true, bool formatOp=true);
 
+    virtual int width() const override {
+        return 9;
+    }
+
     virtual std::string representation() const override;
 };
 
@@ -102,7 +106,7 @@ public:
         return m_fields.size();
     }
 
-    virtual std::weak_ptr<CommandField> field(int index) override {
+    virtual std::weak_ptr<CommandField> field(int index) const override {
         return m_fields[index];
     }
 
@@ -112,6 +116,9 @@ public:
     }
 
     virtual std::uint64_t commandWord() const;
+
+    virtual int width() const;
+    virtual void setCommandWord(std::uint64_t word);
 };
 
 

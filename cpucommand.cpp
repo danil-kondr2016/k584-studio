@@ -480,3 +480,14 @@ std::uint64_t CPUCommand::commandWord() const
 {
     return (m_fields[0]->value()) << 9 | (m_fields[1]->value() & 0x1FF);
 }
+
+int CPUCommand::width() const
+{
+    return 10;
+}
+
+void CPUCommand::setCommandWord(std::uint64_t word)
+{
+    m_fields[0]->setValue((word >> 9) & 1);
+    m_fields[1]->setValue(word & 0x1FF);
+}

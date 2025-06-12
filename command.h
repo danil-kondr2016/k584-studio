@@ -126,9 +126,12 @@ class Command
 {
 public:
     virtual int fieldCount() const = 0;
-    virtual std::weak_ptr<CommandField> field(int index) = 0;
+    virtual std::weak_ptr<CommandField> field(int index) const = 0;
     virtual void reset() = 0;
+
     virtual std::uint64_t commandWord() const = 0;
+    virtual int width() const = 0;
+    virtual void setCommandWord(std::uint64_t word) = 0;
 };
 
 #endif // COMMAND_H
