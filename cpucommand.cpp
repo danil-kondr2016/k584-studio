@@ -498,7 +498,7 @@ std::shared_ptr<CommandTree> CPUCommand::commandTree() const
     using ARG = InstructionDescription::Argument;
     using VAR = InstructionDescription::Variable;
 
-    std::shared_ptr<CommandTree> commandTree = std::shared_ptr<CommandTree>(new CommandTree);
+    std::shared_ptr<CommandTree> commandTree = std::shared_ptr<CommandTree>(new CommandTree("БМП"));
     CommandTree::Node *root = commandTree->root();
 
     for (InstructionDescription &descr : instruction_set) {

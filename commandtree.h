@@ -95,8 +95,8 @@ public:
 private:
     std::unique_ptr<Node> m_root;
 public:
-    CommandTree()
-        : m_root(new Group("<root>"))
+    CommandTree(std::string name="<root>")
+        : m_root(new Group(name))
     {}
 
     Node *root() const {

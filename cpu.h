@@ -28,7 +28,6 @@ private:
         m_INV_WRLFT, m_INV_WRRT, m_INV_XWRLFT, m_INV_XWRRT,
         m_XWR0, m_XWR3, m_A15, m_B15;
 
-
     void adc(CPUCommand::Nanoinstruction::Variable var,
              CPUCommand::Nanoinstruction::Argument arg1,
              CPUCommand::Nanoinstruction::Argument arg2,
@@ -136,11 +135,16 @@ public:
         m_bufXWR = m_bufDA = 0;
     }
 
-    std::shared_ptr<PinGroup> command() {
+    virtual std::shared_ptr<Command> command() const override
+    {
+        return std::shared_ptr<Command>(new CPUCommand);
+    }
+
+    std::shared_ptr<PinGroup> commandInput() {
         return m_Command;
     }
 
-    std::shared_ptr<SinglePin> carryIn() {
+    std::shared_ptr<SinglePin> carryInput() {
         return m_CarryIn;
     }
 };
