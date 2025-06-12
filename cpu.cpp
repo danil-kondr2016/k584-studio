@@ -3,16 +3,16 @@
 #include <QDebug>
 
 MicroprocessorUnit::MicroprocessorUnit()
-    : m_bufXWR(0), m_bufDA(0)
+    : m_bufXWR(0), m_bufDA(0), m_Command(new CPUCommand)
 {
     for (int i = 0; i < 8; i++)
         m_registers[i] = std::make_shared<Register>("РОН"+std::to_string(i), 16);
     m_WR = std::make_shared<Register>("РР", 16);
     m_XWR = std::make_shared<Register>("РРР", 16);
-    m_Command = std::make_shared<PinGroup>("МИ");
-    m_cmd_OP = m_Command->addPins("OP", 4, 4, 4);
-    m_cmd_D = m_Command->addPins("D", 2, 1, 1);
-    m_cmd_S = m_Command->addPins("S", 3, 0, 0);
+    m_MI = std::make_shared<PinGroup>("МИ");
+    m_cmd_OP = m_MI->addPins("OP", 4, 4, 4);
+    m_cmd_D = m_MI->addPins("D", 2, 1, 1);
+    m_cmd_S = m_MI->addPins("S", 3, 0, 0);
     m_CarryIn = std::make_shared<SinglePin>("ВхПАЛУ");
     m_P0 = std::make_shared<SinglePin>("P0", true);
     m_INVPCI = std::make_shared<SinglePin>("!ПСч", true);
@@ -42,7 +42,7 @@ void MicroprocessorUnit::execute()
     using OP = Command::Operation;
 
     // ищем инструкцию в таблице микроинструкций
-    unsigned opcode = m_Command->value();
+    unsigned opcode = m_MI->value();
     const Command &cmd = CPUCommand::lookup_table[opcode];
 
     m_OutFlags->reset();

@@ -15,7 +15,7 @@ private:
     short m_bufXWR, m_bufDA;
 
     // Command fields
-    std::shared_ptr<PinGroup> m_Command, m_cmd_OP, m_cmd_D, m_cmd_S;
+    std::shared_ptr<PinGroup> m_MI, m_cmd_OP, m_cmd_D, m_cmd_S;
     std::shared_ptr<SinglePin> m_CarryIn;
 
     // Input pins
@@ -27,6 +27,8 @@ private:
     std::shared_ptr<SinglePin> m_CO3, m_CO2, m_CO1, m_CO0,
         m_INV_WRLFT, m_INV_WRRT, m_INV_XWRLFT, m_INV_XWRRT,
         m_XWR0, m_XWR3, m_A15, m_B15;
+
+    std::shared_ptr<Command> m_Command;
 
     void adc(CPUCommand::Nanoinstruction::Variable var,
              CPUCommand::Nanoinstruction::Argument arg1,
@@ -105,7 +107,7 @@ public:
 
     virtual std::vector<std::shared_ptr<SinglePin>> inputs() const override
     {
-        return {m_DI, m_Command, m_P0, m_INVPCI, m_INC, m_PR};
+        return {m_DI, m_MI, m_P0, m_INVPCI, m_INC, m_PR};
     }
 
     virtual std::vector<std::shared_ptr<SinglePin>> outputs() const override
@@ -122,7 +124,7 @@ public:
         for (int i = 0; i < 8; i++) m_registers[i]->reset();
         m_WR->reset();
         m_XWR->reset();
-        m_Command->reset();
+        m_MI->reset();
         m_CarryIn->reset();
         m_P0->reset();
         m_INVPCI->reset();
@@ -137,11 +139,11 @@ public:
 
     virtual std::shared_ptr<Command> command() const override
     {
-        return std::shared_ptr<Command>(new CPUCommand);
+        return m_Command;
     }
 
     std::shared_ptr<PinGroup> commandInput() {
-        return m_Command;
+        return m_MI;
     }
 
     std::shared_ptr<SinglePin> carryInput() {
