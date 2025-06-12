@@ -5,7 +5,7 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , deviceStates(new DeviceStateModel(this))
-    , deviceCommands(new DeviceCommandModel(this))
+    , deviceCommands(new DeviceCommandTreeModel(this))
     , cpu(new MicroprocessorUnit)
 {
     ui->setupUi(this);

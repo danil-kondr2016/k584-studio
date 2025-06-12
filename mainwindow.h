@@ -3,7 +3,7 @@
 
 #include <QMainWindow>
 #include "devicestatemodel.h"
-#include "devicecommandmodel.h"
+#include "devicecommandtreemodel.h"
 #include "cpu.h"
 
 QT_BEGIN_NAMESPACE
@@ -23,7 +23,7 @@ public:
 private:
     Ui::MainWindow *ui;
     DeviceStateModel *deviceStates;
-    DeviceCommandModel *deviceCommands;
+    DeviceCommandTreeModel *deviceCommands;
     std::shared_ptr<MicroprocessorUnit> cpu;
 };
 #endif // MAINWINDOW_H

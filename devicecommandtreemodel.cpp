@@ -1,16 +1,16 @@
-#include "devicecommandmodel.h"
+#include "devicecommandtreemodel.h"
 
-DeviceCommandModel::DeviceCommandModel(QObject *parent)
+DeviceCommandTreeModel::DeviceCommandTreeModel(QObject *parent)
     : QAbstractItemModel(parent)
 {}
 
-void DeviceCommandModel::addDevice(std::shared_ptr<Device> device)
+void DeviceCommandTreeModel::addDevice(std::shared_ptr<Device> device)
 {
     std::shared_ptr<Command> cmd = device->command();
     m_commands.push_back(cmd->commandTree());
 }
 
-int DeviceCommandModel::rowCount(const QModelIndex &parent) const
+int DeviceCommandTreeModel::rowCount(const QModelIndex &parent) const
 {
     if (!parent.isValid())
         return m_commands.size();
@@ -21,12 +21,12 @@ int DeviceCommandModel::rowCount(const QModelIndex &parent) const
     return 0;
 }
 
-int DeviceCommandModel::columnCount(const QModelIndex &parent) const
+int DeviceCommandTreeModel::columnCount(const QModelIndex &parent) const
 {
     return 1;
 }
 
-QVariant DeviceCommandModel::data(const QModelIndex &index, int role) const
+QVariant DeviceCommandTreeModel::data(const QModelIndex &index, int role) const
 {
     if (role != Qt::DisplayRole)
         return QVariant();
@@ -38,7 +38,7 @@ QVariant DeviceCommandModel::data(const QModelIndex &index, int role) const
     return QString::fromStdString(cmdTree->name());
 }
 
-QModelIndex DeviceCommandModel::index(int row, int column, const QModelIndex &parent) const
+QModelIndex DeviceCommandTreeModel::index(int row, int column, const QModelIndex &parent) const
 {
     if (column != 0)
         return QModelIndex();
@@ -59,7 +59,7 @@ QModelIndex DeviceCommandModel::index(int row, int column, const QModelIndex &pa
     return createIndex(row, column, cmdParentTree->child(row));
 }
 
-QModelIndex DeviceCommandModel::parent(const QModelIndex &child) const
+QModelIndex DeviceCommandTreeModel::parent(const QModelIndex &child) const
 {
     if (!child.isValid())
         return QModelIndex();
