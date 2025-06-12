@@ -45,11 +45,11 @@ public:
         }
 
         virtual Node *child(int index) const {
-            return index >= 0 && index < childrenCount() ? m_nodes[index] : nullptr;
+            return index >= 0 && index < childrenCount() ? m_nodes[index].get() : nullptr;
         }
 
         virtual void addChild(std::unique_ptr<Node> &&node) {
-            m_nodes.push_back(node);
+            m_nodes.push_back(std::move(node));
         }
 
         virtual Node *parent() const {
@@ -99,8 +99,8 @@ public:
         : m_root(new Group("<root>"))
     {}
 
-    std::unique_ptr<Node> root() const {
-        return m_root;
+    Node *root() const {
+        return m_root.get();
     }
 };
 

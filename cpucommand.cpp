@@ -498,62 +498,63 @@ std::shared_ptr<CommandTree> CPUCommand::commandTree() const
     using ARG = InstructionDescription::Argument;
     using VAR = InstructionDescription::Variable;
 
-    if (!m_commandTree) {
-        m_commandTree = std::shared_ptr<CommandTree>(new CommandTree);
-        CommandTree::Node *root = m_commandTree->root().get();
+    std::shared_ptr<CommandTree> commandTree = std::shared_ptr<CommandTree>(new CommandTree);
+    CommandTree::Node *root = commandTree->root();
 
-        for (InstructionDescription &descr : instruction_set) {
-            std::string title = CPUMnemonicsCommandField::mnemonics(descr.bit_value, false, false, false, false);
-            bool reg = (descr.arg1 == ARG::REG) || (descr.arg2 == ARG::REG) || (descr.target == VAR::REG);
-            bool alu = (descr.operation == OP::ALU);
+    for (InstructionDescription &descr : instruction_set) {
+        std::string title = CPUMnemonicsCommandField::mnemonics(descr.bit_value, false, false, false, false);
+        bool reg = (descr.arg1 == ARG::REG) || (descr.arg2 == ARG::REG) || (descr.target == VAR::REG);
+        bool alu = (descr.operation == OP::ALU);
 
-            if (alu) {
-                std::unique_ptr<CommandTree::Node> alu_group_node(new CommandTree::Group(title, root));
-                root->addChild(alu_group_node);
+        if (alu) {
+            std::unique_ptr<CommandTree::Node> alu_group_node(new CommandTree::Group(title, root));
 
-                for (int i = 0; i < 16; i++) {
-                    unsigned opcode = descr.bit_value | (i << 5);
-                    title = CPUMnemonicsCommandField::mnemonics(opcode, false, false, false);
-                    if (reg) {
-                        std::unique_ptr<CommandTree::Node> alu_op_group_node(new CommandTree::Group(title, alu_group_node.get()));
-                        alu_group_node->addChild(alu_op_group_node);
-
-                        for (int r = 0; r < 8; r++) {
-                            unsigned opcode_reg = opcode | r;
-                            title = CPUMnemonicsCommandField::mnemonics(opcode_reg, false, false);
-
-                            std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Node(title, opcode_reg, alu_op_group_node.get()));
-                            alu_op_group_node->addChild(alu_op_node);
-                        }
-                    }
-                    else {
-                        std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Node(title, opcode, alu_group_node.get()));
-                        alu_group_node->addChild(alu_op_node);
-                    }
-                }
-            }
-            else if (reg) { // !alu && reg
-                unsigned opcode = descr.bit_value;
+            for (int i = 0; i < 16; i++) {
+                unsigned opcode = descr.bit_value | (i << 5);
                 title = CPUMnemonicsCommandField::mnemonics(opcode, false, false, false);
                 if (reg) {
-                    std::unique_ptr<CommandTree::Node> op_group_node(new CommandTree::Group(title, root));
-                    root->addChild(op_group_node);
+                    std::unique_ptr<CommandTree::Node> alu_op_group_node(new CommandTree::Group(title, alu_group_node.get()));
 
                     for (int r = 0; r < 8; r++) {
                         unsigned opcode_reg = opcode | r;
                         title = CPUMnemonicsCommandField::mnemonics(opcode_reg, false, false);
 
-                        std::unique_ptr<CommandTree::Node> op_node(new CommandTree::Node(title, opcode_reg, op_group_node.get()));
-                        op_group_node->addChild(op_node);
+                        std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode_reg, alu_op_group_node.get()));
+                        alu_op_group_node->addChild(std::move(alu_op_node));
                     }
+
+                    alu_group_node->addChild(std::move(alu_op_group_node));
+                }
+                else {
+                    std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode, alu_group_node.get()));
+                    alu_group_node->addChild(std::move(alu_op_node));
                 }
             }
-            else { // !alu && !reg
-                std::unique_ptr<CommandTree::Node> op_node(new CommandTree::Node(title, descr.bit_value, root));
-                root->addChild(op_node);
+
+            root->addChild(std::move(alu_group_node));
+        }
+        else if (reg) { // !alu && reg
+            unsigned opcode = descr.bit_value;
+            title = CPUMnemonicsCommandField::mnemonics(opcode, false, false, false);
+            if (reg) {
+                std::unique_ptr<CommandTree::Node> op_group_node(new CommandTree::Group(title, root));
+
+                for (int r = 0; r < 8; r++) {
+                    unsigned opcode_reg = opcode | r;
+                    title = CPUMnemonicsCommandField::mnemonics(opcode_reg, false, false);
+
+                    std::unique_ptr<CommandTree::Node> op_node(new CommandTree::Leaf(title, opcode_reg, op_group_node.get()));
+                    op_group_node->addChild(std::move(op_node));
+                }
+
+                root->addChild(std::move(op_group_node));
             }
+        }
+        else { // !alu && !reg
+            std::unique_ptr<CommandTree::Node> op_node(new CommandTree::Leaf(title, descr.bit_value, root));
+            root->addChild(std::move(op_node));
         }
     }
 
-    return m_commandTree;
+    return commandTree;
 }
