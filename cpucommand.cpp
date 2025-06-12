@@ -296,7 +296,7 @@ void CPUCommand::NanoinstructionTable::generateNanoinstruction(InstructionDescri
     }
 }
 
-std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCarry, bool carry, bool formatRF, bool formatOp)
+std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp)
 {
     using NI = CPUCommand::Nanoinstruction;
     using OP = NI::Operation;
@@ -306,17 +306,14 @@ std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCar
 
     bool alu = false;
     switch (instruction.operation) {
-    case OP::ADD:
-    case OP::SET_NC:
-        alu = true;
-        break;
     case OP::AND:
     case OP::OR:
     case OP::XOR:
     case OP::NXOR:
-        alu = true;
     case OP::SET:
-        formatCarry = false;
+    case OP::ADD:
+    case OP::SET_NC:
+        alu = true;
         break;
     }
 
@@ -459,42 +456,15 @@ std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCar
         case OP::NXOR: result += ")"; break;
         case OP::SET_NC: result += "!П"; break;
         }
-
-        if (formatCarry) {
-            result += carry ? " (П=1)" : " (П=0)";
-        }
     }
 
     return result;
 }
 
-std::string CPUMnemonicsCommandField::representation() const
+std::string CPUCommand::representation() const
 {
-    unsigned opcode = value() & 0x1FF;
-    bool carry = (value() & 0x200) != 0;
-    return mnemonics(opcode, true, carry);
-}
-
-CPUCommand::CPUCommand()
-{
-    m_fields[0] = std::shared_ptr<CommandField>(new BooleanCommandField("ВхПАЛУ", 0));
-    m_fields[1] = std::shared_ptr<CommandField>(new CPUMnemonicsCommandField("МИ БМП", 136));
-}
-
-std::uint64_t CPUCommand::commandWord() const
-{
-    return (m_fields[0]->value()) << 9 | (m_fields[1]->value() & 0x1FF);
-}
-
-int CPUCommand::width() const
-{
-    return 10;
-}
-
-void CPUCommand::setCommandWord(std::uint64_t word)
-{
-    m_fields[0]->setValue((word >> 9) & 1);
-    m_fields[1]->setValue(word & 0x1FF);
+    unsigned opcode = value();
+    return mnemonics(opcode);
 }
 
 std::shared_ptr<CommandTree> CPUCommand::commandTree() const
@@ -507,7 +477,7 @@ std::shared_ptr<CommandTree> CPUCommand::commandTree() const
     CommandTree::Node *root = commandTree->root();
 
     for (InstructionDescription &descr : instruction_set) {
-        std::string title = CPUMnemonicsCommandField::mnemonics(descr.bit_value, false, false, false, false);
+        std::string title = CPUCommand::mnemonics(descr.bit_value, false, false);
         bool reg = (descr.arg1 == ARG::REG) || (descr.arg2 == ARG::REG) || (descr.target == VAR::REG);
         bool alu = (descr.operation == OP::ALU);
 
@@ -516,13 +486,17 @@ std::shared_ptr<CommandTree> CPUCommand::commandTree() const
 
             for (int i = 0; i < 16; i++) {
                 unsigned opcode = descr.bit_value | (i << 5);
-                title = CPUMnemonicsCommandField::mnemonics(opcode, false, false, false);
-                if (reg) {
+                title = CPUCommand::mnemonics(opcode, false);
+                if ((i == 0 || i == 4 || i == 5) && descr.target != VAR::REG) {
+                    std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode, alu_group_node.get()));
+                    alu_group_node->addChild(std::move(alu_op_node));
+                }
+                else if (reg) {
                     std::unique_ptr<CommandTree::Node> alu_op_group_node(new CommandTree::Group(title, alu_group_node.get()));
 
                     for (int r = 0; r < 8; r++) {
                         unsigned opcode_reg = opcode | r;
-                        title = CPUMnemonicsCommandField::mnemonics(opcode_reg, false, false);
+                        title = CPUCommand::mnemonics(opcode_reg);
 
                         std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode_reg, alu_op_group_node.get()));
                         alu_op_group_node->addChild(std::move(alu_op_node));
@@ -540,13 +514,13 @@ std::shared_ptr<CommandTree> CPUCommand::commandTree() const
         }
         else if (reg) { // !alu && reg
             unsigned opcode = descr.bit_value;
-            title = CPUMnemonicsCommandField::mnemonics(opcode, false, false, false);
+            title = CPUCommand::mnemonics(opcode, false);
             if (reg) {
                 std::unique_ptr<CommandTree::Node> op_group_node(new CommandTree::Group(title, root));
 
                 for (int r = 0; r < 8; r++) {
                     unsigned opcode_reg = opcode | r;
-                    title = CPUMnemonicsCommandField::mnemonics(opcode_reg, false, false);
+                    title = CPUCommand::mnemonics(opcode_reg);
 
                     std::unique_ptr<CommandTree::Node> op_node(new CommandTree::Leaf(title, opcode_reg, op_group_node.get()));
                     op_group_node->addChild(std::move(op_node));

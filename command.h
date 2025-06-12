@@ -8,67 +8,28 @@
 #include <memory>
 
 #include "commandtree.h"
+#include "namedvalue.h"
 
-class CommandField
+class Command : public NamedValue
 {
 public:
-    enum class Type {
-        Boolean,
-        Numeric,
-        Mnemonics,
-    };
-protected:
-    std::string m_name;
-    bool m_enabled;
+    Command(std::string name) : NamedValue(name) {}
+    virtual std::string representation() const = 0;
+    virtual std::shared_ptr<CommandTree> commandTree() const = 0;
+};
+
+class NumericCommandField : public Command
+{
+private:
     std::uint64_t m_defaultValue;
     std::uint64_t m_value;
 public:
-    CommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
-        : m_name(name), m_enabled(true), m_defaultValue(defaultValue), m_value(value)
-    {}
-
-    CommandField(std::string name, std::uint64_t defaultValue=0)
-        : m_name(name), m_enabled(true), m_defaultValue(defaultValue), m_value(defaultValue)
-    {}
-
-    std::string name() const {
-        return m_name;
-    }
-
-    std::uint64_t value() const {
-        return m_value;
-    }
-
-    bool enabled() const {
-        return m_enabled;
-    }
-
-    void enable(bool enabled=true) {
-        m_enabled = enabled;
-    }
-
-    void setValue(std::uint64_t newValue) {
-        m_value = newValue;
-    }
-
-    virtual Type type() const = 0;
-    virtual int width() const = 0;
-    virtual std::string representation() const = 0;
-
-    virtual void reset() {
-        m_value = m_defaultValue;
-    }
-};
-
-class NumericCommandField : public CommandField
-{
-public:
     NumericCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
-        : CommandField(name, defaultValue, value)
+        : Command(name), m_defaultValue(defaultValue), m_value(value)
     {}
 
     NumericCommandField(std::string name, std::uint64_t defaultValue=0)
-        : CommandField(name, defaultValue)
+        : NumericCommandField(name, defaultValue, defaultValue)
     {}
 
     virtual Type type() const override final {
@@ -79,20 +40,39 @@ public:
         return -1;
     }
 
+    virtual std::uint64_t value() const override final {
+        return m_value;
+    }
+
+    virtual void setValue(std::uint64_t newValue) override final {
+        m_value = newValue;
+    }
+
+    virtual void reset() override final {
+        m_value = m_defaultValue;
+    }
+
     virtual std::string representation() const override final {
         return std::to_string(m_value);
     }
+
+    virtual std::shared_ptr<CommandTree> commandTree() const override final {
+        return std::shared_ptr<CommandTree>(nullptr);
+    }
 };
 
-class BooleanCommandField : public CommandField
+class BooleanCommandField : public Command
 {
+private:
+    bool m_defaultValue;
+    bool m_value;
 public:
-    BooleanCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
-        : CommandField(name, defaultValue, value)
+    BooleanCommandField(std::string name, bool defaultValue, bool value)
+        : Command(name), m_defaultValue(defaultValue), m_value(value)
     {}
 
-    BooleanCommandField(std::string name, std::uint64_t defaultValue=0)
-        : CommandField(name, defaultValue)
+    BooleanCommandField(std::string name, bool defaultValue=false)
+        : BooleanCommandField(name, defaultValue, defaultValue)
     {}
 
     virtual Type type() const override final {
@@ -103,20 +83,32 @@ public:
         return 1;
     }
 
+    virtual std::uint64_t value() const override final {
+        return m_value;
+    }
+
+    virtual void setValue(std::uint64_t newValue) override final {
+        m_value = newValue;
+    }
+
+    virtual void reset() override final {
+        m_value = m_defaultValue;
+    }
+
     virtual std::string representation() const override final {
-        return std::to_string((m_value != 0) ? 1 : 0);
+        return std::to_string(m_value ? 1 : 0);
+    }
+
+    virtual std::shared_ptr<CommandTree> commandTree() const override final {
+        return std::shared_ptr<CommandTree>(nullptr);
     }
 };
 
-class MnemonicCommandField : public CommandField
+class MnemonicCommandField : public Command
 {
 public:
-    MnemonicCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
-        : CommandField(name, defaultValue, value)
-    {}
-
-    MnemonicCommandField(std::string name, std::uint64_t defaultValue)
-        : CommandField(name, defaultValue)
+    MnemonicCommandField(std::string name)
+        : Command(name)
     {}
 
     virtual Type type() const override {
@@ -124,17 +116,18 @@ public:
     }
 };
 
-class Command
+class CompoundCommand : public NamedValue
 {
 public:
+    CompoundCommand(std::string name) : NamedValue(name)
+    {}
+
+    virtual Type type() const override {
+        return Type::Command;
+    }
+
     virtual int fieldCount() const = 0;
-    virtual std::weak_ptr<CommandField> field(int index) const = 0;
-    virtual void reset() = 0;
-
-    virtual std::uint64_t commandWord() const = 0;
-    virtual int width() const = 0;
-    virtual void setCommandWord(std::uint64_t word) = 0;
-
+    virtual std::weak_ptr<Command> field(int index) const = 0;
     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
 };
 

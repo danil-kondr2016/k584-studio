@@ -3,7 +3,7 @@
 #include <QDebug>
 
 MicroprocessorUnit::MicroprocessorUnit()
-    : m_bufXWR(0), m_bufDA(0), m_Command(new CPUCommand)
+    : m_bufXWR(0), m_bufDA(0), m_Command(new CPUCommand("МИ БМПП", 136))
 {
     for (int i = 0; i < 8; i++)
         m_registers[i] = std::make_shared<Register>("РОН"+std::to_string(i), 16);

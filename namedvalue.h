@@ -10,7 +10,7 @@ private:
     std::string m_name;
 public:
     enum class Type {
-        Register, SinglePin, PinGroup, Command
+        Numeric, Boolean, OutFlag, PinGroup, Mnemonics, Command
     };
 
     NamedValue(std::string name) : m_name(name)

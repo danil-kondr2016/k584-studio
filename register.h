@@ -24,7 +24,7 @@ public:
     {}
 
     Type type() const override {
-        return Type::Register;
+        return Type::Numeric;
     }
 
     int width() const override {

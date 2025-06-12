@@ -40,7 +40,11 @@ public:
     }
 
     virtual Type type() const override {
-        return Type::SinglePin;
+        return Type::Boolean;
+    }
+
+    virtual void addPin(std::shared_ptr<SinglePin> pin) {
+        throw std::runtime_error("you cannot add a pin to single pin");
     }
 
     virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value) {
@@ -58,6 +62,22 @@ public:
 
     virtual void setValue(std::uint64_t newValue) override {
         m_value = newValue != 0;
+    }
+};
+
+class OutputFlag : public SinglePin
+{
+public:
+    OutputFlag(std::string name, bool defaultValue, bool value)
+        : SinglePin(name, defaultValue, value)
+    {}
+
+    OutputFlag(std::string name, bool defaultValue=false)
+        : SinglePin(name, defaultValue)
+    {}
+
+    virtual Type type() const override {
+        return Type::OutFlag;
     }
 };
 
@@ -112,6 +132,13 @@ public:
         }
 
         return width;
+    }
+
+    virtual void addPin(std::shared_ptr<SinglePin> pin) {
+        if (width() + pin->width() > 64)
+            throw std::runtime_error("width of pin group should not exceed 64");
+
+        m_pins.push_back(pin);
     }
 
     virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value) {

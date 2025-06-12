@@ -3,34 +3,41 @@
 
 #include "command.h"
 
-class CPUMnemonicsCommandField : public MnemonicCommandField
+class CPUCommand : public MnemonicCommandField
 {
 private:
-
+    std::uint64_t m_defaultValue;
+    std::uint64_t m_value;
 public:
-    CPUMnemonicsCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
-        : MnemonicCommandField(name, defaultValue, value)
+    CPUCommand(std::string name, std::uint64_t defaultValue, std::uint64_t value)
+        : MnemonicCommandField(name), m_defaultValue(defaultValue & 0x1FF), m_value(value & 0x1FF)
     {}
 
-    CPUMnemonicsCommandField(std::string name, std::uint64_t defaultValue=0)
-        : MnemonicCommandField(name, defaultValue)
+    CPUCommand(std::string name, std::uint64_t defaultValue=0)
+        : CPUCommand(name, defaultValue, defaultValue)
     {}
 
-    static std::string mnemonics(unsigned command, bool formatCarry=true, bool carry=false, bool formatRF=true, bool formatOp=true);
+    static std::string mnemonics(unsigned command, bool formatRF=true, bool formatOp=true);
 
-    virtual int width() const override {
+    virtual int width() const override final {
         return 9;
     }
 
-    virtual std::string representation() const override;
-};
+    virtual std::uint64_t value() const override final {
+        return m_value;
+    }
 
-class CPUCommand : public Command
-{
-private:
-    std::array<std::shared_ptr<CommandField>, 2> m_fields;
-    std::shared_ptr<CommandTree> m_commandTree;
-public:
+    virtual void setValue(std::uint64_t newValue) override final {
+        m_value = newValue & 0x1FF;
+    }
+
+    virtual void reset() override final {
+        m_value = m_defaultValue;
+    }
+
+    virtual std::string representation() const override final;
+    virtual std::shared_ptr<CommandTree> commandTree() const override;
+
     struct Nanoinstruction {
         enum class Operation : std::uint8_t {
             NOP, SET_NC, ADD, AND, OR, XOR, NXOR,
@@ -101,27 +108,6 @@ public:
 
     static InstructionDescriptionTable instruction_set;
     static const NanoinstructionTable lookup_table;
-
-    CPUCommand();
-    virtual int fieldCount() const override {
-        return m_fields.size();
-    }
-
-    virtual std::weak_ptr<CommandField> field(int index) const override {
-        return m_fields[index];
-    }
-
-    virtual void reset() override {
-        for (std::shared_ptr<CommandField> field: m_fields)
-            field->reset();
-    }
-
-    virtual std::uint64_t commandWord() const override;
-
-    virtual int width() const override;
-    virtual void setCommandWord(std::uint64_t word) override;
-
-    virtual std::shared_ptr<CommandTree> commandTree() const override;
 };
 
 
