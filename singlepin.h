@@ -8,41 +8,39 @@
 #include <exception>
 #include <stdexcept>
 
-#include <QObject>
 #include <QDebug>
+
+#include "namedvalue.h"
 
 class PinGroup;
 
-class SinglePin : public QObject
+class SinglePin : public NamedValue
 {
-    Q_OBJECT
-
-    std::string m_name;
     bool m_defaultValue : 1;
     bool m_value        : 1;
 public:
     SinglePin(std::string name, bool defaultValue, bool value)
-        : m_name(name), m_defaultValue(defaultValue), m_value(value)
+        : NamedValue(name), m_defaultValue(defaultValue), m_value(value)
     {}
 
     SinglePin(std::string name, bool defaultValue=false)
-        : m_name(name), m_defaultValue(defaultValue), m_value(defaultValue)
+        : NamedValue(name), m_defaultValue(defaultValue), m_value(defaultValue)
     {}
 
-    std::string name() const {
-        return m_name;
-    }
-
-    virtual void reset() {
+    virtual void reset() override {
         m_value = m_defaultValue;
     }
 
-    virtual std::uint64_t value() const {
+    virtual std::uint64_t value() const override {
         return m_value ? 1 : 0;
     }
 
-    virtual int width() const {
+    virtual int width() const override {
         return 1;
+    }
+
+    virtual Type type() const override {
+        return Type::SinglePin;
     }
 
     virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value) {
@@ -57,19 +55,14 @@ public:
     virtual std::shared_ptr<PinGroup> addPins(std::string name, int width, std::uint64_t defaultValue) {
         return addPins(name, width, defaultValue, defaultValue);
     }
-public slots:
-    virtual void setValue(std::uint64_t newValue) {
+
+    virtual void setValue(std::uint64_t newValue) override {
         m_value = newValue != 0;
-        emit valueChanged(m_value ? 1 : 0);
     }
-signals:
-    void valueChanged(std::uint64_t newValue);
 };
 
 class PinGroup : public SinglePin
 {
-    Q_OBJECT
-
     std::vector<std::shared_ptr<SinglePin>> m_pins;
 public:
     PinGroup(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value)
@@ -88,6 +81,10 @@ public:
         : PinGroup(name, width, defaultValue, defaultValue)
     {
 
+    }
+
+    virtual Type type() const override {
+        return Type::PinGroup;
     }
 
     virtual void reset() override {
@@ -142,7 +139,7 @@ public:
         m_pins.push_back(pinGroup);
         return pinGroup;
     }
-public slots:
+
     virtual void setValue(std::uint64_t newValue) {
         std::uint64_t mask = 0;
 
@@ -152,8 +149,6 @@ public slots:
             pin->setValue(newValue & mask);
             newValue >>= pin->width();
         }
-
-        emit valueChanged(newValue);
     }
 };
 

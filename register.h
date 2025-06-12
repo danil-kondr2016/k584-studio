@@ -4,17 +4,18 @@
 #include <string>
 #include <cstdint>
 
-class Register
+#include "namedvalue.h"
+
+class Register: public NamedValue
 {
 private:
-    std::string m_name;
     int m_width;
     std::uint64_t m_mask;
     std::uint64_t m_defaultValue;
     std::uint64_t m_value;
 public:
     Register(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value)
-        : m_name(name), m_width(width), m_mask((1 << width) - 1),
+        : NamedValue(name), m_width(width), m_mask((1 << width) - 1),
         m_defaultValue(defaultValue & m_mask), m_value(value & m_mask)
     {}
 
@@ -22,23 +23,23 @@ public:
         : Register(name, width, defaultValue, defaultValue)
     {}
 
-    std::string name() const {
-        return m_name;
+    Type type() const override {
+        return Type::Register;
     }
 
-    int width() const {
+    int width() const override {
         return m_width;
     }
 
-    std::uint64_t value() const {
+    std::uint64_t value() const override {
         return m_value;
     }
 
-    void setValue(std::uint64_t newValue) {
+    void setValue(std::uint64_t newValue) override {
         m_value = newValue & m_mask;
     }
 
-    void reset() {
+    void reset() override {
         m_value = m_defaultValue;
     }
 };
