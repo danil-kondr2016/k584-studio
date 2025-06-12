@@ -15,9 +15,10 @@ public:
     public:
         virtual std::string name() const = 0;
         virtual std::uint64_t opcode() const = 0;
-        virtual size_t childrenCount() const = 0;
-        virtual Node *child(size_t index) const = 0;
+        virtual int childrenCount() const = 0;
+        virtual Node *child(int index) const = 0;
         virtual void addChild(std::unique_ptr<Node> &&node) = 0;
+        virtual Node *parent() const = 0;
     };
 
     class Group : public Node
@@ -25,11 +26,11 @@ public:
     private:
         std::vector<std::unique_ptr<Node>> m_nodes;
         std::string m_name;
+        Node *m_parent;
     public:
-        Group(std::string name) : m_name(name)
+        Group(std::string name, Node *parent=nullptr)
+            : m_name(name), m_parent(parent)
         {}
-
-        ~Group();
 
         virtual std::string name() const override {
             return m_name;
@@ -39,16 +40,20 @@ public:
             return -1;
         }
 
-        virtual size_t childrenCount() const override {
+        virtual int childrenCount() const override {
             return m_nodes.size();
         }
 
-        virtual Node *child(size_t index) const {
-            return m_nodes[index];
+        virtual Node *child(int index) const {
+            return index >= 0 && index < childrenCount() ? m_nodes[index] : nullptr;
         }
 
         virtual void addChild(std::unique_ptr<Node> &&node) {
             m_nodes.push_back(node);
+        }
+
+        virtual Node *parent() const {
+            return m_parent;
         }
     };
 
@@ -57,9 +62,10 @@ public:
     private:
         std::string m_name;
         std::uint64_t m_opcode;
+        Node *m_parent;
     public:
-        Leaf(std::string name, std::uint64_t opcode)
-            : m_name(name), m_opcode(opcode)
+        Leaf(std::string name, std::uint64_t opcode, Node *parent=nullptr)
+            : m_name(name), m_opcode(opcode), m_parent(parent)
         {}
 
         virtual std::string name() const override {
@@ -70,16 +76,20 @@ public:
             return m_opcode;
         }
 
-        virtual size_t childrenCount() const override {
+        virtual int childrenCount() const override {
             return 0;
         }
 
-        virtual Node *child(size_t index) const override {
+        virtual Node *child(int index) const override {
             throw std::runtime_error("you cannot access children into leaf node");
         }
 
         virtual void addChild(std::unique_ptr<Node> &&node) override {
             throw std::runtime_error("you cannot add child into leaf node");
+        }
+
+        virtual Node *parent() const {
+            return m_parent;
         }
     };
 private:
