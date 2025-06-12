@@ -173,6 +173,8 @@ void CPUCommand::NanoinstructionTable::generateNanoinstruction(InstructionDescri
                 case 0: /* V := !C */
                     at(instruction_index).operation = Nanoinstruction::Operation::SET_NC;
                     at(instruction_index).target = var;
+                    at(instruction_index).arg1 = arg1;
+                    at(instruction_index).arg2 = arg2;
                     break;
                 case 1: /* V := B - A - 1 + C */
                     at(instruction_index).operation = Nanoinstruction::Operation::ADD;
@@ -304,10 +306,11 @@ std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCar
 
     bool alu = false;
     switch (instruction.operation) {
-    case OP::AND:
+    case OP::ADD:
+    case OP::SET_NC:
         alu = true;
         break;
-    case OP::ADD:
+    case OP::AND:
     case OP::OR:
     case OP::XOR:
     case OP::NXOR:
@@ -373,13 +376,14 @@ std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCar
     case OP::RSL: result += "СЦЛ("; break;
     case OP::RSR: result += "СЦП("; break;
     case OP::NXOR: result += "!("; break;
-    case OP::SET_NC: result += "!П"; break;
     }
 
     if (instruction.arg1 != ARG::NONE) {
-        if (instruction.inv_arg1)
-            result += "!";
-        result += arg1;
+        if (!formatOp || (formatOp && instruction.operation != OP::SET_NC)) {
+            if (instruction.inv_arg1)
+                result += "!";
+            result += arg1;
+        }
 
         if (instruction.arg2 != ARG::NONE) {
             if (alu && !formatOp) {
@@ -387,7 +391,6 @@ std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCar
             }
             else {
                 switch (instruction.operation) {
-                case OP::SUM: result += " + "; break;
                 case OP::AND: result += " and "; break;
                 case OP::OR: result += " or "; break;
                 case OP::XOR: case OP::NXOR:
@@ -416,7 +419,8 @@ std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCar
                 }
             }
 
-            result += arg2;
+            if (!formatOp || (formatOp && instruction.operation != OP::SET_NC))
+                result += arg2;
             if (!alu || formatOp) {
                 switch (instruction.operation) {
                 case OP::ADD: case OP::SUM:
@@ -453,6 +457,7 @@ std::string CPUMnemonicsCommandField::mnemonics(unsigned command, bool formatCar
             if (instruction.target == VAR::WR_XWR)
                 result += ", РРР";
         case OP::NXOR: result += ")"; break;
+        case OP::SET_NC: result += "!П"; break;
         }
 
         if (formatCarry) {
