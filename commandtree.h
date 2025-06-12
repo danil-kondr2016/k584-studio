@@ -73,7 +73,7 @@ public:
         }
 
         virtual std::weak_ptr<Node> child(size_t index) const override {
-            return std::weak_ptr();
+            return std::weak_ptr<Node>();
         }
 
         virtual void addChild(std::weak_ptr<Node> node) override {
@@ -92,7 +92,7 @@ public:
     }
 
     std::weak_ptr<Group> addGroup(std::string name) {
-        std::shared_ptr<Node> node(new Group(name));
+        std::shared_ptr<Group> node(new Group(name));
         m_root->addChild(node);
         return node;
     }
