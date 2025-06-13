@@ -26,6 +26,7 @@ class ReadOnlyMemoryModel : public QAbstractItemModel
 
     FullMicrocodeCommand m_command;
     QVector<MicrocodeField> m_microcodeFields;
+    QVector<QString> m_comments;
     int m_current;
 public:
     explicit ReadOnlyMemoryModel(QObject *parent = nullptr);
@@ -36,7 +37,30 @@ public:
     QModelIndex parent(const QModelIndex &child) const override;
     QModelIndex index(int row, int column, const QModelIndex &parent) const override;
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
-    int currentLine() const;
+    bool setData(const QModelIndex &index, const QVariant &value, int role) override;
+    Qt::ItemFlags flags(const QModelIndex &index) const override;
+
+    int currentLine() const {
+        return m_current;
+    }
+
+    void setCurrentLine(int current) {
+        if (current >= N_INSTRUCTIONS && current < 0)
+            throw std::out_of_range("address is out of range 0-1023");
+        m_current = current;
+    }
+
+    const FullMicrocodeCommand &commandDecoder() const {
+        return m_command;
+    }
+
+    QString comment(int address) const {
+        return m_comments[address];
+    }
+
+    void setComment(int address, QString comment) {
+        m_comments[address] = comment;
+    }
 
     void addDevice(std::shared_ptr<Device> device);
     void resetCode();

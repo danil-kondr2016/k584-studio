@@ -2,6 +2,7 @@
 
 ReadOnlyMemoryModel::ReadOnlyMemoryModel(QObject *parent)
     : QAbstractItemModel{parent}, m_breakPoints(N_INSTRUCTIONS)
+    , m_comments(N_INSTRUCTIONS, QString())
 {
 
 }
@@ -74,7 +75,7 @@ QVariant ReadOnlyMemoryModel::data(const QModelIndex &index, int role) const
     }
 
     if (index.column() == columnCount(QModelIndex())-1)
-        return QString("<comment>");
+        return m_comments[index.row()];
 
     std::vector<std::uint64_t> codeValues = m_command.decodeValues(m_microcode[index.row()]);
     int pos = index.column() - 2;
@@ -89,7 +90,7 @@ QVariant ReadOnlyMemoryModel::data(const QModelIndex &index, int role) const
 
 QVariant ReadOnlyMemoryModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if (role != Qt::DisplayRole)
+    if (role != Qt::DisplayRole && role != Qt::EditRole)
         return QVariant();
 
     if (orientation != Qt::Orientation::Horizontal)
@@ -116,4 +117,25 @@ QVariant ReadOnlyMemoryModel::headerData(int section, Qt::Orientation orientatio
     }
 
     return QVariant();
+}
+
+Qt::ItemFlags ReadOnlyMemoryModel::flags(const QModelIndex &index) const
+{
+    Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+    if (index.column() == columnCount(QModelIndex())-1)
+        flags |= Qt::ItemIsEditable;
+    return flags;
+}
+
+bool ReadOnlyMemoryModel::setData(const QModelIndex &index, const QVariant &value, int role)
+{
+    if (role != Qt::EditRole)
+        return false;
+
+    if (index.column() == columnCount(QModelIndex())-1) {
+        m_comments[index.row()] = value.toString();
+        return true;
+    }
+
+    return false;
 }
