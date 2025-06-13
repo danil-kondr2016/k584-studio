@@ -14,9 +14,9 @@ private:
     std::shared_ptr<Register> m_WR, m_XWR;
     short m_bufXWR, m_bufDA;
 
-    // Command fields
+    // CommandField fields
     std::shared_ptr<Command> m_Command;
-    std::shared_ptr<Command> m_CarryIn;
+    std::shared_ptr<SinglePin> m_CarryIn;
 
     // Input pins
     std::shared_ptr<SinglePin> m_P0, m_INVPCI, m_INC, m_PR;
@@ -131,7 +131,7 @@ public:
                 m_WR, m_XWR};
     }
 
-    virtual std::vector<std::shared_ptr<Command>> microcodeInputs() const override
+    virtual std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const override
     {
         return {m_Command, m_CarryIn};
     }
@@ -160,7 +160,7 @@ public:
         return m_Command;
     }
 
-    std::shared_ptr<Command> carryInput() {
+    std::shared_ptr<SinglePin> carryInput() {
         return m_CarryIn;
     }
 };

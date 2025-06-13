@@ -10,22 +10,23 @@
 #include "commandtree.h"
 #include "namedvalue.h"
 
-class Command : public NamedValue
+class CommandField : public NamedValue
 {
 public:
-    Command(std::string name) : NamedValue(name) {}
+    CommandField(std::string name) : NamedValue(name) {}
+
     virtual std::string representation() const = 0;
     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
 };
 
-class NumericCommandField : public Command
+class NumericCommandField : public CommandField
 {
 private:
     std::uint64_t m_defaultValue;
     std::uint64_t m_value;
 public:
     NumericCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
-        : Command(name), m_defaultValue(defaultValue), m_value(value)
+        : CommandField(name), m_defaultValue(defaultValue), m_value(value)
     {}
 
     NumericCommandField(std::string name, std::uint64_t defaultValue=0)
@@ -61,14 +62,14 @@ public:
     }
 };
 
-class BooleanCommandField : public Command
+class BooleanCommandField : public CommandField
 {
 private:
     bool m_defaultValue;
     bool m_value;
 public:
     BooleanCommandField(std::string name, bool defaultValue, bool value)
-        : Command(name), m_defaultValue(defaultValue), m_value(value)
+        : CommandField(name), m_defaultValue(defaultValue), m_value(value)
     {}
 
     BooleanCommandField(std::string name, bool defaultValue=false)
@@ -104,11 +105,11 @@ public:
     }
 };
 
-class MnemonicCommandField : public Command
+class MnemonicCommandField : public CommandField
 {
 public:
     MnemonicCommandField(std::string name)
-        : Command(name)
+        : CommandField(name)
     {}
 
     virtual Type type() const override {
@@ -116,10 +117,10 @@ public:
     }
 };
 
-class CompoundCommand : public NamedValue
+class Command : public NamedValue
 {
 public:
-    CompoundCommand(std::string name) : NamedValue(name)
+    Command(std::string name) : NamedValue(name)
     {}
 
     virtual Type type() const override {
@@ -127,7 +128,7 @@ public:
     }
 
     virtual int fieldCount() const = 0;
-    virtual std::weak_ptr<Command> field(int index) const = 0;
+    virtual std::weak_ptr<CommandField> field(int index) const = 0;
     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
 };
 

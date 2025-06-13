@@ -3,18 +3,18 @@
 
 #include "command.h"
 
-class CPUCommand : public MnemonicCommandField
+class CPUMnemonicCommandField : public MnemonicCommandField
 {
 private:
     std::uint64_t m_defaultValue;
     std::uint64_t m_value;
 public:
-    CPUCommand(std::string name, std::uint64_t defaultValue, std::uint64_t value)
+    CPUMnemonicCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
         : MnemonicCommandField(name), m_defaultValue(defaultValue & 0x1FF), m_value(value & 0x1FF)
     {}
 
-    CPUCommand(std::string name, std::uint64_t defaultValue=0)
-        : CPUCommand(name, defaultValue, defaultValue)
+    CPUMnemonicCommandField(std::string name, std::uint64_t defaultValue=0)
+        : CPUMnemonicCommandField(name, defaultValue, defaultValue)
     {}
 
     static std::string mnemonics(unsigned command, bool formatRF=true, bool formatOp=true);
@@ -37,7 +37,13 @@ public:
 
     virtual std::string representation() const override final;
     virtual std::shared_ptr<CommandTree> commandTree() const override;
+};
 
+class CPUCommand : public Command
+{
+private:
+    std::shared_ptr<CPUMnemonicCommandField> m_cmdField;
+public:
     struct Nanoinstruction {
         enum class Operation : std::uint8_t {
             NOP, SET_NC, ADD, AND, OR, XOR, NXOR,
@@ -108,6 +114,40 @@ public:
 
     static InstructionDescriptionTable instruction_set;
     static const NanoinstructionTable lookup_table;
+
+    CPUCommand() : Command("МИ БМП"), m_cmdField(new CPUMnemonicCommandField("МИ БМП", 136))
+    {}
+
+    virtual int fieldCount() const override {
+        return 1;
+    }
+
+    virtual std::weak_ptr<CommandField> field(int index) const override {
+        if (index < 0 || index > 1)
+            throw std::out_of_range("field index out of range");
+
+        return m_cmdField;
+    }
+
+    virtual int width() const override {
+        return 9;
+    }
+
+    virtual void reset() override {
+        m_cmdField->reset();
+    }
+
+    virtual std::uint64_t value() const override {
+        return m_cmdField->value();
+    }
+
+    virtual void setValue(std::uint64_t newValue) override {
+        m_cmdField->setValue(newValue);
+    }
+
+    virtual std::shared_ptr<CommandTree> commandTree() const override {
+        return m_cmdField->commandTree();
+    }
 };
 
 

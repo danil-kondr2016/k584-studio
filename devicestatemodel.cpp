@@ -78,7 +78,13 @@ QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
         std::shared_ptr<NamedValue> value = m_deviceStates[device][subDevice];
         switch (index.column()) {
         case 0: return QString::fromStdString(value->name());
-        case 1: return value->type() != NamedValue::Type::Numeric && value->width() > 1 ? value->value() : QVariant();
+        case 1:
+            if (value->type() == NamedValue::Type::Numeric)
+                return value->value();
+            else if (value->width() > 1)
+                return value->value();
+            else
+                return QVariant();
         }
     }
 

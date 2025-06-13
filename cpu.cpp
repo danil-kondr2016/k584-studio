@@ -3,13 +3,14 @@
 #include <QDebug>
 
 MicroprocessorUnit::MicroprocessorUnit()
-    : m_bufXWR(0), m_bufDA(0), m_Command(new CPUCommand("МИ БМПП", 136))
+    : m_bufXWR(0), m_bufDA(0)
+    , m_Command(new CPUCommand)
+    , m_CarryIn(new SinglePin("ВхПАЛУ"))
 {
     for (int i = 0; i < 8; i++)
         m_registers[i] = std::shared_ptr<Register>(new Register("РОН"+std::to_string(i), 16));
     m_WR = std::shared_ptr<Register>(new Register("РР", 16));
     m_XWR = std::shared_ptr<Register>(new Register("РРР", 16));
-    m_CarryIn = std::shared_ptr<Command>(new BooleanCommandField("ВхПАЛУ"));
     m_P0 = std::shared_ptr<SinglePin>(new SinglePin("P0", true));
     m_INVPCI = std::make_shared<SinglePin>("!ПСч", true);
     m_INC = std::make_shared<SinglePin>("ИНКР");
