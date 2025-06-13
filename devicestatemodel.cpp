@@ -149,7 +149,7 @@ Qt::ItemFlags DeviceStateModel::flags(const QModelIndex &index) const
         std::shared_ptr<NamedValue> deviceState = m_deviceStates[device][subDevice];
         if (deviceState->type() == NVT::Boolean || deviceState->type() == NVT::OutFlag)
             flags |= Qt::ItemIsUserCheckable;
-        if (deviceState->type() == NVT::Numeric)
+        if (deviceState->type() == NVT::Boolean || deviceState->type() == NVT::Numeric)
             flags |= Qt::ItemIsEditable;
     }
 
@@ -158,7 +158,7 @@ Qt::ItemFlags DeviceStateModel::flags(const QModelIndex &index) const
 
 bool DeviceStateModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    if (role != Qt::EditRole)
+    if (role != Qt::EditRole && role != Qt::CheckStateRole)
         return false;
 
     if (!index.isValid())
@@ -178,16 +178,26 @@ bool DeviceStateModel::setData(const QModelIndex &index, const QVariant &value, 
 
     bool ok;
     qulonglong newValue;
+    bool newValueBool;
 
     using NVT = NamedValue::Type;
     std::shared_ptr<NamedValue> deviceState = m_deviceStates[device][subDevice];
 
     switch (deviceState->type()) {
     case NVT::Numeric:
+        if (role != Qt::EditRole)
+            return false;
         newValue = value.toULongLong(&ok);
         if (!ok)
             return false;
         deviceState->setValue(newValue);
+        emit dataChanged(index, index);
+        break;
+    case NVT::Boolean:
+        if (role != Qt::CheckStateRole)
+            return false;
+        newValueBool = value.toBool();
+        deviceState->setValue(newValueBool);
         emit dataChanged(index, index);
         break;
     }
