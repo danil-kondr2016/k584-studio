@@ -31,9 +31,11 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         cpucommand.h
         cpucommand.cpp
         devicestatemodel.h devicestatemodel.cpp
+        mpc.h mpc.cpp
         commandtree.h
         devicecommandtreemodel.h devicecommandtreemodel.cpp
         namedvalue.h
+        mpccommand.h mpccommand.cpp
 
     )
 # Define target properties for Android with Qt 6 as:
