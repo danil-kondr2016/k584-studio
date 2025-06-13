@@ -6,6 +6,8 @@
 
 #include "command.h"
 
+#include <map>
+
 class MPCMnemonicCommandField : public MnemonicCommandField
 {
 private:
@@ -47,6 +49,14 @@ class MPCCommand : public Command
 {
 private:
     std::array<std::shared_ptr<CommandField>, 2> m_cmdFields;
+
+    static const int R_FIELD_MASK = 3;
+
+    static const int A_FIELD_MASK = 0x3FF;
+    static const int A_FIELD_SHIFT = 2;
+
+    static const int F_FIELD_SHIFT = 12;
+    static const int F_FIELD_MASK = 3;
 public:
     struct Nanoinstruction {
         enum class Operation : std::uint8_t {
@@ -57,11 +67,27 @@ public:
         Operation command;
         std::uint8_t offset;
         std::uint16_t mask;
+        bool uses_register;
+
+        static std::string operationToString(Operation op) {
+            static const std::map<Operation, std::string> operationNames = {
+                {Operation::NONE, ""},
+                {Operation::ADM,  "АДМ"},
+                {Operation::ADS,  "АДС"},
+                {Operation::ATR,  "АТР"},
+                {Operation::ATM,  "АТМ"},
+                {Operation::ATS,  "АТС"},
+                {Operation::PT,   "ПТ"},
+                {Operation::APS,  "АПС"},
+                {Operation::OUT,  "Вых"},
+                {Operation::PTR,  "ПТР"},
+                {Operation::AB,   "АБ"},
+                {Operation::MPS,  "ВМП"},
+                {Operation::IN,   "Вх"}
+            };
+        }
     };
 
-    static const int address_mask = 0x3FF;
-    static const int address_mask_2 = 0xFFC;
-    static const int address_shift = 2;
     static const std::array<Nanoinstruction, 32> lookup_table;
 
     MPCCommand() : Command("МИ БМУ")
