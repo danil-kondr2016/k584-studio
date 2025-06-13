@@ -17,11 +17,15 @@ class ReadOnlyMemoryModel : public QAbstractItemModel
 {
     Q_OBJECT
 
+    struct MicrocodeField {
+        int device, subDevice;
+    };
+
     quint64 m_microcode[N_INSTRUCTIONS];
     QBitArray m_breakPoints;
 
     FullMicrocodeCommand m_command;
-    QVector<std::pair<int, int>> m_microcodeFields;
+    QVector<MicrocodeField> m_microcodeFields;
     int m_current;
 public:
     explicit ReadOnlyMemoryModel(QObject *parent = nullptr);
@@ -31,9 +35,11 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QModelIndex parent(const QModelIndex &child) const override;
     QModelIndex index(int row, int column, const QModelIndex &parent) const override;
+    QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
     int currentLine() const;
 
     void addDevice(std::shared_ptr<Device> device);
+    void resetCode();
 };
 
 #endif // READONLYMEMORYMODEL_H
