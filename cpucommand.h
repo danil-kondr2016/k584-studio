@@ -3,6 +3,8 @@
 
 #include "command.h"
 
+#include <map>
+
 class CPUMnemonicCommandField : public MnemonicCommandField
 {
 private:
@@ -71,6 +73,76 @@ public:
         bool inv_arg1 : 1;
         bool inv_arg2 : 1;
         bool wr_to_da : 1;
+
+        static std::string argumentToString(Argument arg, bool formatRF=true) {
+            static const std::map<Argument, std::string> argumentNames = {
+                {Argument::NONE, ""},
+                {Argument::RF0,  "РОН0"},
+                {Argument::RF1,  "РОН1"},
+                {Argument::RF2,  "РОН2"},
+                {Argument::RF3,  "РОН3"},
+                {Argument::RF4,  "РОН4"},
+                {Argument::RF5,  "РОН5"},
+                {Argument::RF6,  "РОН6"},
+                {Argument::RF7,  "РОН7"},
+                {Argument::WR,   "РР"},
+                {Argument::XWR,  "РРР"},
+                {Argument::DI,   "ШИНвх"}
+            };
+
+            static const std::map<Argument, std::string> argumentNamesNoRFNumber = {
+                {Argument::NONE, ""},
+                {Argument::RF0,  "РОН"},
+                {Argument::RF1,  "РОН"},
+                {Argument::RF2,  "РОН"},
+                {Argument::RF3,  "РОН"},
+                {Argument::RF4,  "РОН"},
+                {Argument::RF5,  "РОН"},
+                {Argument::RF6,  "РОН"},
+                {Argument::RF7,  "РОН"},
+                {Argument::WR,   "РР"},
+                {Argument::XWR,  "РРР"},
+                {Argument::DI,   "ШИНвх"}
+            };
+
+            return formatRF ? argumentNames[arg] : argumentNamesNoRFNumber[arg];
+        }
+
+        static std::stirng variableToString(Variable var, bool formatRF=true) {
+            static const std::map<Variable, std::string> variableNames = {
+                {Variable::NONE, ""},
+                {Variable::RF0,  "РОН0"},
+                {Variable::RF1,  "РОН1"},
+                {Variable::RF2,  "РОН2"},
+                {Variable::RF3,  "РОН3"},
+                {Variable::RF4,  "РОН4"},
+                {Variable::RF5,  "РОН5"},
+                {Variable::RF6,  "РОН6"},
+                {Variable::RF7,  "РОН7"},
+                {Variable::WR,   "РР"},
+                {Variable::XWR,  "РРР"},
+                {Variable::DO,   "ШИНвых"},
+                {Variable::WR_XWR, "(РР,РРР)"}
+            };
+
+            static const std::map<Variable, std::string> variableNamesNoRFNumber = {
+                {Variable::NONE, ""},
+                {Variable::RF0,  "РОН"},
+                {Variable::RF1,  "РОН"},
+                {Variable::RF2,  "РОН"},
+                {Variable::RF3,  "РОН"},
+                {Variable::RF4,  "РОН"},
+                {Variable::RF5,  "РОН"},
+                {Variable::RF6,  "РОН"},
+                {Variable::RF7,  "РОН"},
+                {Variable::WR,   "РР"},
+                {Variable::XWR,  "РРР"},
+                {Variable::DO,   "ШИНвых"},
+                {Variable::WR_XWR, "(РР,РРР)"}
+            };
+
+            return formatRF ? variableNames[var] : variableNamesNoRFNumber[var];
+        }
     };
 
     struct InstructionDescription {

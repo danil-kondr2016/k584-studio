@@ -321,48 +321,11 @@ std::string CPUMnemonicCommandField::mnemonics(unsigned command, bool formatRF, 
     if (instruction.operation == OP::NOP)
         return "???";
 
-    std::string vars[] = {"", "РОН0", "РОН1", "РОН2",
-                           "РОН3", "РОН4", "РОН5", "РОН6",
-                           "РОН7", "РР", "РРР", "ШИНвых",
-                          "(РР,РРР)"};
-    std::string args[] = {"", "РОН0", "РОН1", "РОН2",
-                          "РОН3", "РОН4", "РОН5", "РОН6",
-                          "РОН7", "РР", "РРР", "ШИНвх"};
     std::string carry_str = "П";
 
-    std::string var = vars[static_cast<int>(instruction.target)];
-    std::string arg1 = args[static_cast<int>(instruction.arg1)];
-    std::string arg2 = args[static_cast<int>(instruction.arg2)];
-
-    if (!formatRF) {
-        if (instruction.arg1 == ARG::RF0
-            || instruction.arg1 == ARG::RF1
-            || instruction.arg1 == ARG::RF2
-            || instruction.arg1 == ARG::RF3
-            || instruction.arg1 == ARG::RF4
-            || instruction.arg1 == ARG::RF5
-            || instruction.arg1 == ARG::RF6
-            || instruction.arg1 == ARG::RF7)
-            arg1 = "РОН";
-        if (instruction.arg2 == ARG::RF0
-            || instruction.arg2 == ARG::RF1
-            || instruction.arg2 == ARG::RF2
-            || instruction.arg2 == ARG::RF3
-            || instruction.arg2 == ARG::RF4
-            || instruction.arg2 == ARG::RF5
-            || instruction.arg2 == ARG::RF6
-            || instruction.arg2 == ARG::RF7)
-            arg2 = "РОН";
-        if (instruction.target == VAR::RF0
-            || instruction.target == VAR::RF1
-            || instruction.target == VAR::RF2
-            || instruction.target == VAR::RF3
-            || instruction.target == VAR::RF4
-            || instruction.target == VAR::RF5
-            || instruction.target == VAR::RF6
-            || instruction.target == VAR::RF7)
-            var = "РОН";
-    }
+    std::string var = NI::variableToString(instruction.target, formatRF);
+    std::string arg1 = NI::argumentToString(instruction.arg1, formatRF);
+    std::string arg2 = NI::argumentToString(instruction.arg2, formatRF);
 
     result = var + " := ";
     switch (instruction.operation) {
