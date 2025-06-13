@@ -5,46 +5,11 @@
 
 #include <map>
 
-class CPUMnemonicCommandField : public MnemonicCommandField
+class CPUCommand : public Command
 {
 private:
     std::uint64_t m_defaultValue;
     std::uint64_t m_value;
-public:
-    CPUMnemonicCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
-        : MnemonicCommandField(name), m_defaultValue(defaultValue & 0x1FF), m_value(value & 0x1FF)
-    {}
-
-    CPUMnemonicCommandField(std::string name, std::uint64_t defaultValue=0)
-        : CPUMnemonicCommandField(name, defaultValue, defaultValue)
-    {}
-
-    static std::string mnemonics(unsigned command, bool formatRF=true, bool formatOp=true);
-
-    virtual int width() const override final {
-        return 9;
-    }
-
-    virtual std::uint64_t value() const override final {
-        return m_value;
-    }
-
-    virtual void setValue(std::uint64_t newValue) override final {
-        m_value = newValue & 0x1FF;
-    }
-
-    virtual void reset() override final {
-        m_value = m_defaultValue;
-    }
-
-    virtual std::string representation() const override final;
-    virtual std::shared_ptr<CommandTree> commandTree() const override;
-};
-
-class CPUCommand : public Command
-{
-private:
-    std::shared_ptr<CPUMnemonicCommandField> m_cmdField;
 public:
     struct Nanoinstruction {
         enum class Operation : std::uint8_t {
@@ -75,7 +40,7 @@ public:
         bool wr_to_da : 1;
 
         static std::string argumentToString(Argument arg, bool formatRF=true) {
-            static const std::map<Argument, std::string> argumentNames = {
+            static std::map<Argument, std::string> argumentNames = {
                 {Argument::NONE, ""},
                 {Argument::RF0,  "РОН0"},
                 {Argument::RF1,  "РОН1"},
@@ -90,7 +55,7 @@ public:
                 {Argument::DI,   "ШИНвх"}
             };
 
-            static const std::map<Argument, std::string> argumentNamesNoRFNumber = {
+            static std::map<Argument, std::string> argumentNamesNoRFNumber = {
                 {Argument::NONE, ""},
                 {Argument::RF0,  "РОН"},
                 {Argument::RF1,  "РОН"},
@@ -108,8 +73,8 @@ public:
             return formatRF ? argumentNames[arg] : argumentNamesNoRFNumber[arg];
         }
 
-        static std::stirng variableToString(Variable var, bool formatRF=true) {
-            static const std::map<Variable, std::string> variableNames = {
+        static std::string variableToString(Variable var, bool formatRF=true) {
+            static std::map<Variable, std::string> variableNames = {
                 {Variable::NONE, ""},
                 {Variable::RF0,  "РОН0"},
                 {Variable::RF1,  "РОН1"},
@@ -125,7 +90,7 @@ public:
                 {Variable::WR_XWR, "(РР,РРР)"}
             };
 
-            static const std::map<Variable, std::string> variableNamesNoRFNumber = {
+            static std::map<Variable, std::string> variableNamesNoRFNumber = {
                 {Variable::NONE, ""},
                 {Variable::RF0,  "РОН"},
                 {Variable::RF1,  "РОН"},
@@ -187,39 +152,63 @@ public:
     static InstructionDescriptionTable instruction_set;
     static const NanoinstructionTable lookup_table;
 
-    CPUCommand() : Command("МИ БМП"), m_cmdField(new CPUMnemonicCommandField("МИ БМП", 136))
+    static std::string mnemonics(unsigned command, bool formatRF=true, bool formatOp=true);
+
+    // 136 = 0100 01 000, РР := РР + П
+    CPUCommand() : Command("МИ БМП"), m_defaultValue(136), m_value(136)
     {}
 
     virtual int fieldCount() const override {
         return 1;
     }
 
-    virtual std::weak_ptr<CommandField> field(int index) const override {
-        if (index < 0 || index > 1)
-            throw std::out_of_range("field index out of range");
+    virtual FieldType fieldType(int index) const override {
+        if (index > 1 || index < 0)
+            throw std::out_of_range("field index is out of range");
 
-        return m_cmdField;
+        return FieldType::Mnemonic;
     }
+
+    virtual std::string fieldName(int index) const override {
+        if (index > 1 || index < 0)
+            throw std::out_of_range("field index is out of range");
+
+        return "МИ БМП";
+    }
+
+    virtual std::uint64_t fieldValue(int index) const override {
+        if (index > 1 || index < 0)
+            throw std::out_of_range("field index is out of range");
+
+        return m_value;
+    }
+
+    virtual void setFieldValue(int index, std::uint64_t value) override {
+        if (index > 1 || index < 0)
+            throw std::out_of_range("field index is out of range");
+
+        m_value = value & 0x1FF;
+    }
+
+    virtual std::string fieldRepresentation(int index) const override;
 
     virtual int width() const override {
         return 9;
     }
 
     virtual void reset() override {
-        m_cmdField->reset();
+        m_value = m_defaultValue;
     }
 
     virtual std::uint64_t value() const override {
-        return m_cmdField->value();
+        return m_value;
     }
 
     virtual void setValue(std::uint64_t newValue) override {
-        m_cmdField->setValue(newValue);
+        m_value = newValue & 0x1FF;
     }
 
-    virtual std::shared_ptr<CommandTree> commandTree() const override {
-        return m_cmdField->commandTree();
-    }
+    virtual std::shared_ptr<CommandTree> commandTree() const override;
 };
 
 

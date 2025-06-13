@@ -8,47 +8,10 @@
 
 #include <map>
 
-class MPCMnemonicCommandField : public MnemonicCommandField
-{
-private:
-    std::uint64_t m_defaultValue;
-    std::uint64_t m_value;
-public:
-    MPCMnemonicCommandField(std::string name, std::uint64_t defaultValue, std::uint64_t value)
-        : MnemonicCommandField(name), m_defaultValue(defaultValue & 0x1FF), m_value(value & 0x1FF)
-    {}
-
-    MPCMnemonicCommandField(std::string name, std::uint64_t defaultValue=0)
-        : MPCMnemonicCommandField(name, defaultValue, defaultValue)
-    {}
-
-    static std::string mnemonics(unsigned command);
-
-    virtual int width() const override final {
-        return 9;
-    }
-
-    virtual std::uint64_t value() const override final {
-        return m_value;
-    }
-
-    virtual void setValue(std::uint64_t newValue) override final {
-        m_value = newValue & 0x1FF;
-    }
-
-    virtual void reset() override final {
-        m_value = m_defaultValue;
-    }
-
-    virtual std::string representation() const override final;
-    virtual std::shared_ptr<CommandTree> commandTree() const override;
-};
-
-
 class MPCCommand : public Command
 {
 private:
-    std::array<std::shared_ptr<CommandField>, 2> m_cmdFields;
+    std::uint16_t m_opcode, m_argument;
 
     static const int R_FIELD_MASK = 3;
 
@@ -70,7 +33,7 @@ public:
         bool uses_register;
 
         static std::string operationToString(Operation op) {
-            static const std::map<Operation, std::string> operationNames = {
+            static std::map<Operation, std::string> operationNames = {
                 {Operation::NONE, ""},
                 {Operation::ADM,  "АДМ"},
                 {Operation::ADS,  "АДС"},
@@ -85,15 +48,17 @@ public:
                 {Operation::MPS,  "ВМП"},
                 {Operation::IN,   "Вх"}
             };
+
+            return operationNames[op];
         }
     };
 
     static const std::array<Nanoinstruction, 32> lookup_table;
 
-    MPCCommand() : Command("МИ БМУ")
+    MPCCommand()
+        : Command("МИ БМУ"), m_opcode(0x2000), m_argument(0)
     {
-        m_cmdFields[0] = std::shared_ptr<CommandField>(new MPCMnemonicCommandField("МИ БМУ", 0x2000));
-        m_cmdFields[1] = std::shared_ptr<CommandField>(new NumericCommandField("Адрес БМУ", 0));
+
     }
 
     virtual int width() const {
@@ -102,19 +67,56 @@ public:
 
     virtual std::uint64_t value() const override;
     virtual void setValue(std::uint64_t newValue) override;
-    virtual void reset() override;
-
-    virtual std::shared_ptr<CommandTree> commandTree() const override {
-        return m_cmdFields[0]->commandTree();
+    virtual void reset() override {
+        m_opcode = 0x2000;
+        m_argument = 0;
     }
+
+    virtual std::shared_ptr<CommandTree> commandTree() const override;
 
     virtual int fieldCount() const override {
-        return m_cmdFields.size();
+        return 2;
     }
 
-    virtual std::weak_ptr<CommandField> field(int index) const override {
-        return m_cmdFields[index];
+    virtual FieldType fieldType(int index) const override {
+        if (index > fieldCount() || index < 0)
+            throw std::out_of_range("field index is out of range");
+
+        switch (index) {
+        case 0: return FieldType::Mnemonic;
+        case 1:;
+        }
+
+        return FieldType::Numeric;
     }
+
+    virtual std::string fieldName(int index) const override {
+        if (index > fieldCount() || index < 0)
+            throw std::out_of_range("field index is out of range");
+
+        switch (index) {
+        case 0: return "МИ БМУ";
+        case 1: return "Адрес БМУ";
+        }
+    }
+
+    virtual std::uint64_t fieldValue(int index) const override {
+        if (index > fieldCount() || index < 0)
+            throw std::out_of_range("field index is out of range");
+
+        switch (index) {
+        case 0: return m_opcode;
+        case 1: return m_argument;
+        }
+
+        return -1;
+    }
+
+    virtual void setFieldValue(int index, std::uint64_t value) override;
+
+    static std::string mnemonics(unsigned command);
+
+    virtual std::string fieldRepresentation(int index) const override;
 };
 
 #endif // MPCCOMMAND_H
