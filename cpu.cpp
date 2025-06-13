@@ -8,6 +8,18 @@ MicroprocessorUnit::MicroprocessorUnit()
     , m_CarryIn(new SinglePin("ВхПАЛУ"))
     , m_CommandDecoder(new CPUCommand)
     , m_CarryInDecoder(new BooleanCommandDecoder("ВхПАЛУ"))
+    , m_CO3(new OutputFlag("ПАЛУ3"))
+    , m_CO2(new OutputFlag("ПАЛУ2"))
+    , m_CO1(new OutputFlag("ПАЛУ1"))
+    , m_CO0(new OutputFlag("ПАЛУ0"))
+    , m_INV_WRLFT(new OutputFlag("!СДЛ1"))
+    , m_INV_WRRT(new OutputFlag("!СДП1"))
+    , m_INV_XWRLFT(new OutputFlag("!СДЛ2"))
+    , m_INV_XWRRT(new OutputFlag("!СДП2"))
+    , m_XWR0(new OutputFlag("РРР0"))
+    , m_XWR3(new OutputFlag("РРР3"))
+    , m_A15(new OutputFlag("A15"))
+    , m_B15(new OutputFlag("B15"))
 {
     for (int i = 0; i < 8; i++)
         m_registers[i] = std::shared_ptr<Register>(new Register("РОН"+std::to_string(i), 16));
@@ -21,18 +33,18 @@ MicroprocessorUnit::MicroprocessorUnit()
     m_DO = std::make_shared<PinGroup>("ШВ", 16, 0, 0);
     m_DA = std::make_shared<PinGroup>("ША", 16, 0, 0);
     m_OutFlags = std::make_shared<PinGroup>("Выходные флаги");
-    m_CO3 = m_OutFlags->addPin("ПАЛУ3", false, false);
-    m_CO2 = m_OutFlags->addPin("ПАЛУ2", false, false);
-    m_CO1 = m_OutFlags->addPin("ПАЛУ1", false, false);
-    m_CO0 = m_OutFlags->addPin("ПАЛУ0", false, false);
-    m_INV_WRLFT = m_OutFlags->addPin("!СДЛ1", true, true);
-    m_INV_WRRT = m_OutFlags->addPin("!СДП1", true, true);
-    m_INV_XWRLFT = m_OutFlags->addPin("!СДЛ2", true, true);
-    m_INV_XWRRT = m_OutFlags->addPin("!СДП2", true, true);
-    m_XWR0 = m_OutFlags->addPin("РРР0", false, false);
-    m_XWR3 = m_OutFlags->addPin("РРР3", false, false);
-    m_A15 = m_OutFlags->addPin("A15", false, false);
-    m_B15 = m_OutFlags->addPin("B15", false, false);
+    m_OutFlags->addPin(m_CO3);
+    m_OutFlags->addPin(m_CO2);
+    m_OutFlags->addPin(m_CO1);
+    m_OutFlags->addPin(m_CO0);
+    m_OutFlags->addPin(m_INV_WRLFT);
+    m_OutFlags->addPin(m_INV_WRRT);
+    m_OutFlags->addPin(m_INV_XWRLFT);
+    m_OutFlags->addPin(m_INV_XWRRT);
+    m_OutFlags->addPin(m_XWR0);
+    m_OutFlags->addPin(m_XWR3);
+    m_OutFlags->addPin(m_A15);
+    m_OutFlags->addPin(m_B15);
 }
 
 void MicroprocessorUnit::execute()
