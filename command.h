@@ -10,39 +10,97 @@
 #include "commandtree.h"
 #include "namedvalue.h"
 
-class Command : public NamedValue
+class CommandDecoder
 {
 public:
     enum class FieldType {
         Numeric, Boolean, Mnemonic
     };
-    Command(std::string name) : NamedValue(name)
-    {}
 
-    virtual Type type() const override {
-        return Type::Command;
-    }
+    virtual int width() const = 0;
 
     virtual int fieldCount() const = 0;
     virtual std::string fieldName(int index) const = 0;
     virtual FieldType fieldType(int index) const = 0;
-    virtual std::uint64_t fieldValue(int index) const = 0;
-    virtual void setFieldValue(int index, std::uint64_t value) = 0;
-    virtual std::string fieldRepresentation(int index) const = 0;
+
+    enum class RepresentationType {
+        Default, Decimal, Binary, Hexadecimal, Mnemonic
+    };
+
+    virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type=RepresentationType::Default) const = 0;
+    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const = 0;
+    virtual std::uint64_t defaultValue() const = 0;
+
+    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const = 0;
     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
+};
+
+class BooleanCommandDecoder : public CommandDecoder
+{
+private:
+    std::string m_name;
+public:
+    BooleanCommandDecoder(std::string name="") : m_name(name)
+    {}
+
+    virtual int width() const override {return 1;}
+
+    virtual int fieldCount() const override {return 1;}
+
+    virtual std::string fieldName(int index) const override {
+        if (index > 1 && index < 0)
+            throw std::out_of_range("field index out of bounds");
+
+        return m_name;
+    }
+
+    virtual FieldType fieldType(int index) const override {
+        if (index > 1 && index < 0)
+            throw std::out_of_range("field index out of bounds");
+
+        return FieldType::Boolean;
+    };
+
+    virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const override {
+        if (index > 1 && index < 0)
+            throw std::out_of_range("field index out of bounds");
+
+        switch (type) {
+        case RepresentationType::Default:
+        case RepresentationType::Mnemonic:
+            return std::to_string(value != 0);
+        default:
+            return std::to_string((value != 0) ? 1 : 0);
+        }
+    }
+
+    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const override {
+        return fieldValues[0];
+    }
+
+    virtual std::uint64_t defaultValue() const override {
+        return false;
+    };
+
+    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const override {
+        return {value != 0 ? 1 : 0};
+    };
+    virtual std::shared_ptr<CommandTree> commandTree() const override {
+        return std::shared_ptr<CommandTree>(nullptr);
+    }
 };
 
 class FullMicrocodeCommand
 {
 private:
-    std::vector<std::shared_ptr<NamedValue>> m_deviceCommands;
+    std::vector<std::shared_ptr<CommandDecoder>> m_deviceCommands;
 public:
     FullMicrocodeCommand()
     {}
 
     int width() const {
         int result = 0;
-        for (std::shared_ptr<NamedValue> field: m_deviceCommands)
+        for (std::shared_ptr<CommandDecoder> field: m_deviceCommands)
             result += field->width();
 
         return result;
@@ -52,37 +110,63 @@ public:
         return m_deviceCommands.size();
     }
 
-    std::weak_ptr<NamedValue> field(int index) const {
+    std::weak_ptr<CommandDecoder> field(int index) const {
         return m_deviceCommands[index];
     }
 
-    void addField(std::shared_ptr<NamedValue> field) {
+    void addField(std::shared_ptr<CommandDecoder> field) {
         if (width() + field->width() > 64)
             throw std::runtime_error("command word width will exceed 64 bits");
 
         m_deviceCommands.push_back(field);
     }
 
-    std::uint64_t value() const {
+    std::uint64_t value(const std::vector<std::uint64_t> &deviceCommandValues) const
+    {
         std::uint64_t result = 0;
-        for (std::shared_ptr<NamedValue> field : m_deviceCommands) {
-            std::uint64_t mask = (1 << field->width()) - 1;
-            result = (result << field->width()) | (field->value() & mask);
+
+        for (int i = 0; i < deviceCommandValues.size() && i < m_deviceCommands.size(); i++) {
+            int w = m_deviceCommands[i]->width();
+            std::uint64_t mask = (1 << w) - 1;
+
+            result <<= w;
+            result |= deviceCommandValues[i] & mask;
         }
 
         return result;
     }
 
-    void setValue(std::uint64_t newValue) {
-        std::uint64_t mask = 0;
-        int shift = width();
+    void decodeValues(std::uint64_t codeword, const std::vector<std::shared_ptr<NamedValue>> &inputValues) const
+    {
+        int i = 0;
 
-        for (std::shared_ptr<NamedValue> field: m_deviceCommands) {
-            shift -= field->width();
-            mask = ((1 << field->width()) - 1);
+        int totalWidth = width();
+        for (int i = 0; i < inputValues.size() && i < m_deviceCommands.size(); i++) {
+            int devWidth = m_deviceCommands[i]->width();
 
-            field->setValue((newValue >> shift) & mask);
+            std::uint64_t mask = ((1 << (totalWidth - devWidth)) - 1);
+            inputValues[i]->setValue((codeword >> (totalWidth - devWidth)) & mask);
+            totalWidth -= devWidth;
         }
+    }
+
+    std::vector<std::uint64_t> decodeValues(std::uint64_t codeword) const
+    {
+        int i = 0;
+
+        int totalWidth = width();
+        std::vector<std::uint64_t> result;
+        for (int i = 0; i < m_deviceCommands.size(); i++) {
+            int devWidth = m_deviceCommands[i]->width();
+            std::uint64_t codewordMask = (1 << totalWidth) - 1;
+            std::uint64_t afterMask = (1 << (totalWidth - devWidth)) - 1;
+            std::uint64_t mask = codewordMask & ~afterMask;
+
+            result.push_back((codeword & mask) >> (totalWidth - devWidth));
+            totalWidth -= devWidth;
+        }
+
+        return result;
     }
 };
 

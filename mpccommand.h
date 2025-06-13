@@ -8,11 +8,9 @@
 
 #include <map>
 
-class MPCCommand : public Command
+class MPCCommand : public CommandDecoder
 {
 private:
-    std::uint16_t m_opcode, m_argument;
-
     static const int R_FIELD_MASK = 3;
 
     static const int A_FIELD_MASK = 0x3FF;
@@ -56,20 +54,13 @@ public:
     static const std::array<Nanoinstruction, 32> lookup_table;
 
     MPCCommand()
-        : Command("МИ БМУ"), m_opcode(0x2000), m_argument(0)
+        : CommandDecoder()
     {
 
     }
 
     virtual int width() const {
         return 14;
-    }
-
-    virtual std::uint64_t value() const override;
-    virtual void setValue(std::uint64_t newValue) override;
-    virtual void reset() override {
-        m_opcode = 0x2000;
-        m_argument = 0;
     }
 
     virtual std::shared_ptr<CommandTree> commandTree() const override;
@@ -100,23 +91,17 @@ public:
         }
     }
 
-    virtual std::uint64_t fieldValue(int index) const override {
-        if (index > fieldCount() || index < 0)
-            throw std::out_of_range("field index is out of range");
-
-        switch (index) {
-        case 0: return m_opcode;
-        case 1: return m_argument;
-        }
-
-        return -1;
-    }
-
-    virtual void setFieldValue(int index, std::uint64_t value) override;
-
     static std::string mnemonics(unsigned command);
 
-    virtual std::string fieldRepresentation(int index) const override;
+    virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const override;
+
+    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const override;
+
+    virtual std::uint64_t defaultValue() const override {
+        return 0x2000;
+    }
+
+    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const override;
 };
 
 #endif // MPCCOMMAND_H

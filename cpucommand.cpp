@@ -1,5 +1,7 @@
 #include "cpucommand.h"
 
+#include <QString>
+
 using Operation = CPUCommand::InstructionDescription::Operation;
 using Argument = CPUCommand::InstructionDescription::Argument;
 using Variable = CPUCommand::InstructionDescription::Variable;
@@ -424,12 +426,22 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
     return result;
 }
 
-std::string CPUCommand::fieldRepresentation(int index) const
+std::string CPUCommand::fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const
 {
     if (index > 1 || index < 0)
         throw std::out_of_range("field index is out of range");
 
-    return mnemonics(m_value);
+    switch (type) {
+    case RepresentationType::Default:
+    case RepresentationType::Mnemonic:
+        return mnemonics(value);
+    case RepresentationType::Decimal:
+        return std::to_string(value);
+    case RepresentationType::Hexadecimal:
+        return QString("%1").arg(value, (width()+3)/4, 16, '0').toStdString();
+    case RepresentationType::Binary:
+        return QString("%1").arg(value, width(), 2, '0').toStdString();
+    }
 }
 
 std::shared_ptr<CommandTree> CPUCommand::commandTree() const

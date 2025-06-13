@@ -1,5 +1,7 @@
 #include "mpccommand.h"
 
+#include <QString>
+
 using Nanoinstruction = MPCCommand::Nanoinstruction;
 using OP = Nanoinstruction::Operation;
 
@@ -44,109 +46,67 @@ const std::array<Nanoinstruction, 32> MPCCommand::lookup_table {
     Nanoinstruction{OP::IN,  0,    0x307F, false}, // 11111
 };
 
-std::uint64_t MPCCommand::value() const
+std::uint64_t MPCCommand::value(const std::vector<std::uint64_t> &fieldValues) const
 {
     std::uint64_t result;
     int F, A;
 
-    F = (m_opcode >> F_FIELD_SHIFT) & F_FIELD_MASK;
-    A = (m_opcode >> A_FIELD_SHIFT) & A_FIELD_MASK;
+    std::uint64_t opcode = 0, arg = 0;
+    if (fieldValues.size() >= 1)
+        opcode = fieldValues[0];
+    if (fieldValues.size() >= 2)
+        arg = fieldValues[1];
 
-    int op = (m_opcode >> 5) & 31;
+    F = (opcode >> F_FIELD_SHIFT) & F_FIELD_MASK;
+    A = (arg >> A_FIELD_SHIFT) & A_FIELD_MASK;
+
+    int op = (opcode >> 5) & 31;
     Nanoinstruction instr = lookup_table[op];
 
     switch (F) {
     case 0: // режим РКС
     case 3: // режим РКМ
-        result = m_opcode | ((m_argument << A_FIELD_SHIFT) & instr.mask);
+        result = opcode | ((arg << A_FIELD_SHIFT) & instr.mask);
         break;
     case 1: // режим ПА
-        result = m_opcode | ((m_argument & A_FIELD_MASK) << A_FIELD_SHIFT);
+        result = opcode | ((arg & A_FIELD_MASK) << A_FIELD_SHIFT);
         break;
     case 2: // режим Сч
-        result = m_opcode & ~(A_FIELD_MASK << A_FIELD_SHIFT);
+        result = opcode & ~(A_FIELD_MASK << A_FIELD_SHIFT);
         break;
     }
 
     return result;
 }
 
-void MPCCommand::setValue(std::uint64_t newValue)
+std::vector<std::uint64_t> MPCCommand::fieldValues(std::uint64_t value) const
 {
-    std::uint64_t cmd, arg;
+    int F, A;
 
-    cmd = newValue & 0x3FFF;
-    arg = (cmd >> A_FIELD_SHIFT) & A_FIELD_MASK;
+    F = (value >> F_FIELD_SHIFT) & F_FIELD_MASK;
+    A = (value >> A_FIELD_SHIFT) & A_FIELD_MASK;
 
-    int F = (cmd >> F_FIELD_SHIFT) & F_FIELD_MASK;
-    int op = (cmd >> 5) & 31;
+    int op = (value >> 5) & 31;
     Nanoinstruction instr = lookup_table[op];
 
+    std::vector<std::uint64_t> result;
     switch (F) {
     case 0: // режим РКС
     case 3: // режим РКМ
-        cmd &= (~instr.mask) & 0x3FFF;
-        arg &= (instr.mask >> 2);
+        result.push_back((value & ~instr.mask) & 0x3FFF);
+        result.push_back(A & (instr.mask >> 2) & 0xFFF);
         break;
     case 1: // режим ПА
-        cmd &= 0x3003;
+        result.push_back(value & 0x3003);
+        result.push_back(A);
         break;
     case 2: // режим Сч
-        cmd &= 0x3003;
-        arg = 0;
+        result.push_back(value & 0x3003);
+        result.push_back(0);
         break;
     }
 
-    m_opcode = cmd;
-    m_argument = arg;
-}
-
-void MPCCommand::setFieldValue(int index, std::uint64_t value)
-{
-    if (index > fieldCount() || index < 0)
-        throw std::out_of_range("field index is out of range");
-
-    switch (index) {
-    case 0: {
-        int F = (value >> F_FIELD_SHIFT) & F_FIELD_MASK;
-        int op = (value >> 5) & 31;
-        Nanoinstruction instr = lookup_table[op];
-
-        switch (F) {
-        case 0: case 3:
-            value &= (~instr.mask) & 0x3FFF;
-            break;
-        case 1: case 2:
-            value &= 0x3003;
-            break;
-        }
-
-        m_opcode = value;
-
-        break;
-    };
-    case 1: {
-        int F = (m_opcode >> F_FIELD_SHIFT) & F_FIELD_MASK;
-        int op = (m_opcode >> 5) & 31;
-        Nanoinstruction instr = lookup_table[op];
-
-        switch (F) {
-        case 0: case 3:
-            value &= (instr.mask >> 2) & 0x3FF;
-            break;
-        case 1:
-            value &= 0x3FF;
-            break;
-        case 2:
-            value = 0;
-            break;
-        }
-
-        m_argument = value;
-
-        break;
-    };
-    }
+    return result;
 }
 
 std::string MPCCommand::mnemonics(unsigned int value)
@@ -185,14 +145,35 @@ std::string MPCCommand::mnemonics(unsigned int value)
     return result;
 }
 
-std::string MPCCommand::fieldRepresentation(int index) const
+std::string MPCCommand::fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const
 {
     if (index > fieldCount() || index < 0)
         throw std::out_of_range("field index is out of range");
 
-    switch (index) {
-    case 0: return mnemonics(m_opcode);
-    case 1: return std::to_string(m_argument);
+    if (type == RepresentationType::Default) {
+        if (index == 0) type = RepresentationType::Mnemonic;
+        else type = RepresentationType::Decimal;
+    }
+
+    switch (type) {
+    case RepresentationType::Mnemonic:
+        switch (index) {
+        case 0: return mnemonics(value);
+        case 1: return std::to_string(value);
+        }
+        break;
+    case RepresentationType::Binary:
+        switch (index) {
+        case 0: return QString("%1").arg(value, width(), 2, '0').toStdString();
+        case 1: return QString("%1").arg(value, 10, 2, '0').toStdString();
+        }
+    case RepresentationType::Decimal:
+        return std::to_string(value);
+    case RepresentationType::Hexadecimal:
+        switch (index) {
+        case 0: return QString("%1").arg(value, 4, 16, '0').toStdString();
+        case 1: return QString("%1").arg(value, 3, 16, '0').toStdString();
+        }
     }
 
     return "";

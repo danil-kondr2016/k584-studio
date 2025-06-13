@@ -11,7 +11,8 @@ MicroprogramController::MicroprogramController()
     , m_M0(new SinglePin("M0"))
     , m_M1(new SinglePin("M1"))
     , m_Address(new PinGroup("ША", 10))
-    , m_Command(new MPCCommand)
+    , m_MI(new PinGroup("MI", 14))
+    , m_CommandDecoder(new MPCCommand)
 {
     m_Data->addPin(m_DataH);
     m_Data->addPin(m_DataL);
@@ -19,7 +20,7 @@ MicroprogramController::MicroprogramController()
 
 void MicroprogramController::execute()
 {
-    std::uint64_t command = m_Command->value();
+    std::uint64_t command = m_MI->value();
     int F, A, R;
 
     F = (command >> 12) & 3;

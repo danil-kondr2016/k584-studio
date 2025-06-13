@@ -16,7 +16,8 @@ private:
     std::shared_ptr<SinglePin> m_M0, m_M1;
     std::shared_ptr<PinGroup> m_Address;
 
-    std::shared_ptr<Command> m_Command;
+    std::shared_ptr<PinGroup> m_MI;
+    std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
     bool m_useRMA2;
 public:
@@ -38,8 +39,8 @@ public:
         return {m_RMA1, m_RMA2, m_RIL, m_RIH};
     }
 
-    virtual std::shared_ptr<Command> command() const override {
-        return m_Command;
+    virtual std::shared_ptr<CommandDecoder> command() const override {
+        return m_CommandDecoder;
     }
 
     virtual std::vector<std::shared_ptr<NamedValue>> deviceState() const override {
@@ -47,7 +48,11 @@ public:
     }
 
     virtual std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const override {
-        return {m_Command};
+        return {m_MI};
+    }
+
+    virtual std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoders() const override {
+        return {m_CommandDecoder};
     }
 
     virtual void execute() override;
@@ -60,7 +65,7 @@ public:
         m_M0->reset();
         m_M1->reset();
         m_Address->reset();
-        m_Command->reset();
+        m_MI->reset();
 
         m_useRMA2 = false;
     }

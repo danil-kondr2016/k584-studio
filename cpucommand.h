@@ -5,11 +5,8 @@
 
 #include <map>
 
-class CPUCommand : public Command
+class CPUCommand : public CommandDecoder
 {
-private:
-    std::uint64_t m_defaultValue;
-    std::uint64_t m_value;
 public:
     struct Nanoinstruction {
         enum class Operation : std::uint8_t {
@@ -154,10 +151,6 @@ public:
 
     static std::string mnemonics(unsigned command, bool formatRF=true, bool formatOp=true);
 
-    // 136 = 0100 01 000, РР := РР + П
-    CPUCommand() : Command("МИ БМП"), m_defaultValue(136), m_value(136)
-    {}
-
     virtual int fieldCount() const override {
         return 1;
     }
@@ -176,36 +169,22 @@ public:
         return "МИ БМП";
     }
 
-    virtual std::uint64_t fieldValue(int index) const override {
-        if (index > 1 || index < 0)
-            throw std::out_of_range("field index is out of range");
-
-        return m_value;
-    }
-
-    virtual void setFieldValue(int index, std::uint64_t value) override {
-        if (index > 1 || index < 0)
-            throw std::out_of_range("field index is out of range");
-
-        m_value = value & 0x1FF;
-    }
-
-    virtual std::string fieldRepresentation(int index) const override;
+    virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const override;
 
     virtual int width() const override {
         return 9;
     }
 
-    virtual void reset() override {
-        m_value = m_defaultValue;
+    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const {
+        return fieldValues[0] & 0x1FF;
     }
 
-    virtual std::uint64_t value() const override {
-        return m_value;
+    virtual std::uint64_t defaultValue() const {
+        return 136;
     }
 
-    virtual void setValue(std::uint64_t newValue) override {
-        m_value = newValue & 0x1FF;
+    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const {
+        return {value & 0x1FF};
     }
 
     virtual std::shared_ptr<CommandTree> commandTree() const override;

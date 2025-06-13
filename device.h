@@ -19,10 +19,11 @@ public:
     virtual std::vector<std::shared_ptr<SinglePin>> outputs() const = 0;
     virtual std::vector<std::shared_ptr<Register>> registers() const = 0;
 
-    virtual std::shared_ptr<Command> command() const = 0;
+    virtual std::shared_ptr<CommandDecoder> command() const = 0;
 
     virtual std::vector<std::shared_ptr<NamedValue>> deviceState() const = 0;
     virtual std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const = 0;
+    virtual std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoders() const = 0;
 
     virtual void execute() = 0;
     virtual void reset() = 0;

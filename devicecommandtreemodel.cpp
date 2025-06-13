@@ -6,7 +6,7 @@ DeviceCommandTreeModel::DeviceCommandTreeModel(QObject *parent)
 
 void DeviceCommandTreeModel::addDevice(std::shared_ptr<Device> device)
 {
-    std::shared_ptr<Command> cmd = device->command();
+    std::shared_ptr<CommandDecoder> cmd = device->command();
     m_commands.push_back(cmd->commandTree());
 }
 

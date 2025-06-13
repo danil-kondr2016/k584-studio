@@ -14,8 +14,8 @@ private:
     std::shared_ptr<Register> m_WR, m_XWR;
     short m_bufXWR, m_bufDA;
 
-    // CommandField fields
-    std::shared_ptr<Command> m_Command;
+    // Command fields
+    std::shared_ptr<PinGroup> m_MI;
     std::shared_ptr<SinglePin> m_CarryIn;
 
     // Input pins
@@ -28,6 +28,8 @@ private:
         m_INV_WRLFT, m_INV_WRRT, m_INV_XWRLFT, m_INV_XWRRT,
         m_XWR0, m_XWR3, m_A15, m_B15;
 
+    // Command decoders
+    std::shared_ptr<CommandDecoder> m_CommandDecoder, m_CarryInDecoder;
 
 
     void adc(CPUCommand::Nanoinstruction::Variable var,
@@ -120,7 +122,7 @@ public:
 
     virtual std::vector<std::shared_ptr<NamedValue>> deviceState() const override
     {
-        return {m_DI, m_DO, m_DA, m_Command,
+        return {m_DI, m_DO, m_DA, m_MI,
                 m_CarryIn, m_P0, m_INVPCI, m_INC, m_PR,
                 m_CO3, m_CO2, m_CO1, m_CO0,
                 m_INV_WRLFT, m_INV_WRRT,
@@ -133,7 +135,12 @@ public:
 
     virtual std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const override
     {
-        return {m_Command, m_CarryIn};
+        return {m_MI, m_CarryIn};
+    }
+
+    virtual std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoders() const override
+    {
+        return {m_CommandDecoder, m_CarryInDecoder};
     }
 
     virtual void execute() override;
@@ -142,7 +149,7 @@ public:
         for (int i = 0; i < 8; i++) m_registers[i]->reset();
         m_WR->reset();
         m_XWR->reset();
-        m_Command->reset();
+        m_MI->reset();
         m_CarryIn->reset();
         m_P0->reset();
         m_INVPCI->reset();
@@ -155,9 +162,9 @@ public:
         m_bufXWR = m_bufDA = 0;
     }
 
-    virtual std::shared_ptr<Command> command() const override
+    virtual std::shared_ptr<CommandDecoder> command() const override
     {
-        return m_Command;
+        return m_CommandDecoder;
     }
 
     std::shared_ptr<SinglePin> carryInput() {

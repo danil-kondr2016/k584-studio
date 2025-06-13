@@ -4,8 +4,10 @@
 
 MicroprocessorUnit::MicroprocessorUnit()
     : m_bufXWR(0), m_bufDA(0)
-    , m_Command(new CPUCommand)
+    , m_MI(new PinGroup("МИ", 9, 136))
     , m_CarryIn(new SinglePin("ВхПАЛУ"))
+    , m_CommandDecoder(new CPUCommand)
+    , m_CarryInDecoder(new BooleanCommandDecoder("ВхПАЛУ"))
 {
     for (int i = 0; i < 8; i++)
         m_registers[i] = std::shared_ptr<Register>(new Register("РОН"+std::to_string(i), 16));
@@ -39,7 +41,7 @@ void MicroprocessorUnit::execute()
     using OP = Command::Operation;
 
     // ищем инструкцию в таблице микроинструкций
-    unsigned opcode = m_Command->value();
+    unsigned opcode = m_MI->value();
     const Command &cmd = CPUCommand::lookup_table[opcode];
 
     m_OutFlags->reset();
@@ -168,7 +170,6 @@ void MicroprocessorUnit::logic_and(
     V = A & B;
     setOutput(var, V);
 }
-
 
 void MicroprocessorUnit::logic_or(
     CPUCommand::Nanoinstruction::Variable var,
