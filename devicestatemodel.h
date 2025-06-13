@@ -3,6 +3,7 @@
 
 #include <QAbstractItemModel>
 
+#include "namedvalue.h"
 #include "singlepin.h"
 #include "command.h"
 #include "device.h"
@@ -11,31 +12,30 @@ class DeviceStateModel : public QAbstractItemModel
 {
     Q_OBJECT
 private:
-    using PinList = std::vector<std::shared_ptr<SinglePin>>;
+    using NamedValueList = std::vector<std::shared_ptr<NamedValue>>;
     using DeviceList = std::vector<std::shared_ptr<Device>>;
-    using RegisterList = std::vector<std::shared_ptr<Register>>;
+
     DeviceList m_devices;
-    std::vector<PinList> m_inputLists, m_outputLists;
-    std::vector<RegisterList> m_registerLists;
+    std::vector<NamedValueList> m_deviceStates;
 
     enum class id_type {
-        T_NONE, T_DEVICE, T_INPUT, T_OUTPUT, T_REGISTER,
+        T_NONE, T_DEVICE, T_STATE,
     };
 
     int deviceId(quintptr id) const {
-        return (id >> 24) & 0xFF;
+        return (id >> 16) & 0xFFFF;
     }
     id_type deviceIdType(quintptr id) const {
-        return static_cast<id_type>((id >> 20) & 0xF);
+        return static_cast<id_type>((id >> 12) & 0xF);
     }
     int subDeviceId(quintptr id) const {
-        return (id & 0x000FFFFF);
+        return (id & 0x00000FFF);
     }
 
     quintptr itemId(int deviceId, id_type type, int subDeviceId) const {
-        quintptr _devId = (deviceId & 0xFF) << 24;
-        quintptr _type = ((static_cast<quintptr>(type)) & 0xF) << 20;
-        quintptr _subDev = subDeviceId & 0xFFFFF;
+        quintptr _devId = (deviceId & 0xFFFF) << 16;
+        quintptr _type = ((static_cast<quintptr>(type)) & 0xF) << 12;
+        quintptr _subDev = subDeviceId & 0xFFF;
         return _devId|_type|_subDev;
     }
 public:

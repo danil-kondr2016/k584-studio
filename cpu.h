@@ -15,8 +15,8 @@ private:
     short m_bufXWR, m_bufDA;
 
     // Command fields
-    std::shared_ptr<PinGroup> m_MI, m_cmd_OP, m_cmd_D, m_cmd_S;
-    std::shared_ptr<SinglePin> m_CarryIn;
+    std::shared_ptr<Command> m_Command;
+    std::shared_ptr<Command> m_CarryIn;
 
     // Input pins
     std::shared_ptr<SinglePin> m_P0, m_INVPCI, m_INC, m_PR;
@@ -28,7 +28,7 @@ private:
         m_INV_WRLFT, m_INV_WRRT, m_INV_XWRLFT, m_INV_XWRRT,
         m_XWR0, m_XWR3, m_A15, m_B15;
 
-    std::shared_ptr<Command> m_Command;
+
 
     void adc(CPUCommand::Nanoinstruction::Variable var,
              CPUCommand::Nanoinstruction::Argument arg1,
@@ -98,16 +98,9 @@ public:
         return "БМП";
     }
 
-    virtual std::vector<std::shared_ptr<Register>> registers() const override
-    {
-        return {m_registers[0], m_registers[1], m_registers[2], m_registers[3],
-                m_registers[4], m_registers[5], m_registers[6], m_registers[7],
-                m_WR, m_XWR};
-    }
-
     virtual std::vector<std::shared_ptr<SinglePin>> inputs() const override
     {
-        return {m_DI, m_MI, m_P0, m_INVPCI, m_INC, m_PR};
+        return {m_DI, m_P0, m_INVPCI, m_INC, m_PR};
     }
 
     virtual std::vector<std::shared_ptr<SinglePin>> outputs() const override
@@ -118,13 +111,38 @@ public:
                 m_XWR0, m_XWR3, m_A15, m_B15};
     }
 
+    virtual std::vector<std::shared_ptr<Register>> registers() const override
+    {
+        return {m_registers[0], m_registers[1], m_registers[2], m_registers[3],
+                m_registers[4], m_registers[5], m_registers[6], m_registers[7],
+                m_WR, m_XWR};
+    }
+
+    virtual std::vector<std::shared_ptr<NamedValue>> deviceState() const override
+    {
+        return {m_DI, m_DO, m_DA, m_Command,
+                m_CarryIn, m_P0, m_INVPCI, m_INC, m_PR,
+                m_CO3, m_CO2, m_CO1, m_CO0,
+                m_INV_WRLFT, m_INV_WRRT,
+                m_INV_XWRLFT, m_INV_XWRRT,
+                m_XWR0, m_XWR3, m_A15, m_B15,
+                m_registers[0], m_registers[1], m_registers[2], m_registers[3],
+                m_registers[4], m_registers[5], m_registers[6], m_registers[7],
+                m_WR, m_XWR};
+    }
+
+    virtual std::vector<std::shared_ptr<Command>> microcodeInputs() const override
+    {
+        return {m_Command, m_CarryIn};
+    }
+
     virtual void execute() override;
     virtual void reset() override
     {
         for (int i = 0; i < 8; i++) m_registers[i]->reset();
         m_WR->reset();
         m_XWR->reset();
-        m_MI->reset();
+        m_Command->reset();
         m_CarryIn->reset();
         m_P0->reset();
         m_INVPCI->reset();
@@ -142,11 +160,7 @@ public:
         return m_Command;
     }
 
-    std::shared_ptr<PinGroup> commandInput() {
-        return m_MI;
-    }
-
-    std::shared_ptr<SinglePin> carryInput() {
+    std::shared_ptr<Command> carryInput() {
         return m_CarryIn;
     }
 };

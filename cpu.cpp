@@ -6,15 +6,11 @@ MicroprocessorUnit::MicroprocessorUnit()
     : m_bufXWR(0), m_bufDA(0), m_Command(new CPUCommand("МИ БМПП", 136))
 {
     for (int i = 0; i < 8; i++)
-        m_registers[i] = std::make_shared<Register>("РОН"+std::to_string(i), 16);
-    m_WR = std::make_shared<Register>("РР", 16);
-    m_XWR = std::make_shared<Register>("РРР", 16);
-    m_MI = std::make_shared<PinGroup>("МИ");
-    m_cmd_OP = m_MI->addPins("OP", 4, 4, 4);
-    m_cmd_D = m_MI->addPins("D", 2, 1, 1);
-    m_cmd_S = m_MI->addPins("S", 3, 0, 0);
-    m_CarryIn = std::make_shared<SinglePin>("ВхПАЛУ");
-    m_P0 = std::make_shared<SinglePin>("P0", true);
+        m_registers[i] = std::shared_ptr<Register>(new Register("РОН"+std::to_string(i), 16));
+    m_WR = std::shared_ptr<Register>(new Register("РР", 16));
+    m_XWR = std::shared_ptr<Register>(new Register("РРР", 16));
+    m_CarryIn = std::shared_ptr<Command>(new BooleanCommandField("ВхПАЛУ"));
+    m_P0 = std::shared_ptr<SinglePin>(new SinglePin("P0", true));
     m_INVPCI = std::make_shared<SinglePin>("!ПСч", true);
     m_INC = std::make_shared<SinglePin>("ИНКР");
     m_PR = std::make_shared<SinglePin>("ПР");
@@ -42,7 +38,7 @@ void MicroprocessorUnit::execute()
     using OP = Command::Operation;
 
     // ищем инструкцию в таблице микроинструкций
-    unsigned opcode = m_MI->value();
+    unsigned opcode = m_Command->value();
     const Command &cmd = CPUCommand::lookup_table[opcode];
 
     m_OutFlags->reset();
