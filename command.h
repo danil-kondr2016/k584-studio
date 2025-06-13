@@ -132,4 +132,103 @@ public:
     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
 };
 
+class BooleanCommand : public Command
+{
+private:
+    std::shared_ptr<BooleanCommandField> m_cmdField;
+public:
+    BooleanCommand(std::string name, bool defaultValue, bool value)
+        : Command(name)
+        , m_cmdField(new BooleanCommandField(name, defaultValue, value))
+    {}
+
+    BooleanCommand(std::string name, bool defaultValue=false)
+        : BooleanCommand(name, defaultValue, defaultValue)
+    {}
+
+    virtual int fieldCount() const override {
+        return 1;
+    }
+
+    virtual std::weak_ptr<CommandField> field(int index) const override {
+        if (index < 0 || index > 1)
+            throw std::out_of_range("field index out of range");
+        return m_cmdField;
+    }
+
+    virtual std::uint64_t value() const override {
+        return m_cmdField->value();
+    }
+
+    virtual void setValue(std::uint64_t newValue) override {
+        m_cmdField->setValue(newValue);
+    }
+
+    virtual void reset() override {
+        m_cmdField->reset();
+    }
+
+    virtual int width() const override {
+        return m_cmdField->width();
+    }
+
+    virtual std::shared_ptr<CommandTree> commandTree() const override {
+        return m_cmdField->commandTree();
+    }
+};
+
+class FullMicrocodeCommand
+{
+private:
+    std::vector<std::shared_ptr<NamedValue>> m_deviceCommands;
+public:
+    FullMicrocodeCommand()
+    {}
+
+    int width() const {
+        int result = 0;
+        for (std::shared_ptr<NamedValue> field: m_deviceCommands)
+            result += field->width();
+
+        return result;
+    }
+
+    int fieldCount() const {
+        return m_deviceCommands.size();
+    }
+
+    std::weak_ptr<NamedValue> field(int index) const {
+        return m_deviceCommands[index];
+    }
+
+    void addField(std::shared_ptr<NamedValue> field) {
+        if (width() + field->width() > 64)
+            throw std::runtime_error("command word width will exceed 64 bits");
+
+        m_deviceCommands.push_back(field);
+    }
+
+    std::uint64_t value() const {
+        std::uint64_t result = 0;
+        for (std::shared_ptr<NamedValue> field : m_deviceCommands) {
+            std::uint64_t mask = (1 << field->width()) - 1;
+            result = (result << field->width()) | (field->value() & mask);
+        }
+
+        return result;
+    }
+
+    void setValue(std::uint64_t newValue) {
+        std::uint64_t mask = 0;
+        int shift = width();
+
+        for (std::shared_ptr<NamedValue> field: m_deviceCommands) {
+            shift -= field->width();
+            mask = ((1 << field->width()) - 1);
+
+            field->setValue((newValue >> shift) & mask);
+        }
+    }
+};
+
 #endif // COMMAND_H
