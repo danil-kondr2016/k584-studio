@@ -229,7 +229,7 @@ std::shared_ptr<CommandTree> MPCCommand::commandTree() const
         unsigned opcode = (F << 12) | R;
         std::string title = mnemonics(opcode);
         std::unique_ptr<CommandTree::Node> count_cmd(new CommandTree::Leaf(title, opcode, CNT_group.get()));
-        root->addChild(std::move(count_cmd));
+        CNT_group->addChild(std::move(count_cmd));
     }
     root->addChild(std::move(CNT_group));
 
@@ -240,7 +240,7 @@ std::shared_ptr<CommandTree> MPCCommand::commandTree() const
         unsigned opcode = (F << 12) | R;
         std::string title = mnemonics(opcode);
         std::unique_ptr<CommandTree::Node> FA_cmd(new CommandTree::Leaf(title, opcode, FA_group.get()));
-        root->addChild(std::move(FA_cmd));
+        FA_group->addChild(std::move(FA_cmd));
     }
     root->addChild(std::move(FA_group));
 
@@ -253,24 +253,24 @@ std::shared_ptr<CommandTree> MPCCommand::commandTree() const
             unsigned opcode = (F << 12) | (operation.second) | R;
             std::string title = mnemonics(opcode);
             std::unique_ptr<CommandTree::Node> RIL_cmd(new CommandTree::Leaf(title, opcode, cmd_group.get()));
-            root->addChild(std::move(RIL_cmd));
+            cmd_group->addChild(std::move(RIL_cmd));
         }
-        root->addChild(std::move(cmd_group));
+        RIL_group->addChild(std::move(cmd_group));
     }
     root->addChild(std::move(RIL_group));
 
     // Группа РКС
     std::unique_ptr<CommandTree::Node> RIH_group(new CommandTree::Group("РКС", root));
-    F = 3;
+    F = 0;
     for (std::pair<OP, int> operation : ops) {
         std::unique_ptr<CommandTree::Node> cmd_group(new CommandTree::Group(NI::operationToString(operation.first), RIH_group.get()));
         for (int R = 0; R < 4; R++) {
             unsigned opcode = (F << 12) | (operation.second) | R;
             std::string title = mnemonics(opcode);
             std::unique_ptr<CommandTree::Node> RIH_cmd(new CommandTree::Leaf(title, opcode, cmd_group.get()));
-            root->addChild(std::move(RIH_cmd));
+            cmd_group->addChild(std::move(RIH_cmd));
         }
-        root->addChild(std::move(cmd_group));
+        RIH_group->addChild(std::move(cmd_group));
     }
     root->addChild(std::move(RIH_group));
 

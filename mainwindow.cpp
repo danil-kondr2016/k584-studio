@@ -7,12 +7,15 @@ MainWindow::MainWindow(QWidget *parent)
     , deviceStates(new DeviceStateModel(this))
     , deviceCommands(new DeviceCommandTreeModel(this))
     , cpu(new MicroprocessorUnit)
+    , mpc(new MicroprogramController)
 {
     ui->setupUi(this);
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
     deviceStates->addDevice(cpu);
+    deviceStates->addDevice(mpc);
     deviceCommands->addDevice(cpu);
+    deviceCommands->addDevice(mpc);
 }
 
 MainWindow::~MainWindow()

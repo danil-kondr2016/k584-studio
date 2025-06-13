@@ -2,11 +2,68 @@
 #define MPC_H
 
 #include "device.h"
+#include "namedvalue.h"
+#include "register.h"
+#include "singlepin.h"
+#include "mpccommand.h"
 
 class MicroprogramController : public Device
 {
+private:
+    std::shared_ptr<Register> m_RMA1, m_RMA2;
+    std::shared_ptr<Register> m_RIL, m_RIH;
+    std::shared_ptr<PinGroup> m_Data, m_DataL, m_DataH;
+    std::shared_ptr<SinglePin> m_M0, m_M1;
+    std::shared_ptr<PinGroup> m_Address;
+
+    std::shared_ptr<Command> m_Command;
+
+    bool m_useRMA2;
 public:
     MicroprogramController();
+
+    virtual std::string name() const override {
+        return "БМУ";
+    }
+
+    virtual std::vector<std::shared_ptr<SinglePin>> inputs() const override {
+        return {m_Data};
+    }
+
+    virtual std::vector<std::shared_ptr<SinglePin>> outputs() const override {
+        return {m_Address, m_M0, m_M1};
+    }
+
+    virtual std::vector<std::shared_ptr<Register>> registers() const override {
+        return {m_RMA1, m_RMA2, m_RIL, m_RIH};
+    }
+
+    virtual std::shared_ptr<Command> command() const override {
+        return m_Command;
+    }
+
+    virtual std::vector<std::shared_ptr<NamedValue>> deviceState() const override {
+        return {m_Data, m_Address, m_M0, m_M1, m_RMA1, m_RMA2, m_RIL, m_RIH};
+    }
+
+    virtual std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const override {
+        return {m_Command};
+    }
+
+    virtual void execute() override;
+    virtual void reset() override {
+        m_RMA1->reset();
+        m_RMA2->reset();
+        m_RIL->reset();
+        m_RIH->reset();
+        m_Data->reset();
+        m_M0->reset();
+        m_M1->reset();
+        m_Address->reset();
+        m_Command->reset();
+
+        m_useRMA2 = false;
+    }
 };
 
 #endif // MPC_H
