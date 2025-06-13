@@ -437,7 +437,7 @@ std::shared_ptr<CommandTree> CPUMnemonicCommandField::commandTree() const
     using VAR = CPUCommand::InstructionDescription::Variable;
     using InstructionDescription = CPUCommand::InstructionDescription;
 
-    std::shared_ptr<CommandTree> commandTree = std::shared_ptr<CommandTree>(new CommandTree("БМП"));
+    std::shared_ptr<CommandTree> commandTree(new CommandTree("БМП"));
     CommandTree::Node *root = commandTree->root();
 
     for (InstructionDescription &descr : CPUCommand::instruction_set) {

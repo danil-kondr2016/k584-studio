@@ -10,6 +10,27 @@
 #include "commandtree.h"
 #include "namedvalue.h"
 
+// не слишком ли жирно создавать классы полей команды?
+// можно ж ведь всё это запаковать в один класс Command
+
+/*
+ * class Command : public NamedValue
+ * {
+ *     Command(std::string name) : NamedValue(name)
+ *     {}
+ *
+ *     virtual Type type() const override {
+ *         return Type::Command;
+ *     }
+ *
+ *     virtual int fieldCount() const = 0;
+ *     virtual FieldType fieldType(int index) const = 0;
+ *     virtual std::uint64_t fieldValue(int index) const = 0;
+ *     virtual void setFieldValue(int index, std::uint64_t value) = 0;
+ *     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
+ * };
+ */
+
 class CommandField : public NamedValue
 {
 public:
