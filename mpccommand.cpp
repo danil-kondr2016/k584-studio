@@ -58,7 +58,7 @@ std::uint64_t MPCCommand::value(const std::vector<std::uint64_t> &fieldValues) c
         arg = fieldValues[1];
 
     F = (opcode >> F_FIELD_SHIFT) & F_FIELD_MASK;
-    A = (arg >> A_FIELD_SHIFT) & A_FIELD_MASK;
+    A = arg & 0x3FF;
 
     int op = (opcode >> 5) & 31;
     Nanoinstruction instr = lookup_table[op];
@@ -66,7 +66,8 @@ std::uint64_t MPCCommand::value(const std::vector<std::uint64_t> &fieldValues) c
     switch (F) {
     case 0: // режим РКС
     case 3: // режим РКМ
-        result = opcode | ((arg << A_FIELD_SHIFT) & instr.mask);
+        arg = arg & ((~instr.mask) >> 2) & 0x3FF;
+        result = opcode | ((arg << A_FIELD_SHIFT));
         break;
     case 1: // режим ПА
         result = opcode | ((arg & A_FIELD_MASK) << A_FIELD_SHIFT);
@@ -94,7 +95,7 @@ std::vector<std::uint64_t> MPCCommand::fieldValues(std::uint64_t value) const
     case 0: // режим РКС
     case 3: // режим РКМ
         result.push_back((value & instr.mask) & 0x3FFF);
-        result.push_back(A & ((~instr.mask) >> 2) & 0xFFF);
+        result.push_back(A & ((~instr.mask) >> 2) & 0x3FF);
         break;
     case 1: // режим ПА
         result.push_back(value & 0x3003);
