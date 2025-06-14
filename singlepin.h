@@ -92,7 +92,7 @@ public:
             return;
 
         for (int i = 0; i < width; i++) {
-            std::uint64_t mask = (1 << width);
+            std::uint64_t mask = (std::uint64_t(1) << width);
             addPin("", defaultValue&mask, value&mask);
         }
     }
@@ -159,7 +159,7 @@ public:
         std::shared_ptr<PinGroup> pinGroup(new PinGroup(name));
 
         for (int i = 0; i < width; i++) {
-            std::uint64_t mask = (1 << width);
+            std::uint64_t mask = (std::uint64_t(1) << width);
             pinGroup->addPin("", defaultValue&mask, value&mask);
         }
 
@@ -172,7 +172,7 @@ public:
 
         for (auto iter = m_pins.rbegin(); iter != m_pins.rend(); iter++) {
             auto pin = *iter;
-            mask = (1 << pin->width()) - 1;
+            mask = (std::uint64_t(1) << pin->width()) - 1;
             pin->setValue(newValue & mask);
             newValue >>= pin->width();
         }

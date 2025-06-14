@@ -140,7 +140,7 @@ public:
 
         for (int i = 0; i < deviceCommandValues.size() && i < m_deviceCommands.size(); i++) {
             int w = m_deviceCommands[i]->width();
-            std::uint64_t mask = (1 << w) - 1;
+            std::uint64_t mask = (std::uint64_t(1) << w) - 1;
 
             result <<= w;
             result |= deviceCommandValues[i] & mask;
@@ -157,7 +157,7 @@ public:
         for (int i = 0; i < inputValues.size() && i < m_deviceCommands.size(); i++) {
             int devWidth = m_deviceCommands[i]->width();
 
-            std::uint64_t mask = ((1 << (totalWidth - devWidth)) - 1);
+            std::uint64_t mask = ((std::uint64_t(1) << (totalWidth - devWidth)) - 1);
             inputValues[i]->setValue((codeword >> (totalWidth - devWidth)) & mask);
             totalWidth -= devWidth;
         }
@@ -171,8 +171,8 @@ public:
         std::vector<std::uint64_t> result;
         for (int i = 0; i < m_deviceCommands.size(); i++) {
             int devWidth = m_deviceCommands[i]->width();
-            std::uint64_t codewordMask = (1 << totalWidth) - 1;
-            std::uint64_t afterMask = (1 << (totalWidth - devWidth)) - 1;
+            std::uint64_t codewordMask = (std::uint64_t(1) << totalWidth) - 1;
+            std::uint64_t afterMask = (std::uint64_t(1) << (totalWidth - devWidth)) - 1;
             std::uint64_t mask = codewordMask & ~afterMask;
 
             result.push_back((codeword & mask) >> (totalWidth - devWidth));
