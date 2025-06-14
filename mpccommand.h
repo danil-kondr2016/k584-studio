@@ -81,6 +81,8 @@ public:
         return FieldType::Numeric;
     }
 
+    virtual int mainField() const override {return 0;}
+
     virtual std::string fieldName(int index) const override {
         if (index > fieldCount() || index < 0)
             throw std::out_of_range("field index is out of range");

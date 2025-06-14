@@ -169,6 +169,8 @@ public:
         return "МИ БМП";
     }
 
+    virtual int mainField() const override {return 0;}
+
     virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const override;
 
     virtual int width() const override {

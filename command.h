@@ -22,6 +22,7 @@ public:
     virtual int fieldCount() const = 0;
     virtual std::string fieldName(int index) const = 0;
     virtual FieldType fieldType(int index) const = 0;
+    virtual int mainField() const = 0;
 
     enum class RepresentationType {
         Default, Decimal, Binary, Hexadecimal, Mnemonic
@@ -60,6 +61,8 @@ public:
 
         return FieldType::Boolean;
     };
+
+    virtual int mainField() const override {return 0;}
 
     virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const override {
         if (index > 1 && index < 0)
