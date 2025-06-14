@@ -63,19 +63,42 @@ int ReadOnlyMemoryModel::columnCount(const QModelIndex &parent) const
 
 QVariant ReadOnlyMemoryModel::data(const QModelIndex &index, int role) const
 {
-    if (role != Qt::DisplayRole && role != Qt::EditRole)
-        return QVariant();
-
     if (index.row() >= N_INSTRUCTIONS)
         return QVariant();
 
-    switch (index.column()) {
-    case 0: return QVariant();
-    case 1: return QString("%1").arg(index.row(), 3, 10, '0');
+    if (role == Qt::TextAlignmentRole) {
+        QVariant result;
+
+        switch (index.column()) {
+        case 0:
+        case 1:
+            return int(Qt::AlignCenter);
+        }
+
+        return int(Qt::AlignLeft | Qt::AlignVCenter);
     }
 
-    if (index.column() == columnCount(QModelIndex())-1)
-        return m_comments[index.row()];
+    if (role != Qt::DisplayRole && role != Qt::EditRole && role != Qt::CheckStateRole)
+        return QVariant();
+
+    if (role != Qt::CheckStateRole) {
+        switch (index.column()) {
+        case 0: return QVariant();
+        case 1: return QString("%1").arg(index.row(), 3, 10, '0');
+        }
+
+        if (index.column() == columnCount(QModelIndex())-1)
+            return m_comments[index.row()];
+    }
+    else {
+        switch (index.column()) {
+        case 0:
+        case 1: return QVariant();
+        }
+
+        if (index.column() == columnCount(QModelIndex())-1)
+            return QVariant();
+    }
 
     std::vector<std::uint64_t> codeValues = m_command.decodeValues(m_microcode[index.row()]);
     int pos = index.column() - 2;
@@ -85,7 +108,17 @@ QVariant ReadOnlyMemoryModel::data(const QModelIndex &index, int role) const
 
     std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
     std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[device]);
-    return QString::fromStdString(dec->fieldRepresentation(subDevice, fieldValues[subDevice]));
+    if (role == Qt::CheckStateRole) {
+        if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
+            return fieldValues[subDevice] ? Qt::Checked : Qt::Unchecked;
+        else
+            return QVariant();
+    }
+
+    if (dec->fieldType(subDevice) != CommandDecoder::FieldType::Boolean)
+        return QString::fromStdString(dec->fieldRepresentation(subDevice, fieldValues[subDevice]));
+    else
+        return QVariant();
 }
 
 QVariant ReadOnlyMemoryModel::headerData(int section, Qt::Orientation orientation, int role) const
@@ -124,16 +157,50 @@ Qt::ItemFlags ReadOnlyMemoryModel::flags(const QModelIndex &index) const
     Qt::ItemFlags flags = QAbstractItemModel::flags(index);
     if (index.column() == columnCount(QModelIndex())-1)
         flags |= Qt::ItemIsEditable;
+
+    int pos = index.column() - 2;
+    if (pos < 0)
+        return flags;
+    if (pos == m_microcodeFields.size())
+        return flags;
+
+    int device = m_microcodeFields[pos].device;
+    int subDevice = m_microcodeFields[pos].subDevice;
+
+    std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
+    if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
+        flags |= Qt::ItemIsUserCheckable | Qt::ItemIsEditable;
+
     return flags;
 }
 
 bool ReadOnlyMemoryModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    if (role != Qt::EditRole)
+    if (role != Qt::EditRole && role != Qt::CheckStateRole)
         return false;
 
     if (index.column() == columnCount(QModelIndex())-1) {
         m_comments[index.row()] = value.toString();
+        emit dataChanged(index, index);
+        return true;
+    }
+
+    int pos = index.column() - 2;
+    if (pos < 0)
+        return false;
+
+    int device = m_microcodeFields[pos].device;
+    int subDevice = m_microcodeFields[pos].subDevice;
+
+    std::vector<std::uint64_t> codeValues = m_command.decodeValues(m_microcode[index.row()]);
+    std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
+    std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[device]);
+
+    if (role == Qt::CheckStateRole && dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean) {
+        fieldValues[subDevice] = (value == Qt::Checked) ? 1 : 0;
+        codeValues[device] = dec->value(fieldValues);
+        m_microcode[index.row()] = m_command.value(codeValues);
+        emit dataChanged(index, index);
         return true;
     }
 
