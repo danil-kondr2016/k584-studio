@@ -1,0 +1,93 @@
+#ifndef LM_H
+#define LM_H
+
+#include "device.h"
+#include "singlepin.h"
+
+class LogicalMuxer : public Device
+{
+private:
+    // Inputs
+    std::shared_ptr<SinglePin> m_CO3;
+    std::shared_ptr<SinglePin> m_CO2;
+    std::shared_ptr<SinglePin> m_CO1;
+    std::shared_ptr<SinglePin> m_CO0;
+    std::shared_ptr<SinglePin> m_INV_WRLFT;
+    std::shared_ptr<SinglePin> m_INV_WRRT;
+    std::shared_ptr<SinglePin> m_INV_XWRLFT;
+    std::shared_ptr<SinglePin> m_INV_XWRRT;
+    std::shared_ptr<SinglePin> m_XWR0;
+    std::shared_ptr<SinglePin> m_XWR3;
+    std::shared_ptr<SinglePin> m_A15;
+    std::shared_ptr<SinglePin> m_B15;
+    std::shared_ptr<SinglePin> m_DT;
+    std::shared_ptr<SinglePin> m_DR;
+
+    // Outputs
+    std::shared_ptr<SinglePin> m_M0;
+    std::shared_ptr<SinglePin> m_M1;
+
+    // Command
+    std::shared_ptr<PinGroup> m_MI;
+    std::shared_ptr<CommandDecoder> m_CommandDecoder;
+
+    bool value(int channelCode);
+public:
+    LogicalMuxer();
+
+    std::string name() const override {
+        return "МЛУ";
+    }
+
+    std::vector<std::shared_ptr<SinglePin>> inputs() const override {
+        return {m_CO3, m_CO2, m_CO1, m_CO0,
+                m_INV_WRLFT, m_INV_WRRT, m_INV_XWRLFT, m_INV_XWRRT,
+                m_XWR0, m_XWR3, m_A15, m_B15, m_DT, m_DR};
+    }
+
+    std::vector<std::shared_ptr<SinglePin>> outputs() const override {
+        return {m_M0, m_M1};
+    }
+
+    std::vector<std::shared_ptr<Register>> registers() const override {
+        return {};
+    }
+
+    std::vector<std::shared_ptr<NamedValue>> deviceState() const override {
+        return {m_MI, m_CO3, m_CO2, m_CO1, m_CO0,
+                m_INV_WRLFT, m_INV_WRRT, m_INV_XWRLFT, m_INV_XWRRT,
+                m_XWR0, m_XWR3, m_A15, m_B15, m_DT, m_DR, m_M0, m_M1};
+    }
+
+    std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const override {
+        return {m_MI};
+    }
+
+    std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoders() const override {
+        return {m_CommandDecoder};
+    }
+
+    void execute() override;
+    void reset() {
+        m_MI->reset();
+        m_CO3->reset();
+        m_CO2->reset();
+        m_CO1->reset();
+        m_CO0->reset();
+        m_INV_WRLFT->reset();
+        m_INV_WRRT->reset();
+        m_INV_XWRLFT->reset();
+        m_INV_XWRLFT->reset();
+        m_INV_XWRRT->reset();
+        m_XWR0->reset();
+        m_XWR3->reset();
+        m_A15->reset();
+        m_B15->reset();
+        m_DT->reset();
+        m_DR->reset();
+        m_M0->reset();
+        m_M1->reset();
+    }
+};
+
+#endif // LM_H
