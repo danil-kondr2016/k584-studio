@@ -62,6 +62,20 @@ public:
         m_comments[address] = comment;
     }
 
+    bool hasBreakpoint(int address) const {
+        if (address >= N_INSTRUCTIONS || address < 0)
+            throw std::out_of_range("address is out of range 0..1023");
+
+        return m_breakPoints.testBit(address);
+    }
+
+    void setBreakpoint(int address, bool brk=true) {
+        if (address >= N_INSTRUCTIONS || address < 0)
+            throw std::out_of_range("address is out of range 0..1023");
+
+        m_breakPoints[address] = brk;
+    }
+
     void addDevice(std::shared_ptr<Device> device);
     void resetCode();
 };
