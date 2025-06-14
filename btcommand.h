@@ -1,0 +1,98 @@
+#ifndef BTCOMMAND_H
+#define BTCOMMAND_H
+
+#include "command.h"
+
+#include <QString>
+#include <map>
+
+class BTCommand : public CommandDecoder
+{
+public:
+    BTCommand(std::uint64_t deviceId) : CommandDecoder(deviceId)
+    {}
+
+    static const std::uint64_t FORBIDDEN_OPCODE = 0x66;
+
+    struct Nanoinstruction {
+        enum class Bus : std::uint8_t {
+            NONE, M1, M2, M3, R1, R2
+        };
+
+        Bus source, temp, dest;
+
+        static std::string busToString(Bus bus) {
+            static std::map<Bus, std::string> names
+            {
+                {Bus::NONE, ""},
+                {Bus::M1,   "М1"},
+                {Bus::M2,   "М2"},
+                {Bus::M3,   "М3"},
+                {Bus::R1,   "РР1"},
+                {Bus::R2,   "РР2"}
+            };
+
+            return names[bus];
+        }
+    };
+
+    static std::array<Nanoinstruction, 16> lookup_table_1;
+    static std::array<Nanoinstruction, 16> lookup_table_2;
+
+    static std::map<std::uint8_t, std::vector<std::uint8_t>> tree_gen;
+
+    virtual int width() const override {return 8;}
+
+    virtual int fieldCount() const override {return 1;}
+
+    virtual std::string fieldName(int index) const override {
+        if (index > 1 && index < 0)
+            throw std::out_of_range("field index out of bounds");
+
+        return "МИ БМПП";
+    }
+
+    virtual FieldType fieldType(int index) const override {
+        if (index > 1 && index < 0)
+            throw std::out_of_range("field index out of bounds");
+
+        return FieldType::Mnemonic;
+    }
+
+    virtual int mainField() const override {return 0;}
+
+    static std::string mnemonics(unsigned opcode);
+
+    virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const override {
+        if (index > 1 && index < 0)
+            throw std::out_of_range("field index out of bounds");
+
+        switch (type) {
+        case RepresentationType::Default:
+        case RepresentationType::Mnemonic:
+            return mnemonics(value);
+        case RepresentationType::Decimal:
+            return std::to_string(value);
+        case RepresentationType::Hexadecimal:
+            return QString("%1").arg(value, 2, 16, '0').toStdString();
+        case RepresentationType::Binary:
+            return QString("%1").arg(value, 8, 2, '0').toStdString();
+        }
+    }
+
+    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const override {
+        return fieldValues[0];
+    }
+
+    virtual std::uint64_t defaultValue() const override {
+        return 0;
+    }
+
+    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const override {
+        return {value & 0xFF};
+    }
+
+    virtual std::shared_ptr<CommandTree> commandTree() const override;
+};
+
+#endif // BTCOMMAND_H

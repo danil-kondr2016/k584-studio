@@ -39,9 +39,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         readonlymemorymodel.h readonlymemorymodel.cpp
         lmcommand.h lmcommand.cpp
         lm.h lm.cpp
-
-
-
+        btcommand.h btcommand.cpp
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET K584Emulator APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
