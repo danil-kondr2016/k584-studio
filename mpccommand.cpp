@@ -6,44 +6,44 @@ using Nanoinstruction = MPCCommand::Nanoinstruction;
 using OP = Nanoinstruction::Operation;
 
 const std::array<Nanoinstruction, 32> MPCCommand::lookup_table {
-    Nanoinstruction{OP::ADM, 0,    0x33FF, true}, // 00000
-    Nanoinstruction{OP::ADM, 8,    0x33FF, true}, // 00001
-    Nanoinstruction{OP::ADM, 16,   0x33FF, true}, // 00010
-    Nanoinstruction{OP::ADM, 24,   0x33FF, true}, // 00011
-    Nanoinstruction{OP::ADM, 32,   0x33FF, true}, // 00100
-    Nanoinstruction{OP::ADM, 40,   0x33FF, true}, // 00101
-    Nanoinstruction{OP::ADM, 48,   0x33FF, true}, // 00110
-    Nanoinstruction{OP::ADM, 56,   0x33FF, true}, // 00111
+    Nanoinstruction{OP::ADM, 0,    0x3303, true},  // 00000
+    Nanoinstruction{OP::ADM, 8,    0x3303, true},  // 00001
+    Nanoinstruction{OP::ADM, 16,   0x3303, true},  // 00010
+    Nanoinstruction{OP::ADM, 24,   0x3303, true},  // 00011
+    Nanoinstruction{OP::ADM, 32,   0x3303, true},  // 00100
+    Nanoinstruction{OP::ADM, 40,   0x3303, true},  // 00101
+    Nanoinstruction{OP::ADM, 48,   0x3303, true},  // 00110
+    Nanoinstruction{OP::ADM, 56,   0x3303, true},  // 00111
 
-    Nanoinstruction{OP::ADS, 0,    0x33FF, true}, // 01000
-    Nanoinstruction{OP::ADS, 8,    0x33FF, true}, // 01001
-    Nanoinstruction{OP::ADS, 16,   0x33FF, true}, // 01010
-    Nanoinstruction{OP::ADS, 24,   0x33FF, true}, // 01011
-    Nanoinstruction{OP::ADS, 32,   0x33FF, true}, // 01100
-    Nanoinstruction{OP::ADS, 40,   0x33FF, true}, // 01101
-    Nanoinstruction{OP::ADS, 48,   0x33FF, true}, // 01110
-    Nanoinstruction{OP::ADS, 56,   0x33FF, true}, // 01111
+    Nanoinstruction{OP::ADS, 0,    0x3303, true},  // 01000
+    Nanoinstruction{OP::ADS, 8,    0x3303, true},  // 01001
+    Nanoinstruction{OP::ADS, 16,   0x3303, true},  // 01010
+    Nanoinstruction{OP::ADS, 24,   0x3303, true},  // 01011
+    Nanoinstruction{OP::ADS, 32,   0x3303, true},  // 01100
+    Nanoinstruction{OP::ADS, 40,   0x3303, true},  // 01101
+    Nanoinstruction{OP::ADS, 48,   0x3303, true},  // 01110
+    Nanoinstruction{OP::ADS, 56,   0x3303, true},  // 01111
 
-    Nanoinstruction{OP::ATR, 0,    0x31FF, true}, // 10000
-    Nanoinstruction{OP::ATR, 8,    0x31FF, true}, // 10001
-    Nanoinstruction{OP::ATR, 16,   0x31FF, true}, // 10010
-    Nanoinstruction{OP::ATR, 24,   0x31FF, true}, // 10011
+    Nanoinstruction{OP::ATR, 0,    0x3383, true},  // 10000
+    Nanoinstruction{OP::ATR, 8,    0x3383, true},  // 10001
+    Nanoinstruction{OP::ATR, 16,   0x3383, true},  // 10010
+    Nanoinstruction{OP::ATR, 24,   0x3383, true},  // 10011
 
-    Nanoinstruction{OP::ATM, 0,    0x30FF, true}, // 10100
-    Nanoinstruction{OP::ATM, 8,    0x30FF, true}, // 10101
+    Nanoinstruction{OP::ATM, 0,    0x33C3, true},  // 10100
+    Nanoinstruction{OP::ATM, 8,    0x33C3, true},  // 10101
 
-    Nanoinstruction{OP::ATS, 0,    0x30FF, true}, // 10110
-    Nanoinstruction{OP::ATS, 8,    0x30FF, true}, // 10111
+    Nanoinstruction{OP::ATS, 0,    0x33C3, true},  // 10110
+    Nanoinstruction{OP::ATS, 8,    0x33C3, true},  // 10111
 
-    Nanoinstruction{OP::PT,  0,    0x30FF, false}, // 11000
-    Nanoinstruction{OP::PT,  8,    0x30FF, false}, // 11001
+    Nanoinstruction{OP::PT,  0,    0x33C3, false}, // 11000
+    Nanoinstruction{OP::PT,  8,    0x33C3, false}, // 11001
 
-    Nanoinstruction{OP::APS, 0,    0x307F, true}, // 11010
-    Nanoinstruction{OP::OUT, 0,    0x307F, false}, // 11011
-    Nanoinstruction{OP::PTR, 0,    0x307F, false}, // 11100
-    Nanoinstruction{OP::AB,  0,    0x307F, true}, // 11101
-    Nanoinstruction{OP::MPS, 0,    0x307F, true}, // 11110
-    Nanoinstruction{OP::IN,  0,    0x307F, false}, // 11111
+    Nanoinstruction{OP::APS, 0,    0x33E3, true},  // 11010
+    Nanoinstruction{OP::OUT, 0,    0x33E3, false}, // 11011
+    Nanoinstruction{OP::PTR, 0,    0x33E3, false}, // 11100
+    Nanoinstruction{OP::AB,  0,    0x33E3, true},  // 11101
+    Nanoinstruction{OP::MPS, 0,    0x33E3, true},  // 11110
+    Nanoinstruction{OP::IN,  0,    0x33E3, false}, // 11111
 };
 
 std::uint64_t MPCCommand::value(const std::vector<std::uint64_t> &fieldValues) const
@@ -93,8 +93,8 @@ std::vector<std::uint64_t> MPCCommand::fieldValues(std::uint64_t value) const
     switch (F) {
     case 0: // режим РКС
     case 3: // режим РКМ
-        result.push_back((value & ~instr.mask) & 0x3FFF);
-        result.push_back(A & (instr.mask >> 2) & 0xFFF);
+        result.push_back((value & instr.mask) & 0x3FFF);
+        result.push_back(A & ((~instr.mask) >> 2) & 0xFFF);
         break;
     case 1: // режим ПА
         result.push_back(value & 0x3003);
