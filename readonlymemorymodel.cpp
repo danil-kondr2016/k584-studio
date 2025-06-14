@@ -1,5 +1,9 @@
 #include "readonlymemorymodel.h"
 
+#include <QSize>
+#include <QMimeData>
+#include <memory>
+
 ReadOnlyMemoryModel::ReadOnlyMemoryModel(QObject *parent)
     : QAbstractItemModel{parent}, m_breakPoints(N_INSTRUCTIONS)
     , m_comments(N_INSTRUCTIONS, QString())
@@ -10,14 +14,16 @@ ReadOnlyMemoryModel::ReadOnlyMemoryModel(QObject *parent)
 void ReadOnlyMemoryModel::addDevice(std::shared_ptr<Device> device)
 {
     std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoder = device->microcodeDecoders();
+    std::shared_ptr<CommandDecoder> cmdField = device->command();
 
-    int d = m_command.fieldCount();
+    int fieldId = m_command.fieldCount();
+    m_deviceFields.push_back(fieldId);
     for (std::shared_ptr<CommandDecoder> decoder : microcodeDecoder) {
         m_command.addField(decoder);
         for (int i = 0; i < decoder->fieldCount(); i++) {
-            m_microcodeFields.append(MicrocodeField{d, i});
+            m_microcodeFields.append(MicrocodeField{fieldId, i});
         }
-        d++;
+        fieldId++;
     }
 
     resetCode();
@@ -103,8 +109,8 @@ QVariant ReadOnlyMemoryModel::data(const QModelIndex &index, int role) const
     std::vector<std::uint64_t> codeValues = m_command.decodeValues(m_microcode[index.row()]);
     int pos = index.column() - 2;
 
-    int device = m_microcodeFields[pos].device;
-    int subDevice = m_microcodeFields[pos].subDevice;
+    int device = m_microcodeFields[pos].field;
+    int subDevice = m_microcodeFields[pos].subField;
 
     std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
     std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[device]);
@@ -142,8 +148,8 @@ QVariant ReadOnlyMemoryModel::headerData(int section, Qt::Orientation orientatio
         if (pos >= m_microcodeFields.size())
             return QVariant();
 
-        int device = m_microcodeFields[pos].device;
-        int subDevice = m_microcodeFields[pos].subDevice;
+        int device = m_microcodeFields[pos].field;
+        int subDevice = m_microcodeFields[pos].subField;
 
         std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
         return QString::fromStdString(dec->fieldName(subDevice));
@@ -164,12 +170,14 @@ Qt::ItemFlags ReadOnlyMemoryModel::flags(const QModelIndex &index) const
     if (pos == m_microcodeFields.size())
         return flags;
 
-    int device = m_microcodeFields[pos].device;
-    int subDevice = m_microcodeFields[pos].subDevice;
+    int device = m_microcodeFields[pos].field;
+    int subDevice = m_microcodeFields[pos].subField;
 
     std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
     if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
-        flags |= Qt::ItemIsUserCheckable | Qt::ItemIsEditable;
+        flags |= Qt::ItemIsUserCheckable;
+
+    flags |= Qt::ItemIsDropEnabled;
 
     return flags;
 }
@@ -189,8 +197,8 @@ bool ReadOnlyMemoryModel::setData(const QModelIndex &index, const QVariant &valu
     if (pos < 0)
         return false;
 
-    int device = m_microcodeFields[pos].device;
-    int subDevice = m_microcodeFields[pos].subDevice;
+    int device = m_microcodeFields[pos].field;
+    int subDevice = m_microcodeFields[pos].subField;
 
     std::vector<std::uint64_t> codeValues = m_command.decodeValues(m_microcode[index.row()]);
     std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
@@ -203,6 +211,68 @@ bool ReadOnlyMemoryModel::setData(const QModelIndex &index, const QVariant &valu
         emit dataChanged(index, index);
         return true;
     }
+    else {
+        fieldValues[subDevice] = value.toULongLong();
+        codeValues[device] = dec->value(fieldValues);
+        m_microcode[index.row()] = m_command.value(codeValues);
+        emit dataChanged(index, index);
+        return true;
+    }
 
     return false;
+}
+
+bool ReadOnlyMemoryModel::canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const
+{
+    if (action == Qt::IgnoreAction)
+        return false;
+
+    if (!data)
+        return false;
+
+    if (data->hasFormat("application/x-k584-command"))
+        return true;
+
+    return false;
+}
+
+bool ReadOnlyMemoryModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent)
+{
+    if (action != Qt::CopyAction)
+        return false;
+
+    int address = (row == -1) ? parent.row() : row;
+
+    QByteArray cmd = data->data("application/x-k584-command");
+    QDataStream cmdStream(cmd);
+
+    int device, microcodeColumn;
+    quint64 opcode;
+
+    cmdStream >> device;
+    cmdStream >> opcode;
+
+    microcodeColumn = -1;
+    for (int i = 0; i < m_microcodeFields.size(); i++) {
+        if (m_microcodeFields[i].field == device) {
+            microcodeColumn = i;
+            break;
+        }
+    }
+
+    if (microcodeColumn == -1)
+        return false;
+
+    int field = m_deviceFields[device];
+    std::shared_ptr<CommandDecoder> dec = m_command.field(field).lock();
+    std::vector<std::uint64_t> codeValues = m_command.decodeValues(m_microcode[address]);
+
+    std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[field]);
+    fieldValues[dec->mainField()] = opcode;
+    codeValues[field] = dec->value(fieldValues);
+    std::uint64_t codeWord = m_command.value(codeValues);
+
+    m_microcode[address] = codeWord;
+    emit dataChanged(parent, parent);
+    return true;
 }

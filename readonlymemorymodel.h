@@ -18,14 +18,15 @@ class ReadOnlyMemoryModel : public QAbstractItemModel
     Q_OBJECT
 
     struct MicrocodeField {
-        int device, subDevice;
+        int field, subField;
     };
 
-    quint64 m_microcode[N_INSTRUCTIONS];
+    std::array<quint64, N_INSTRUCTIONS> m_microcode;
     QBitArray m_breakPoints;
 
     FullMicrocodeCommand m_command;
     QVector<MicrocodeField> m_microcodeFields;
+    QVector<int> m_deviceFields;
     QVector<QString> m_comments;
     int m_current;
 public:
@@ -39,6 +40,8 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
     bool setData(const QModelIndex &index, const QVariant &value, int role) override;
     Qt::ItemFlags flags(const QModelIndex &index) const override;
+    bool canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const override;
+    bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
 
     int currentLine() const {
         return m_current;
@@ -74,6 +77,14 @@ public:
             throw std::out_of_range("address is out of range 0..1023");
 
         m_breakPoints[address] = brk;
+    }
+
+    quint64 codeWord(int address) {
+        return m_microcode[address];
+    }
+
+    void setCodeWord(int address, quint64 codeWord) {
+        m_microcode[address] = codeWord;
     }
 
     void addDevice(std::shared_ptr<Device> device);

@@ -1,5 +1,9 @@
 #include "devicecommandtreemodel.h"
 
+#include <QMimeData>
+#include <QDataStream>
+#include <QIODevice>
+
 DeviceCommandTreeModel::DeviceCommandTreeModel(QObject *parent)
     : QAbstractItemModel(parent)
 {}
@@ -87,4 +91,64 @@ QModelIndex DeviceCommandTreeModel::parent(const QModelIndex &child) const
     }
 
     return QModelIndex();
+}
+
+Qt::ItemFlags DeviceCommandTreeModel::flags(const QModelIndex &index) const
+{
+    if (!index.isValid())
+        return Qt::NoItemFlags;
+
+    Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+
+    CommandTree::Node *cmdNode = reinterpret_cast<CommandTree::Node *>(index.internalPointer());
+    if (cmdNode->opcode() != -1)
+        flags |= Qt::ItemIsDragEnabled;
+
+    return flags;
+}
+
+QStringList DeviceCommandTreeModel::mimeTypes() const
+{
+    return {"application/x-k584-command"};
+}
+
+QMimeData *DeviceCommandTreeModel::mimeData(const QModelIndexList &indexes) const
+{
+    if (indexes.size() < 1)
+        return nullptr;
+
+    QModelIndex index = indexes[0];
+    if (!index.isValid())
+        return nullptr;
+
+    // найти корень
+    CommandTree::Node *root, *node = reinterpret_cast<CommandTree::Node *>(index.internalPointer());
+    if (node->opcode() == -1)
+        return nullptr;
+    root = node;
+    while (root->parent())
+        root = root->parent();
+
+    // найти индекс корня
+    int device = -1;
+    for (int i = 0; i < m_commands.size(); i++) {
+        if (m_commands[i]->root() == root) {
+            device = i;
+            break;
+        }
+    }
+
+    if (device == -1)
+        return nullptr;
+
+    // записать устройство и опкод
+    QMimeData *result = new QMimeData();
+    QByteArray mimeData;
+    QDataStream cmd(&mimeData, QIODevice::WriteOnly);
+
+    cmd << device;
+    cmd << node->opcode();
+
+    result->setData("application/x-k584-command", mimeData);
+    return result;
 }

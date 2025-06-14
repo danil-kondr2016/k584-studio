@@ -149,7 +149,7 @@ Qt::ItemFlags DeviceStateModel::flags(const QModelIndex &index) const
         std::shared_ptr<NamedValue> deviceState = m_deviceStates[device][subDevice];
         if (deviceState->type() == NVT::Boolean || deviceState->type() == NVT::OutFlag)
             flags |= Qt::ItemIsUserCheckable;
-        if (deviceState->type() == NVT::Boolean || deviceState->type() == NVT::Numeric)
+        if (deviceState->type() == NVT::Numeric)
             flags |= Qt::ItemIsEditable;
     }
 
