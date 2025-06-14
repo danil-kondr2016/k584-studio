@@ -176,6 +176,8 @@ Qt::ItemFlags ReadOnlyMemoryModel::flags(const QModelIndex &index) const
     std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
     if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
         flags |= Qt::ItemIsUserCheckable;
+    else if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Numeric)
+        flags |= Qt::ItemIsEditable;
 
     flags |= Qt::ItemIsDropEnabled;
 
