@@ -162,4 +162,11 @@ void MicroprogramController::execute()
         m_RMA2->setValue(A);
     else
         m_RMA1->setValue(A);
+
+    if (m_useRMA2) {
+        m_Address->setValue(m_RMA2->value());
+    }
+    else {
+        m_Address->setValue(m_RMA1->value());
+    }
 }
