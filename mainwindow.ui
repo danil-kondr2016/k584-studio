@@ -17,6 +17,18 @@
    <layout class="QHBoxLayout" name="horizontalLayout">
     <item>
      <widget class="QTableView" name="microcodeView">
+      <property name="acceptDrops">
+       <bool>true</bool>
+      </property>
+      <property name="dragEnabled">
+       <bool>true</bool>
+      </property>
+      <property name="dragDropMode">
+       <enum>QAbstractItemView::DragDropMode::DropOnly</enum>
+      </property>
+      <property name="defaultDropAction">
+       <enum>Qt::DropAction::CopyAction</enum>
+      </property>
       <property name="alternatingRowColors">
        <bool>false</bool>
       </property>
@@ -48,6 +60,18 @@
       </item>
       <item>
        <widget class="QTreeView" name="cmdTreeView">
+        <property name="editTriggers">
+         <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+        </property>
+        <property name="dragEnabled">
+         <bool>true</bool>
+        </property>
+        <property name="dragDropMode">
+         <enum>QAbstractItemView::DragDropMode::DragOnly</enum>
+        </property>
+        <property name="defaultDropAction">
+         <enum>Qt::DropAction::CopyAction</enum>
+        </property>
         <attribute name="headerVisible">
          <bool>false</bool>
         </attribute>

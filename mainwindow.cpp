@@ -1,6 +1,8 @@
 #include "mainwindow.h"
 #include "./ui_mainwindow.h"
 
+#include <QHeaderView>
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -11,7 +13,6 @@ MainWindow::MainWindow(QWidget *parent)
     , mpc(new MicroprogramController)
 {
     ui->setupUi(this);
-
 
     deviceStates->addDevice(cpu);
     deviceStates->addDevice(mpc);
