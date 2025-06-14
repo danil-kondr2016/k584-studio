@@ -12,10 +12,19 @@
 
 class CommandDecoder
 {
+private:
+    std::uint64_t m_deviceId;
 public:
+    CommandDecoder(std::uint64_t deviceId) : m_deviceId(deviceId)
+    {}
+
     enum class FieldType {
         Numeric, Boolean, Mnemonic
     };
+
+    std::uint64_t deviceId() const {
+        return m_deviceId;
+    }
 
     virtual int width() const = 0;
 
@@ -41,7 +50,8 @@ class BooleanCommandDecoder : public CommandDecoder
 private:
     std::string m_name;
 public:
-    BooleanCommandDecoder(std::string name="") : m_name(name)
+    BooleanCommandDecoder(std::uint64_t deviceId, std::string name="")
+        : CommandDecoder(deviceId), m_name(name)
     {}
 
     virtual int width() const override {return 1;}
@@ -86,7 +96,7 @@ public:
     };
 
     virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const override {
-        return {value != 0 ? 1 : 0};
+        return {value ? 1 : 0};
     };
     virtual std::shared_ptr<CommandTree> commandTree() const override {
         return std::shared_ptr<CommandTree>(nullptr);

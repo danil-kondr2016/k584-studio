@@ -17,7 +17,7 @@ void ReadOnlyMemoryModel::addDevice(std::shared_ptr<Device> device)
     std::shared_ptr<CommandDecoder> cmdField = device->command();
 
     int fieldId = m_command.fieldCount();
-    m_deviceFields.push_back(fieldId);
+    m_deviceFields[device->deviceId()] = fieldId;
     for (std::shared_ptr<CommandDecoder> decoder : microcodeDecoder) {
         m_command.addField(decoder);
         for (int i = 0; i < decoder->fieldCount(); i++) {
@@ -248,21 +248,13 @@ bool ReadOnlyMemoryModel::dropMimeData(const QMimeData *data, Qt::DropAction act
     QByteArray cmd = data->data("application/x-k584-command");
     QDataStream cmdStream(cmd);
 
-    int device, microcodeColumn;
+    quint64 device;
     quint64 opcode;
 
     cmdStream >> device;
     cmdStream >> opcode;
 
-    microcodeColumn = -1;
-    for (int i = 0; i < m_microcodeFields.size(); i++) {
-        if (m_microcodeFields[i].field == device) {
-            microcodeColumn = i;
-            break;
-        }
-    }
-
-    if (microcodeColumn == -1)
+    if (!device)
         return false;
 
     int field = m_deviceFields[device];

@@ -5,6 +5,7 @@
 #include <QObject>
 #include <QBitArray>
 #include <QVector>
+#include <QMap>
 
 #include <utility>
 
@@ -26,7 +27,7 @@ class ReadOnlyMemoryModel : public QAbstractItemModel
 
     FullMicrocodeCommand m_command;
     QVector<MicrocodeField> m_microcodeFields;
-    QVector<int> m_deviceFields;
+    QMap<quint64, int> m_deviceFields;
     QVector<QString> m_comments;
     int m_current;
 public:

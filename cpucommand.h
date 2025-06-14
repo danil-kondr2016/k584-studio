@@ -8,6 +8,9 @@
 class CPUCommand : public CommandDecoder
 {
 public:
+    CPUCommand(std::uint64_t deviceId) : CommandDecoder(deviceId)
+    {}
+
     struct Nanoinstruction {
         enum class Operation : std::uint8_t {
             NOP, SET_NC, ADD, AND, OR, XOR, NXOR,

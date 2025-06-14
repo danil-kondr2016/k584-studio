@@ -122,24 +122,14 @@ QMimeData *DeviceCommandTreeModel::mimeData(const QModelIndexList &indexes) cons
         return nullptr;
 
     // найти корень
-    CommandTree::Node *root, *node = reinterpret_cast<CommandTree::Node *>(index.internalPointer());
+    CommandTree::Node *node = reinterpret_cast<CommandTree::Node *>(index.internalPointer());
+    if (!node)
+        return nullptr;
     if (node->opcode() == -1)
         return nullptr;
-    root = node;
-    while (root->parent())
-        root = root->parent();
 
     // найти индекс корня
-    int device = -1;
-    for (int i = 0; i < m_commands.size(); i++) {
-        if (m_commands[i]->root() == root) {
-            device = i;
-            break;
-        }
-    }
-
-    if (device == -1)
-        return nullptr;
+    quint64 device = node->deviceId();
 
     // записать устройство и опкод
     QMimeData *result = new QMimeData();

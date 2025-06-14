@@ -31,7 +31,6 @@ private:
     // Command decoders
     std::shared_ptr<CommandDecoder> m_CommandDecoder, m_CarryInDecoder;
 
-
     void adc(CPUCommand::Nanoinstruction::Variable var,
              CPUCommand::Nanoinstruction::Argument arg1,
              CPUCommand::Nanoinstruction::Argument arg2,

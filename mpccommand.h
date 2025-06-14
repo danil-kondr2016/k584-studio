@@ -19,6 +19,9 @@ private:
     static const int F_FIELD_SHIFT = 12;
     static const int F_FIELD_MASK = 3;
 public:
+    MPCCommand(std::uint64_t deviceId) : CommandDecoder(deviceId)
+    {}
+
     struct Nanoinstruction {
         enum class Operation : std::uint8_t {
             NONE, ADM, ADS, ATR, ATM, ATS, PT, APS,
@@ -52,12 +55,6 @@ public:
     };
 
     static const std::array<Nanoinstruction, 32> lookup_table;
-
-    MPCCommand()
-        : CommandDecoder()
-    {
-
-    }
 
     virtual int width() const {
         return 14;

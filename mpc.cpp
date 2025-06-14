@@ -12,7 +12,7 @@ MicroprogramController::MicroprogramController()
     , m_M1(new OutputFlag("M1"))
     , m_Address(new PinGroup("ША", 10))
     , m_MI(new PinGroup("MI", 14))
-    , m_CommandDecoder(new MPCCommand)
+    , m_CommandDecoder(new MPCCommand(deviceId()))
 {
     m_Data->addPin(m_DataH);
     m_Data->addPin(m_DataL);

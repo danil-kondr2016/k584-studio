@@ -12,7 +12,17 @@ class CommandTree
 public:
     class Node
     {
+    private:
+        std::uint64_t m_deviceId;
     public:
+        Node(std::uint64_t deviceId)
+            : m_deviceId(deviceId)
+        {}
+
+        std::uint64_t deviceId() const {
+            return m_deviceId;
+        }
+
         virtual std::string name() const = 0;
         virtual std::uint64_t opcode() const = 0;
         virtual int childrenCount() const = 0;
@@ -28,8 +38,8 @@ public:
         std::string m_name;
         Node *m_parent;
     public:
-        Group(std::string name, Node *parent=nullptr)
-            : m_name(name), m_parent(parent)
+        Group(std::string name, std::uint64_t deviceId, Node *parent=nullptr)
+            : Node(deviceId), m_name(name), m_parent(parent)
         {}
 
         virtual std::string name() const override {
@@ -64,8 +74,8 @@ public:
         std::uint64_t m_opcode;
         Node *m_parent;
     public:
-        Leaf(std::string name, std::uint64_t opcode, Node *parent=nullptr)
-            : m_name(name), m_opcode(opcode), m_parent(parent)
+        Leaf(std::string name, std::uint64_t opcode, std::uint64_t deviceId, Node *parent=nullptr)
+            : Node(deviceId), m_name(name), m_opcode(opcode), m_parent(parent)
         {}
 
         virtual std::string name() const override {
@@ -93,10 +103,11 @@ public:
         }
     };
 private:
+    std::uint64_t m_deviceId;
     std::unique_ptr<Node> m_root;
 public:
-    CommandTree(std::string name="<root>")
-        : m_root(new Group(name))
+    CommandTree(std::string name, std::uint64_t deviceId)
+        : m_root(new Group(name, deviceId)), m_deviceId(deviceId)
     {}
 
     Node *root() const {
