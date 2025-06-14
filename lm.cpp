@@ -18,7 +18,7 @@ LogicalMuxer::LogicalMuxer()
     , m_DR(new SinglePin("ППД"))
     , m_M0(new SinglePin("M0"))
     , m_M1(new SinglePin("M1"))
-    , m_MI(new SinglePin("МИ"))
+    , m_MI(new PinGroup("МИ", 10))
     , m_CommandDecoder(new LMCommand(deviceId()))
 {
 

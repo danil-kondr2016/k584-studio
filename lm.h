@@ -31,7 +31,7 @@ private:
     std::shared_ptr<PinGroup> m_MI;
     std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
-    bool value(int channelCode);
+    bool value(int channelCode) const;
 public:
     LogicalMuxer();
 
@@ -65,6 +65,10 @@ public:
 
     std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoders() const override {
         return {m_CommandDecoder};
+    }
+
+    std::shared_ptr<CommandDecoder> command() const override {
+        return m_CommandDecoder;
     }
 
     void execute() override;

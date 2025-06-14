@@ -4,7 +4,7 @@
 
 using ArgumentType = LMCommand::ArgumentType;
 
-static const std::map<ArgumentType, std::string> names
+static std::map<ArgumentType, std::string> names
 {
     {ArgumentType::Zero, "0"},
     {ArgumentType::One, "1"},
@@ -32,11 +32,11 @@ std::string LMCommand::mnemonics(unsigned int opcode, bool formatM1)
     if (m0 > ArgumentTypeCount || m1 > ArgumentTypeCount)
         return "???";
 
-    std::string result = "К" + names[m0];
+    std::string result = "К" + names[static_cast<ArgumentType>(m0)];
     if (formatM1) {
         if (!(m0 <= One && m1 <= One))
             result += ", ";
-        result += names[m1];
+        result += names[static_cast<ArgumentType>(m1)];
     }
 
     return result;
@@ -47,15 +47,16 @@ std::shared_ptr<CommandTree> LMCommand::commandTree() const
     std::shared_ptr<CommandTree> result(new CommandTree("МЛУ", deviceId()));
 
     CommandTree::Node *root = result->root();
-    for (ArgumentType i = Zero; i < ArgumentTypeCount; i++) {
+    for (int i = Zero; i < ArgumentTypeCount; i++) {
         std::string title = mnemonics(i << 5, false);
         std::unique_ptr<CommandTree::Group> group(new CommandTree::Group(title, deviceId(), root));
-        for (ArgumentType j = Zero; j < ArgumentTypeCount; j++) {
+        for (int j = Zero; j < ArgumentTypeCount; j++) {
             unsigned opcode = (i << 5) | j;
+            std::string title = mnemonics(opcode);
             std::unique_ptr<CommandTree::Leaf> cmd(new CommandTree::Leaf(title, opcode, deviceId(), group.get()));
-            group->addChild(cmd);
+            group->addChild(std::move(cmd));
         }
-        root->addChild(group);
+        root->addChild(std::move(group));
     }
 
     return result;

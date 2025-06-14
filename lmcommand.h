@@ -12,7 +12,7 @@ public:
         : CommandDecoder(deviceId)
     {}
 
-    enum class ArgumentType {
+    enum ArgumentType {
         Zero, One,
         InvCO3, InvCO2, InvCO1, InvCO0,
         InvWRLFT, InvWRRT, InvXWRLFT, InvXWRRT,
@@ -42,7 +42,7 @@ public:
 
     virtual int mainField() const override {return 0;}
 
-    static std::string mnemonics(unsigned opcode);
+    static std::string mnemonics(unsigned opcode, bool formatM1=true);
 
     virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const override {
         if (index > 1 && index < 0)
