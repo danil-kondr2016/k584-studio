@@ -10,7 +10,8 @@
 #include <utility>
 
 #include "device.h"
-#include "command.h"
+#include "commanddecoder.h"
+#include "fullmicrocodecommand.h"
 
 const int N_INSTRUCTIONS = 1024;
 

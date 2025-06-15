@@ -24,7 +24,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
         singlepin.h
-        command.h
+        commanddecoder.h
         register.h
         device.h
         cpu.h cpu.cpp
@@ -41,6 +41,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         lm.h lm.cpp
         btcommand.h btcommand.cpp
         bt.h bt.cpp
+        fullmicrocodecommand.h
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET K584Emulator APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

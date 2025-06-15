@@ -5,7 +5,7 @@
 
 #include "namedvalue.h"
 #include "singlepin.h"
-#include "command.h"
+#include "commanddecoder.h"
 #include "device.h"
 
 class DeviceStateModel : public QAbstractItemModel

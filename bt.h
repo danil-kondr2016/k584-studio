@@ -5,7 +5,7 @@
 
 #include "register.h"
 #include "singlepin.h"
-#include "command.h"
+#include "commanddecoder.h"
 #include "btcommand.h"
 
 class BusTransceiver : public Device

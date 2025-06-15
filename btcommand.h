@@ -1,7 +1,7 @@
 #ifndef BTCOMMAND_H
 #define BTCOMMAND_H
 
-#include "command.h"
+#include "commanddecoder.h"
 
 #include <QString>
 #include <map>

@@ -3,7 +3,7 @@
 
 #include "singlepin.h"
 #include "device.h"
-#include "command.h"
+#include "commanddecoder.h"
 #include "cpucommand.h"
 
 class MicroprocessorUnit : public Device

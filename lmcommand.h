@@ -3,7 +3,7 @@
 
 #include <QString>
 
-#include "command.h"
+#include "commanddecoder.h"
 
 class LMCommand : public CommandDecoder
 {

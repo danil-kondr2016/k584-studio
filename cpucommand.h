@@ -1,7 +1,7 @@
 #ifndef CPUCOMMAND_H
 #define CPUCOMMAND_H
 
-#include "command.h"
+#include "commanddecoder.h"
 
 #include <map>
 

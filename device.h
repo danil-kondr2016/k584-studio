@@ -11,7 +11,7 @@
 #include "namedvalue.h"
 #include "singlepin.h"
 #include "register.h"
-#include "command.h"
+#include "commanddecoder.h"
 
 class Device
 {
