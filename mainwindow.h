@@ -7,6 +7,7 @@
 #include "readonlymemorymodel.h"
 #include "cpu.h"
 #include "mpc.h"
+#include "lm.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -29,5 +30,6 @@ private:
     ReadOnlyMemoryModel *rom;
     std::shared_ptr<MicroprocessorUnit> cpu;
     std::shared_ptr<MicroprogramController> mpc;
+    std::shared_ptr<LogicalMuxer> lm;
 };
 #endif // MAINWINDOW_H

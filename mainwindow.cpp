@@ -11,14 +11,19 @@ MainWindow::MainWindow(QWidget *parent)
     , rom(new ReadOnlyMemoryModel(this))
     , cpu(new MicroprocessorUnit)
     , mpc(new MicroprogramController)
+    , lm(new LogicalMuxer)
 {
     ui->setupUi(this);
 
     deviceStates->addDevice(cpu);
+    deviceStates->addDevice(lm);
     deviceStates->addDevice(mpc);
+
     deviceCommands->addDevice(cpu);
+    deviceCommands->addDevice(lm);
     deviceCommands->addDevice(mpc);
     rom->addDevice(cpu);
+    rom->addDevice(lm);
     rom->addDevice(mpc);
 
     ui->stateTreeView->setModel(deviceStates);
