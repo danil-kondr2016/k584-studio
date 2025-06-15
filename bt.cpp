@@ -8,7 +8,7 @@ BusTransceiver::BusTransceiver()
     , m_R2(new Register("РР2", 16))
     , m_DTM(new SinglePin("СД"))
     , m_DRA(new SinglePin("ППД"))
-    , m_MI(new PinGroup("МИ", 8))
+    , m_MI(new PinGroup("МИ", 8, 0x20))
     , m_CommandDecoder(new BTCommand(deviceId()))
 {
 
