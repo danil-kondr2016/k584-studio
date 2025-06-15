@@ -22,15 +22,19 @@ private:
 public:
     BusTransceiver();
 
-    std::shared_ptr<SinglePin> inputs() const override {
+    std::string name() const override {
+        return "БМПП";
+    }
+
+    std::vector<std::shared_ptr<SinglePin>> inputs() const override {
         return {m_M1, m_M2, m_M3, m_DRA};
     }
 
-    std::shared_ptr<SinglePin> outputs() const override {
+    std::vector<std::shared_ptr<SinglePin>> outputs() const override {
         return {m_M1, m_M2, m_M3, m_DTM};
     }
 
-    std::shared_ptr<Register> registers() const override {
+    std::vector<std::shared_ptr<Register>> registers() const override {
         return {m_R1, m_R2};
     }
 
