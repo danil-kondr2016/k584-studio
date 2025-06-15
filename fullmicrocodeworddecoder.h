@@ -52,6 +52,16 @@ public:
         return result;
     }
     
+    std::uint64_t defaultValue() const
+    {
+        std::vector<std::uint64_t> defaultValues;
+        for (std::shared_ptr<CommandDecoder> decoder : m_deviceCommandDecoders) {
+            defaultValues.push_back(decoder->defaultValue());
+        }
+
+        return value(defaultValues);
+    }
+
     void decodeValues(std::uint64_t codeword, const std::vector<std::shared_ptr<NamedValue>> &inputValues) const
     {
         int i = 0;
