@@ -24,8 +24,10 @@ LogicalMuxer::LogicalMuxer()
 
 }
 
-bool LogicalMuxer::value(int channelCode) const
+bool LogicalMuxer::value(int channelCode, bool *ok) const
 {
+    if (ok) *ok = true;
+
     switch (channelCode) {
     case LMCommand::Zero:      return false;
     case LMCommand::One:       return true;
@@ -41,18 +43,23 @@ bool LogicalMuxer::value(int channelCode) const
     case LMCommand::InvXWR3:   return !m_XWR3->value();
     case LMCommand::InvA15:    return !m_A15->value();
     case LMCommand::InvB15:    return !m_B15->value();
-    case LMCommand::InvDTM:     return !m_DT->value();
-    case LMCommand::InvDRA:     return !m_DR->value();
-    default:                   return false;
+    case LMCommand::InvDTM:    return !m_DT->value();
+    case LMCommand::InvDRA:    return !m_DR->value();
+    default:                   if (ok) *ok = false; return false;
     }
 }
 
-void LogicalMuxer::execute()
+bool LogicalMuxer::execute()
 {
     std::uint64_t opcode = m_MI->value();
     int m0 = (opcode >> 5) & 0x1F;
     int m1 = (opcode) & 0x1F;
 
-    m_M0->setValue(value(m0));
-    m_M1->setValue(value(m1));
+    bool ok;
+    m_M0->setValue(value(m0, &ok));
+    if (!ok)
+        return false;
+
+    m_M1->setValue(value(m1, &ok));
+    return ok;
 }

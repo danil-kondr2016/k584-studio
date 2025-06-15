@@ -18,7 +18,7 @@ MicroprogramController::MicroprogramController()
     m_Data->addPin(m_DataL);
 }
 
-void MicroprogramController::execute()
+bool MicroprogramController::execute()
 {
     std::uint64_t command = m_MI->value();
     int F, A, R;
@@ -169,4 +169,6 @@ void MicroprogramController::execute()
     else {
         m_Address->setValue(m_RMA1->value());
     }
+
+    return true;
 }

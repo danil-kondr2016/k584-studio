@@ -55,7 +55,7 @@ public:
         return {m_CommandDecoder};
     }
 
-    virtual void execute() override;
+    virtual bool execute() override;
     virtual void reset() override {
         m_RMA1->reset();
         m_RMA2->reset();

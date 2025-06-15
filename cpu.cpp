@@ -47,7 +47,7 @@ MicroprocessorUnit::MicroprocessorUnit()
     m_OutFlags->addPin(m_B15);
 }
 
-void MicroprocessorUnit::execute()
+bool MicroprocessorUnit::execute()
 {
     using Command = CPUCommand::Nanoinstruction;
     using OP = Command::Operation;
@@ -89,7 +89,7 @@ void MicroprocessorUnit::execute()
         setOutput(cmd.target, getArgument(cmd.arg1));
         break;
     default:
-        return;
+        return false;
     }
 
     // изменяем регистр R7 в зависимости от вывода
@@ -122,6 +122,8 @@ void MicroprocessorUnit::execute()
         m_bufDA = m_registers[7]->value();
     else
         m_bufDA = (cmd.wr_to_da) ? m_WR->value() : m_XWR->value();
+
+    return true;
 }
 
 // Потетрадное сложение

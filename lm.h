@@ -31,7 +31,7 @@ private:
     std::shared_ptr<PinGroup> m_MI;
     std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
-    bool value(int channelCode) const;
+    bool value(int channelCode, bool *ok=nullptr) const;
 public:
     LogicalMuxer();
 
@@ -71,7 +71,7 @@ public:
         return m_CommandDecoder;
     }
 
-    void execute() override;
+    bool execute() override;
     void reset() {
         m_MI->reset();
         m_CO3->reset();

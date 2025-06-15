@@ -142,7 +142,7 @@ public:
         return {m_CommandDecoder, m_CarryInDecoder};
     }
 
-    virtual void execute() override;
+    virtual bool execute() override;
     virtual void reset() override
     {
         for (int i = 0; i < 8; i++) m_registers[i]->reset();

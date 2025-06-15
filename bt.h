@@ -18,7 +18,7 @@ private:
 
     std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
-    void executeNanoinstruction(BTCommand::Nanoinstruction &instr);
+    bool executeNanoinstruction(BTCommand::Nanoinstruction &instr);
 public:
     BusTransceiver();
 
@@ -54,7 +54,7 @@ public:
         return {m_CommandDecoder};
     }
 
-    void execute() override;
+    bool execute() override;
 
     void reset() override {
         m_MI->reset();

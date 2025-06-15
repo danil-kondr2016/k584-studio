@@ -14,13 +14,13 @@ BusTransceiver::BusTransceiver()
 
 }
 
-void BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
+bool BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
 {
     using BUS = BTCommand::Nanoinstruction::Bus;
     if (instr.source == BUS::NONE)
-        return;
+        return false;
     if (instr.dest == BUS::NONE)
-        return;
+        return false;
 
     std::uint64_t value;
     // имитация работы внешней системы - в роли внешней системы
@@ -56,16 +56,18 @@ void BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
     case BUS::R1: m_R1->setValue(value); break;
     case BUS::R2: m_R2->setValue(value); break;
     }
+
+    return true;
 }
 
-void BusTransceiver::execute()
+bool BusTransceiver::execute()
 {
     m_DTM->reset();
     m_DRA->reset();
 
     if (m_MI->value() == BTCommand::FORBIDDEN_OPCODE) {
         // Запрещена выдача команды М2 := М1, М1 := М2
-        return;
+        return false;
     }
 
     int m2, m1, opcode;
@@ -74,6 +76,10 @@ void BusTransceiver::execute()
     m1 = (opcode & 0xF);
     m2 = (opcode >> 4) & 0xF;
 
-    executeNanoinstruction(BTCommand::lookup_table_1[m1]);
-    executeNanoinstruction(BTCommand::lookup_table_2[m2]);
+    bool ret1 = executeNanoinstruction(BTCommand::lookup_table_1[m1]);
+    bool ret2 = false;
+    if (ret1)
+        ret2 = executeNanoinstruction(BTCommand::lookup_table_2[m2]);
+
+    return ret1 && ret2;
 }
