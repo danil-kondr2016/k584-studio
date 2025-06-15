@@ -20,8 +20,8 @@ static std::map<ArgumentType, std::string> names
     {ArgumentType::InvXWR3, "!РРР3"},
     {ArgumentType::InvA15,  "!A15"},
     {ArgumentType::InvB15,  "!B15"},
-    {ArgumentType::InvDT,   "!СД"},
-    {ArgumentType::InvDR,   "!ППД"}
+    {ArgumentType::InvDTM,   "!СД"},
+    {ArgumentType::InvDRA,   "!ППД"}
 };
 
 std::string LMCommand::mnemonics(unsigned int opcode, bool formatM1)

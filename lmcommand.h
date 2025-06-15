@@ -17,7 +17,7 @@ public:
         InvCO3, InvCO2, InvCO1, InvCO0,
         InvWRLFT, InvWRRT, InvXWRLFT, InvXWRRT,
         InvXWR0, InvXWR3, InvA15, InvB15,
-        InvDT, InvDR,
+        InvDTM, InvDRA,
 
         ArgumentTypeCount
     };

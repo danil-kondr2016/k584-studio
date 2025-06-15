@@ -41,8 +41,8 @@ bool LogicalMuxer::value(int channelCode) const
     case LMCommand::InvXWR3:   return !m_XWR3->value();
     case LMCommand::InvA15:    return !m_A15->value();
     case LMCommand::InvB15:    return !m_B15->value();
-    case LMCommand::InvDT:     return !m_DT->value();
-    case LMCommand::InvDR:     return !m_DR->value();
+    case LMCommand::InvDTM:     return !m_DT->value();
+    case LMCommand::InvDRA:     return !m_DR->value();
     default:                   return false;
     }
 }
