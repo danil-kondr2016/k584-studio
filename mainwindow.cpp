@@ -12,16 +12,21 @@ MainWindow::MainWindow(QWidget *parent)
     , cpu(new MicroprocessorUnit)
     , mpc(new MicroprogramController)
     , lm(new LogicalMuxer)
+    , bt(new BusTransceiver)
 {
     ui->setupUi(this);
 
+    deviceStates->addDevice(bt);
     deviceStates->addDevice(cpu);
     deviceStates->addDevice(lm);
     deviceStates->addDevice(mpc);
 
+    deviceCommands->addDevice(bt);
     deviceCommands->addDevice(cpu);
     deviceCommands->addDevice(lm);
     deviceCommands->addDevice(mpc);
+
+    rom->addDevice(bt);
     rom->addDevice(cpu);
     rom->addDevice(lm);
     rom->addDevice(mpc);
