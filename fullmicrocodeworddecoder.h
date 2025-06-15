@@ -1,48 +1,48 @@
-#ifndef FULLMICROCODECOMMAND_H
-#define FULLMICROCODECOMMAND_H
+#ifndef FULLMICROCODEWORDDECODER_H
+#define FULLMICROCODEWORDDECODER_H
 
 #include <vector>
 #include <memory>
 
 #include "commanddecoder.h"
 
-class FullMicrocodeCommand
+class FullMicrocodeWordDecoder
 {
 private:
-    std::vector<std::shared_ptr<CommandDecoder>> m_deviceCommands;
+    std::vector<std::shared_ptr<CommandDecoder>> m_deviceCommandDecoders;
 public:
-    FullMicrocodeCommand()
+    FullMicrocodeWordDecoder()
     {}
     
     int width() const {
         int result = 0;
-        for (std::shared_ptr<CommandDecoder> field: m_deviceCommands)
+        for (std::shared_ptr<CommandDecoder> field: m_deviceCommandDecoders)
             result += field->width();
         
         return result;
     }
     
     int fieldCount() const {
-        return m_deviceCommands.size();
+        return m_deviceCommandDecoders.size();
     }
     
     std::weak_ptr<CommandDecoder> field(int index) const {
-        return m_deviceCommands[index];
+        return m_deviceCommandDecoders[index];
     }
     
     void addField(std::shared_ptr<CommandDecoder> field) {
         if (width() + field->width() > 64)
             throw std::runtime_error("command word width will exceed 64 bits");
         
-        m_deviceCommands.push_back(field);
+        m_deviceCommandDecoders.push_back(field);
     }
     
     std::uint64_t value(const std::vector<std::uint64_t> &deviceCommandValues) const
     {
         std::uint64_t result = 0;
         
-        for (int i = 0; i < deviceCommandValues.size() && i < m_deviceCommands.size(); i++) {
-            int w = m_deviceCommands[i]->width();
+        for (int i = 0; i < deviceCommandValues.size() && i < m_deviceCommandDecoders.size(); i++) {
+            int w = m_deviceCommandDecoders[i]->width();
             std::uint64_t mask = (std::uint64_t(1) << w) - 1;
             
             result <<= w;
@@ -57,8 +57,8 @@ public:
         int i = 0;
         
         int totalWidth = width();
-        for (int i = 0; i < inputValues.size() && i < m_deviceCommands.size(); i++) {
-            int devWidth = m_deviceCommands[i]->width();
+        for (int i = 0; i < inputValues.size() && i < m_deviceCommandDecoders.size(); i++) {
+            int devWidth = m_deviceCommandDecoders[i]->width();
             
             std::uint64_t mask = ((std::uint64_t(1) << (totalWidth - devWidth)) - 1);
             inputValues[i]->setValue((codeword >> (totalWidth - devWidth)) & mask);
@@ -72,8 +72,8 @@ public:
         
         int totalWidth = width();
         std::vector<std::uint64_t> result;
-        for (int i = 0; i < m_deviceCommands.size(); i++) {
-            int devWidth = m_deviceCommands[i]->width();
+        for (int i = 0; i < m_deviceCommandDecoders.size(); i++) {
+            int devWidth = m_deviceCommandDecoders[i]->width();
             std::uint64_t codewordMask = (std::uint64_t(1) << totalWidth) - 1;
             std::uint64_t afterMask = (std::uint64_t(1) << (totalWidth - devWidth)) - 1;
             std::uint64_t mask = codewordMask & ~afterMask;
@@ -86,4 +86,4 @@ public:
     }
 };
 
-#endif // FULLMICROCODECOMMAND_H
+#endif // FULLMICROCODEWORDDECODER_H

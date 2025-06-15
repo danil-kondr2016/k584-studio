@@ -11,7 +11,7 @@
 
 #include "device.h"
 #include "commanddecoder.h"
-#include "fullmicrocodecommand.h"
+#include "fullmicrocodeworddecoder.h"
 
 const int N_INSTRUCTIONS = 1024;
 
@@ -26,7 +26,7 @@ class ReadOnlyMemoryModel : public QAbstractItemModel
     std::array<quint64, N_INSTRUCTIONS> m_microcode;
     QBitArray m_breakPoints;
 
-    FullMicrocodeCommand m_command;
+    FullMicrocodeWordDecoder m_command;
     QVector<MicrocodeField> m_microcodeFields;
     QMap<quint64, int> m_deviceFields;
     QVector<QString> m_comments;
@@ -55,7 +55,7 @@ public:
         m_current = current;
     }
 
-    const FullMicrocodeCommand &commandDecoder() const {
+    const FullMicrocodeWordDecoder &commandDecoder() const {
         return m_command;
     }
 
