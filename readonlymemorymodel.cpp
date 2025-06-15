@@ -45,6 +45,8 @@ void ReadOnlyMemoryModel::resetCode()
         for (int i = 0; i < N_INSTRUCTIONS; i++)
             m_microcode[i] = m_command.value(defaultValues);
     }
+
+    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS - 1, columnCount(QModelIndex())-1, QModelIndex()));
 }
 
 QModelIndex ReadOnlyMemoryModel::index(int row, int column, const QModelIndex &parent) const
@@ -59,11 +61,17 @@ QModelIndex ReadOnlyMemoryModel::parent(const QModelIndex &child) const
 
 int ReadOnlyMemoryModel::rowCount(const QModelIndex &parent) const
 {
+    if (parent.isValid())
+        return 0;
+
     return N_INSTRUCTIONS;
 }
 
 int ReadOnlyMemoryModel::columnCount(const QModelIndex &parent) const
 {
+    if (parent.isValid())
+        return 0;
+
     return 3 + m_microcodeFields.size();
 }
 
