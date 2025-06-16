@@ -79,6 +79,10 @@ public:
         return m_M3;
     }
 
+    std::shared_ptr<PinGroup> MI() const {
+        return m_MI;
+    }
+
     std::shared_ptr<SinglePin> dataTransmissionMaintenance() const {
         return m_DTM;
     }
