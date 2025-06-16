@@ -20,6 +20,7 @@ Computer::Computer(QObject *parent)
     m_Decoder->addFields(m_CPU->microcodeDecoders());
     m_Decoder->addFields(m_LM->microcodeDecoders());
     m_Decoder->addFields(m_MPC->microcodeDecoders());
+    cleanCode();
 }
 
 void Computer::setAddress(int newAddress)
