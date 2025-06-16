@@ -67,6 +67,18 @@ public:
         m_DRA->reset();
     }
 
+    std::shared_ptr<PinGroup> M1() const {
+        return m_M1;
+    }
+
+    std::shared_ptr<PinGroup> M2() const {
+        return m_M2;
+    }
+
+    std::shared_ptr<PinGroup> M3() const {
+        return m_M3;
+    }
+
     std::shared_ptr<SinglePin> dataTransmissionMaintenance() const {
         return m_DTM;
     }
