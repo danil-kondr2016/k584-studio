@@ -4,10 +4,11 @@
 #include <QMimeData>
 #include <memory>
 
-ComputerCodeModel::ComputerCodeModel(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent)
+ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
     : QAbstractItemModel{parent}
-    , m_ROM(rom)
-    , m_Decoder(decoder)
+    , m_Computer(computer)
+    , m_ROM(computer->rom())
+    , m_Decoder(computer->commandDecoder())
 {
     for (int i = 0; i < m_Decoder->fieldCount(); i++) {
         std::shared_ptr<CommandDecoder> field = m_Decoder->field(i).lock();
@@ -16,25 +17,6 @@ ComputerCodeModel::ComputerCodeModel(ReadOnlyMemory *rom, FullMicrocodeWordDecod
             m_microcodeFields.append(MicrocodeField{i, j});
         }
     }
-
-    quint64 defaultValue = m_Decoder->defaultValue();
-    for (int i = 0; i < N_INSTRUCTIONS; i++) {
-        m_ROM->setMicrocodeWord(i, defaultValue);
-        m_ROM->setComment(i, QString());
-        m_ROM->setBreakpoint(i, false);
-    }
-}
-
-void ComputerCodeModel::resetCode()
-{
-    quint64 defaultValue = m_Decoder->defaultValue();
-    for (int i = 0; i < N_INSTRUCTIONS; i++) {
-        m_ROM->setMicrocodeWord(i, defaultValue);
-        m_ROM->setComment(i, QString());
-        m_ROM->setBreakpoint(i, false);
-    }
-
-    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS - 1, columnCount(QModelIndex())-1, QModelIndex()));
 }
 
 QModelIndex ComputerCodeModel::index(int row, int column, const QModelIndex &parent) const
@@ -85,7 +67,7 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
 
     if (role != Qt::CheckStateRole) {
         switch (index.column()) {
-        case 0: return QVariant();
+        case 0: return QString("%1").arg(index.row()==m_Computer->address()?"A":" ");
         case 1: return QString("%1").arg(index.row(), 3, 10, '0');
         }
 

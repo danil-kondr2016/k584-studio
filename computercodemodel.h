@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "device.h"
+#include "computer.h"
 #include "commanddecoder.h"
 #include "fullmicrocodeworddecoder.h"
 #include "readonlymemory.h"
@@ -22,6 +23,7 @@ class ComputerCodeModel : public QAbstractItemModel
         int field, subField;
     };
 
+    Computer *m_Computer;
     ReadOnlyMemory *m_ROM;
     FullMicrocodeWordDecoder *m_Decoder;
 
@@ -29,7 +31,7 @@ class ComputerCodeModel : public QAbstractItemModel
     QVector<MicrocodeField> m_microcodeFields;
     QMap<quint64, int> m_deviceFields;
 public:
-    explicit ComputerCodeModel(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent = nullptr);
+    explicit ComputerCodeModel(Computer *computer, QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent) const override;
     int columnCount(const QModelIndex &parent) const override;
