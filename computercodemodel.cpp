@@ -4,46 +4,34 @@
 #include <QMimeData>
 #include <memory>
 
-ComputerCodeModel::ComputerCodeModel(QObject *parent)
-    : QAbstractItemModel{parent}, m_breakPoints(N_INSTRUCTIONS)
-    , m_comments(N_INSTRUCTIONS, QString())
+ComputerCodeModel::ComputerCodeModel(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent)
+    : QAbstractItemModel{parent}
+    , m_ROM(rom)
+    , m_Decoder(decoder)
 {
-
-}
-
-void ComputerCodeModel::addDevice(std::shared_ptr<Device> device)
-{
-    std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoder = device->microcodeDecoders();
-    std::shared_ptr<CommandDecoder> cmdField = device->command();
-
-    int fieldId = m_command.fieldCount();
-    m_deviceFields[device->deviceId()] = fieldId;
-    for (std::shared_ptr<CommandDecoder> decoder : microcodeDecoder) {
-        m_command.addField(decoder);
-        for (int i = 0; i < decoder->fieldCount(); i++) {
-            m_microcodeFields.append(MicrocodeField{fieldId, i});
+    for (int i = 0; i < m_Decoder->fieldCount(); i++) {
+        std::shared_ptr<CommandDecoder> field = m_Decoder->field(i).lock();
+        m_deviceFields[field->deviceId()] = i;
+        for (int j = 0; j < field->fieldCount(); j++) {
+            m_microcodeFields.append(MicrocodeField{i, j});
         }
-        fieldId++;
     }
 
-    resetCode();
+    quint64 defaultValue = m_Decoder->defaultValue();
+    for (int i = 0; i < N_INSTRUCTIONS; i++) {
+        m_ROM->setMicrocodeWord(i, defaultValue);
+        m_ROM->setComment(i, QString());
+        m_ROM->setBreakpoint(i, false);
+    }
 }
 
 void ComputerCodeModel::resetCode()
 {
-    if (m_command.fieldCount() < 1) {
-        for (int i = 0; i < N_INSTRUCTIONS; i++)
-            m_microcode[i] = 0;
-    }
-    else {
-        std::vector<std::uint64_t> defaultValues;
-        for (int i = 0; i < m_command.fieldCount(); i++) {
-            std::shared_ptr<CommandDecoder> dec = m_command.field(i).lock();
-            defaultValues.push_back(dec->defaultValue());
-        }
-
-        for (int i = 0; i < N_INSTRUCTIONS; i++)
-            m_microcode[i] = m_command.value(defaultValues);
+    quint64 defaultValue = m_Decoder->defaultValue();
+    for (int i = 0; i < N_INSTRUCTIONS; i++) {
+        m_ROM->setMicrocodeWord(i, defaultValue);
+        m_ROM->setComment(i, QString());
+        m_ROM->setBreakpoint(i, false);
     }
 
     emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS - 1, columnCount(QModelIndex())-1, QModelIndex()));
@@ -102,7 +90,7 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
         }
 
         if (index.column() == columnCount(QModelIndex())-1)
-            return m_comments[index.row()];
+            return m_ROM->comment(index.row());
     }
     else {
         switch (index.column()) {
@@ -114,13 +102,14 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
             return QVariant();
     }
 
-    std::vector<std::uint64_t> codeValues = m_command.decodeValues(m_microcode[index.row()]);
+    quint64 codeWord = m_ROM->microcodeWord(index.row());
+    std::vector<std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
     int pos = index.column() - 2;
 
     int device = m_microcodeFields[pos].field;
     int subDevice = m_microcodeFields[pos].subField;
 
-    std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
+    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
     std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[device]);
     if (role == Qt::CheckStateRole) {
         if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
@@ -159,7 +148,7 @@ QVariant ComputerCodeModel::headerData(int section, Qt::Orientation orientation,
         int device = m_microcodeFields[pos].field;
         int subDevice = m_microcodeFields[pos].subField;
 
-        std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
+        std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
         return QString::fromStdString(dec->fieldName(subDevice));
     }
 
@@ -181,7 +170,7 @@ Qt::ItemFlags ComputerCodeModel::flags(const QModelIndex &index) const
     int device = m_microcodeFields[pos].field;
     int subDevice = m_microcodeFields[pos].subField;
 
-    std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
+    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
     if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
         flags |= Qt::ItemIsUserCheckable;
     else if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Numeric)
@@ -210,26 +199,24 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
     int device = m_microcodeFields[pos].field;
     int subDevice = m_microcodeFields[pos].subField;
 
-    std::vector<std::uint64_t> codeValues = m_command.decodeValues(m_microcode[index.row()]);
-    std::shared_ptr<CommandDecoder> dec = m_command.field(device).lock();
+    quint64 codeWord = m_ROM->microcodeWord(index.row());
+    std::vector<std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
+    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
     std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[device]);
 
     if (role == Qt::CheckStateRole && dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean) {
         fieldValues[subDevice] = (value == Qt::Checked) ? 1 : 0;
-        codeValues[device] = dec->value(fieldValues);
-        m_microcode[index.row()] = m_command.value(codeValues);
-        emit dataChanged(index, index);
-        return true;
     }
     else {
         fieldValues[subDevice] = value.toULongLong();
-        codeValues[device] = dec->value(fieldValues);
-        m_microcode[index.row()] = m_command.value(codeValues);
-        emit dataChanged(index, index);
-        return true;
     }
 
-    return false;
+    codeValues[device] = dec->value(fieldValues);
+    codeWord = m_Decoder->value(codeValues);
+    m_ROM->setMicrocodeWord(index.row(), codeWord);
+
+    emit dataChanged(index, index);
+    return true;
 }
 
 bool ComputerCodeModel::canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const
@@ -266,15 +253,16 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
         return false;
 
     int field = m_deviceFields[device];
-    std::shared_ptr<CommandDecoder> dec = m_command.field(field).lock();
-    std::vector<std::uint64_t> codeValues = m_command.decodeValues(m_microcode[address]);
+    quint64 codeWord = m_ROM->microcodeWord(address);
+    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(field).lock();
+    std::vector<std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
 
     std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[field]);
     fieldValues[dec->mainField()] = opcode;
     codeValues[field] = dec->value(fieldValues);
-    std::uint64_t codeWord = m_command.value(codeValues);
+    codeWord = m_Decoder->value(codeValues);
+    m_ROM->setMicrocodeWord(address, codeWord);
 
-    m_microcode[address] = codeWord;
     emit dataChanged(parent, parent);
     return true;
 }
