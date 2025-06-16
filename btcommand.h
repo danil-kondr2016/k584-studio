@@ -44,8 +44,8 @@ public:
         int m2 = (opcode >> 4) & 0xf;
         int m1 = opcode & 0xf;
 
-        Nanoinstruction i1 = lookup_table[m1];
-        Nanoinstruction i2 = lookup_table[m2];
+        Nanoinstruction i1 = lookup_table_1[m1];
+        Nanoinstruction i2 = lookup_table_2[m2];
 
         return (i1.source == BUS::M3 || i2.source == BUS::M3);
     }

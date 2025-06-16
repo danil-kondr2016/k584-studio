@@ -67,7 +67,7 @@ QVariant ComputerStateModel::data(const QModelIndex &index, int role) const
 
     if (index.parent() == QModelIndex()) {
         if (role != Qt::CheckStateRole)
-            return QString::fromStdString(m_deviceNames[device]);
+            return m_deviceNames[device];
         else
             return QVariant();
     }
@@ -87,18 +87,18 @@ QVariant ComputerStateModel::data(const QModelIndex &index, int role) const
     switch (index.column()) {
     case 0:
         if (role == Qt::DisplayRole || role == Qt::EditRole)
-            return value->name();
+            return QString::fromStdString(value->name());
         else
             return QVariant();
     case 1:
         if (role == Qt::DisplayRole || role == Qt::EditRole) {
-            if (value->type() == NVT::Boolean || value->type == NVT::OutFlag)
+            if (value->type() == NVT::Boolean || value->type() == NVT::OutFlag)
                 return QVariant();
             else
                 return value->value();
         }
         else if (role == Qt::CheckStateRole) {
-            if (value->type() == NVT::Boolean || value->type == NVT::OutFlag)
+            if (value->type() == NVT::Boolean || value->type() == NVT::OutFlag)
                 return value->value() ? Qt::Checked : Qt::Unchecked;
             else
                 return QVariant();
@@ -146,7 +146,7 @@ QModelIndex ComputerStateModel::index(int row, int column, const QModelIndex &pa
 
     // parent.isValid()
     if (deviceIdType(parent.internalId()) != id_type::T_DEVICE)
-        if (deviceIdType(parent.internalId() != id_type::T_COMPUTER_STATE))
+        if (deviceIdType(parent.internalId()) != id_type::T_COMPUTER_STATE)
             return QModelIndex();
 
     int device = deviceId(parent.internalId());

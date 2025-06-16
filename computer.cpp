@@ -5,8 +5,8 @@
 
 Computer::Computer(QObject *parent)
     : QObject{parent}
-    , m_ROM(this)
-    , m_Decoder(this)
+    , m_ROM(new ReadOnlyMemory(this))
+    , m_Decoder(new FullMicrocodeWordDecoder(this))
     , m_CPU(new MicroprocessorUnit)
     , m_MPC(new MicroprogramController)
     , m_LM(new LogicalMuxer)
@@ -47,8 +47,8 @@ bool Computer::executeBT(unsigned opcode, bool takeInput)
     M2 = m_BT->M2();
     M3 = m_BT->M3();
     MI = m_BT->MI();
-    int bt_opcode = values[0];
-    if (takeInput && BTCommand::requiresInput(bt_opcode)) {
+
+    if (takeInput && BTCommand::requiresInput(opcode)) {
         emit inputRequired();
         m_inputMutex.lock();
         m_waitInput.wait(&m_inputMutex);
@@ -59,7 +59,7 @@ bool Computer::executeBT(unsigned opcode, bool takeInput)
     M1->setValue(m_Input->value());
     M2->setValue(m_Output->value());
     M3->setValue(m_External->value());
-    MI->setValue(bt_opcode);
+    MI->setValue(opcode);
     return m_BT->execute();
 }
 
@@ -105,7 +105,7 @@ bool Computer::executeLM(unsigned int opcode)
     inputs = m_LM->inputs();
 
     for (int i = 0; i < 12; i++) {
-        \inputs[i]->setValue(outputFlags[i]->value());
+        inputs[i]->setValue(outputFlags[i]->value());
     }
 
     inputs[12]->setValue(m_BT->dataTransmissionMaintenance()->value());

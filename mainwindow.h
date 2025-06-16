@@ -5,10 +5,7 @@
 #include "computerstatemodel.h"
 #include "devicecommandtreemodel.h"
 #include "computercodemodel.h"
-#include "cpu.h"
-#include "mpc.h"
-#include "lm.h"
-#include "bt.h"
+#include "computer.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -29,9 +26,6 @@ private:
     ComputerStateModel *deviceStates;
     DeviceCommandTreeModel *deviceCommands;
     ComputerCodeModel *rom;
-    std::shared_ptr<MicroprocessorUnit> cpu;
-    std::shared_ptr<MicroprogramController> mpc;
-    std::shared_ptr<LogicalMuxer> lm;
-    std::shared_ptr<BusTransceiver> bt;
+    Computer *computer;
 };
 #endif // MAINWINDOW_H

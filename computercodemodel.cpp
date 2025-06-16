@@ -169,7 +169,7 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
         return false;
 
     if (index.column() == columnCount(QModelIndex())-1) {
-        m_comments[index.row()] = value.toString();
+        m_ROM->setComment(index.row(), value.toString());
         emit dataChanged(index, index);
         return true;
     }

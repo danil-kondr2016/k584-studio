@@ -15,7 +15,7 @@ private:
     using NamedValueList = std::vector<std::shared_ptr<NamedValue>>;
 
     std::vector<QString> m_deviceNames;
-    std::vector<NamedValue> m_computerStateValues;
+    std::vector<std::shared_ptr<NamedValue>> m_computerStateValues;
     std::vector<NamedValueList> m_deviceStates;
 
     enum class id_type {

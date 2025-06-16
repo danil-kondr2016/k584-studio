@@ -8,28 +8,23 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
     , deviceStates(new ComputerStateModel(this))
     , deviceCommands(new DeviceCommandTreeModel(this))
-    , rom(new ComputerCodeModel(this))
-    , cpu(new MicroprocessorUnit)
-    , mpc(new MicroprogramController)
-    , lm(new LogicalMuxer)
-    , bt(new BusTransceiver)
+    , computer(new Computer(this))
+    , rom(new ComputerCodeModel(computer, this))
 {
     ui->setupUi(this);
 
-    deviceStates->addDevice(bt);
-    deviceStates->addDevice(cpu);
-    deviceStates->addDevice(lm);
-    deviceStates->addDevice(mpc);
+    deviceStates->addComputerStateValue(computer->inputBus().lock());
+    deviceStates->addComputerStateValue(computer->outputBus().lock());
+    deviceStates->addComputerStateValue(computer->addressBus().lock());
+    deviceStates->addDevice(computer->busTransceiver().lock());
+    deviceStates->addDevice(computer->processor().lock());
+    deviceStates->addDevice(computer->logicalMuxer().lock());
+    deviceStates->addDevice(computer->microprogramController().lock());
 
-    deviceCommands->addDevice(bt);
-    deviceCommands->addDevice(cpu);
-    deviceCommands->addDevice(lm);
-    deviceCommands->addDevice(mpc);
-
-    rom->addDevice(bt);
-    rom->addDevice(cpu);
-    rom->addDevice(lm);
-    rom->addDevice(mpc);
+    deviceCommands->addDevice(computer->busTransceiver().lock());
+    deviceCommands->addDevice(computer->processor().lock());
+    deviceCommands->addDevice(computer->logicalMuxer().lock());
+    deviceCommands->addDevice(computer->microprogramController().lock());
 
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
@@ -39,6 +34,4 @@ MainWindow::MainWindow(QWidget *parent)
 MainWindow::~MainWindow()
 {
     delete ui;
-    delete deviceStates;
-    delete deviceCommands;
 }
