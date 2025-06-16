@@ -30,7 +30,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         cpu.h cpu.cpp
         cpucommand.h
         cpucommand.cpp
-        devicestatemodel.h devicestatemodel.cpp
+        computerstatemodel.h computerstatemodel.cpp
         mpc.h mpc.cpp
         commandtree.h
         devicecommandtreemodel.h devicecommandtreemodel.cpp

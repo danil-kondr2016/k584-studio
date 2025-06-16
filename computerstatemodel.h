@@ -1,5 +1,5 @@
-#ifndef DEVICESTATEMODEL_H
-#define DEVICESTATEMODEL_H
+#ifndef COMPUTERSTATEMODEL_H
+#define COMPUTERSTATEMODEL_H
 
 #include <QAbstractItemModel>
 
@@ -8,7 +8,7 @@
 #include "commanddecoder.h"
 #include "device.h"
 
-class DeviceStateModel : public QAbstractItemModel
+class ComputerStateModel : public QAbstractItemModel
 {
     Q_OBJECT
 private:
@@ -39,7 +39,7 @@ private:
         return _devId|_type|_subDev;
     }
 public:
-    DeviceStateModel(QObject *parent = nullptr);
+    ComputerStateModel(QObject *parent = nullptr);
 
     void addDevice(std::shared_ptr<Device> device);
     void addComputerStateValue(std::shared_ptr<NamedValue> computerStateValue);
@@ -53,4 +53,4 @@ public:
     bool setData(const QModelIndex &index, const QVariant &value, int role) override;
 };
 
-#endif // DEVICESTATEMODEL_H
+#endif // COMPUTERSTATEMODEL_H

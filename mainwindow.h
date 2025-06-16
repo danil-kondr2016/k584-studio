@@ -2,7 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include "devicestatemodel.h"
+#include "computerstatemodel.h"
 #include "devicecommandtreemodel.h"
 #include "computercodemodel.h"
 #include "cpu.h"
@@ -26,7 +26,7 @@ public:
 
 private:
     Ui::MainWindow *ui;
-    DeviceStateModel *deviceStates;
+    ComputerStateModel *deviceStates;
     DeviceCommandTreeModel *deviceCommands;
     ComputerCodeModel *rom;
     std::shared_ptr<MicroprocessorUnit> cpu;

@@ -6,7 +6,7 @@
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
-    , deviceStates(new DeviceStateModel(this))
+    , deviceStates(new ComputerStateModel(this))
     , deviceCommands(new DeviceCommandTreeModel(this))
     , rom(new ComputerCodeModel(this))
     , cpu(new MicroprocessorUnit)

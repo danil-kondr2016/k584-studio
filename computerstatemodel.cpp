@@ -1,10 +1,10 @@
-#include "devicestatemodel.h"
+#include "computerstatemodel.h"
 
-DeviceStateModel::DeviceStateModel(QObject *parent)
+ComputerStateModel::ComputerStateModel(QObject *parent)
     : QAbstractItemModel(parent)
 {}
 
-void DeviceStateModel::addDevice(std::shared_ptr<Device> device)
+void ComputerStateModel::addDevice(std::shared_ptr<Device> device)
 {
     if (!device)
         return;
@@ -18,7 +18,7 @@ void DeviceStateModel::addDevice(std::shared_ptr<Device> device)
     endInsertRows();
 }
 
-void DeviceStateModel::addComputerStateValue(std::shared_ptr<NamedValue> computerStateValue)
+void ComputerStateModel::addComputerStateValue(std::shared_ptr<NamedValue> computerStateValue)
 {
     if (!computerStateValue)
         return;
@@ -30,7 +30,7 @@ void DeviceStateModel::addComputerStateValue(std::shared_ptr<NamedValue> compute
     endInsertRows();
 }
 
-int DeviceStateModel::rowCount(const QModelIndex &parent) const
+int ComputerStateModel::rowCount(const QModelIndex &parent) const
 {
     if (!parent.isValid())
         return m_deviceStates.size() + m_computerStateValues.size();
@@ -50,12 +50,12 @@ int DeviceStateModel::rowCount(const QModelIndex &parent) const
     return 0;
 }
 
-int DeviceStateModel::columnCount(const QModelIndex &parent) const
+int ComputerStateModel::columnCount(const QModelIndex &parent) const
 {
     return 2;
 }
 
-QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
+QVariant ComputerStateModel::data(const QModelIndex &index, int role) const
 {
     if (role != Qt::DisplayRole && role != Qt::EditRole && role != Qt::CheckStateRole)
         return QVariant();
@@ -108,7 +108,7 @@ QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
     return QVariant();
 }
 
-QModelIndex DeviceStateModel::parent(const QModelIndex &child) const
+QModelIndex ComputerStateModel::parent(const QModelIndex &child) const
 {
     if (!child.isValid())
         return QModelIndex();
@@ -127,7 +127,7 @@ QModelIndex DeviceStateModel::parent(const QModelIndex &child) const
     return QModelIndex();
 }
 
-QModelIndex DeviceStateModel::index(int row, int column, const QModelIndex &parent) const
+QModelIndex ComputerStateModel::index(int row, int column, const QModelIndex &parent) const
 {
     if (!parent.isValid() && column > 0)
         return QModelIndex();
@@ -157,7 +157,7 @@ QModelIndex DeviceStateModel::index(int row, int column, const QModelIndex &pare
     return createIndex(row, column, id);
 }
 
-Qt::ItemFlags DeviceStateModel::flags(const QModelIndex &index) const
+Qt::ItemFlags ComputerStateModel::flags(const QModelIndex &index) const
 {
     using NVT = NamedValue::Type;
     if (!index.isValid())
@@ -189,7 +189,7 @@ Qt::ItemFlags DeviceStateModel::flags(const QModelIndex &index) const
     return flags;
 }
 
-bool DeviceStateModel::setData(const QModelIndex &index, const QVariant &value, int role)
+bool ComputerStateModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
     if (role != Qt::EditRole && role != Qt::CheckStateRole)
         return false;
