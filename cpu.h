@@ -106,10 +106,11 @@ public:
 
     virtual std::vector<std::shared_ptr<SinglePin>> outputs() const override
     {
-        return {m_DO, m_DA, m_CO3, m_CO2, m_CO1, m_CO0,
+        return {m_CO3, m_CO2, m_CO1, m_CO0,
                 m_INV_WRLFT, m_INV_WRRT,
                 m_INV_XWRLFT, m_INV_XWRRT,
-                m_XWR0, m_XWR3, m_A15, m_B15};
+                m_XWR0, m_XWR3, m_A15, m_B15,
+                m_DO, m_DA};
     }
 
     virtual std::vector<std::shared_ptr<Register>> registers() const override
@@ -166,7 +167,19 @@ public:
         return m_CommandDecoder;
     }
 
-    std::shared_ptr<SinglePin> carryInput() {
+    std::shared_ptr<PinGroup> input() const {
+        return m_DI;
+    }
+
+    std::shared_ptr<PinGroup> output() const {
+        return m_DO;
+    }
+
+    std::shared_ptr<PinGroup> MI() const {
+        return m_MI;
+    }
+
+    std::shared_ptr<SinglePin> carryInput() const {
         return m_CarryIn;
     }
 };
