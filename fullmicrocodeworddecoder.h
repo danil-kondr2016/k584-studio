@@ -40,6 +40,18 @@ public:
         
         m_deviceCommandDecoders.push_back(field);
     }
+
+    void addFields(std::vector<std::shared_ptr<CommandDecoder>> fields) {
+        int totalWidth = width();
+        for (std::shared_ptr<CommandDecoder> field : fields)
+            totalWidth += field->width();
+
+        if (totalWidth > 64)
+            throw std::runtime_error("command word width will exceed 64 bits");
+
+        for (std::shared_ptr<CommandDecoder> field : fields)
+            m_deviceCommandDecoders.push_back(field);
+    }
     
     std::uint64_t value(const std::vector<std::uint64_t> &deviceCommandValues) const
     {
