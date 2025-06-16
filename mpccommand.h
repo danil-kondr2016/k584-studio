@@ -10,7 +10,7 @@
 
 class MPCCommand : public CommandDecoder
 {
-private:
+public:
     static const int R_FIELD_MASK = 3;
 
     static const int A_FIELD_MASK = 0x3FF;
@@ -18,7 +18,7 @@ private:
 
     static const int F_FIELD_SHIFT = 12;
     static const int F_FIELD_MASK = 3;
-public:
+
     MPCCommand(std::uint64_t deviceId) : CommandDecoder(deviceId)
     {}
 
