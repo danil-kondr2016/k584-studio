@@ -71,6 +71,18 @@ public:
         return m_CommandDecoder;
     }
 
+    std::shared_ptr<SinglePin> MI() const {
+        return m_MI;
+    }
+
+    std::shared_ptr<SinglePin> M0() const {
+        return m_M0;
+    }
+
+    std::shared_ptr<SinglePin> M1() const {
+        return m_M1;
+    }
+
     bool execute() override;
     void reset() {
         m_MI->reset();
