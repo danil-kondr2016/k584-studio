@@ -4,7 +4,7 @@
 #include <QMainWindow>
 #include "devicestatemodel.h"
 #include "devicecommandtreemodel.h"
-#include "readonlymemorymodel.h"
+#include "computercodemodel.h"
 #include "cpu.h"
 #include "mpc.h"
 #include "lm.h"
@@ -28,7 +28,7 @@ private:
     Ui::MainWindow *ui;
     DeviceStateModel *deviceStates;
     DeviceCommandTreeModel *deviceCommands;
-    ReadOnlyMemoryModel *rom;
+    ComputerCodeModel *rom;
     std::shared_ptr<MicroprocessorUnit> cpu;
     std::shared_ptr<MicroprogramController> mpc;
     std::shared_ptr<LogicalMuxer> lm;

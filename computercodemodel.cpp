@@ -1,17 +1,17 @@
-#include "readonlymemorymodel.h"
+#include "computercodemodel.h"
 
 #include <QSize>
 #include <QMimeData>
 #include <memory>
 
-ReadOnlyMemoryModel::ReadOnlyMemoryModel(QObject *parent)
+ComputerCodeModel::ComputerCodeModel(QObject *parent)
     : QAbstractItemModel{parent}, m_breakPoints(N_INSTRUCTIONS)
     , m_comments(N_INSTRUCTIONS, QString())
 {
 
 }
 
-void ReadOnlyMemoryModel::addDevice(std::shared_ptr<Device> device)
+void ComputerCodeModel::addDevice(std::shared_ptr<Device> device)
 {
     std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoder = device->microcodeDecoders();
     std::shared_ptr<CommandDecoder> cmdField = device->command();
@@ -29,7 +29,7 @@ void ReadOnlyMemoryModel::addDevice(std::shared_ptr<Device> device)
     resetCode();
 }
 
-void ReadOnlyMemoryModel::resetCode()
+void ComputerCodeModel::resetCode()
 {
     if (m_command.fieldCount() < 1) {
         for (int i = 0; i < N_INSTRUCTIONS; i++)
@@ -49,17 +49,17 @@ void ReadOnlyMemoryModel::resetCode()
     emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS - 1, columnCount(QModelIndex())-1, QModelIndex()));
 }
 
-QModelIndex ReadOnlyMemoryModel::index(int row, int column, const QModelIndex &parent) const
+QModelIndex ComputerCodeModel::index(int row, int column, const QModelIndex &parent) const
 {
     return createIndex(row, column, nullptr);
 }
 
-QModelIndex ReadOnlyMemoryModel::parent(const QModelIndex &child) const
+QModelIndex ComputerCodeModel::parent(const QModelIndex &child) const
 {
     return QModelIndex();
 }
 
-int ReadOnlyMemoryModel::rowCount(const QModelIndex &parent) const
+int ComputerCodeModel::rowCount(const QModelIndex &parent) const
 {
     if (parent.isValid())
         return 0;
@@ -67,7 +67,7 @@ int ReadOnlyMemoryModel::rowCount(const QModelIndex &parent) const
     return N_INSTRUCTIONS;
 }
 
-int ReadOnlyMemoryModel::columnCount(const QModelIndex &parent) const
+int ComputerCodeModel::columnCount(const QModelIndex &parent) const
 {
     if (parent.isValid())
         return 0;
@@ -75,7 +75,7 @@ int ReadOnlyMemoryModel::columnCount(const QModelIndex &parent) const
     return 3 + m_microcodeFields.size();
 }
 
-QVariant ReadOnlyMemoryModel::data(const QModelIndex &index, int role) const
+QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
 {
     if (index.row() >= N_INSTRUCTIONS)
         return QVariant();
@@ -135,7 +135,7 @@ QVariant ReadOnlyMemoryModel::data(const QModelIndex &index, int role) const
         return QVariant();
 }
 
-QVariant ReadOnlyMemoryModel::headerData(int section, Qt::Orientation orientation, int role) const
+QVariant ComputerCodeModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
     if (role != Qt::DisplayRole && role != Qt::EditRole)
         return QVariant();
@@ -166,7 +166,7 @@ QVariant ReadOnlyMemoryModel::headerData(int section, Qt::Orientation orientatio
     return QVariant();
 }
 
-Qt::ItemFlags ReadOnlyMemoryModel::flags(const QModelIndex &index) const
+Qt::ItemFlags ComputerCodeModel::flags(const QModelIndex &index) const
 {
     Qt::ItemFlags flags = QAbstractItemModel::flags(index);
     if (index.column() == columnCount(QModelIndex())-1)
@@ -192,7 +192,7 @@ Qt::ItemFlags ReadOnlyMemoryModel::flags(const QModelIndex &index) const
     return flags;
 }
 
-bool ReadOnlyMemoryModel::setData(const QModelIndex &index, const QVariant &value, int role)
+bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
     if (role != Qt::EditRole && role != Qt::CheckStateRole)
         return false;
@@ -232,7 +232,7 @@ bool ReadOnlyMemoryModel::setData(const QModelIndex &index, const QVariant &valu
     return false;
 }
 
-bool ReadOnlyMemoryModel::canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const
+bool ComputerCodeModel::canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const
 {
     if (action == Qt::IgnoreAction)
         return false;
@@ -246,7 +246,7 @@ bool ReadOnlyMemoryModel::canDropMimeData(const QMimeData *data, Qt::DropAction 
     return false;
 }
 
-bool ReadOnlyMemoryModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent)
+bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent)
 {
     if (action != Qt::CopyAction)
         return false;

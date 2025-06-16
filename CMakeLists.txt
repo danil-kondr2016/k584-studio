@@ -36,11 +36,12 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         devicecommandtreemodel.h devicecommandtreemodel.cpp
         namedvalue.h
         mpccommand.h mpccommand.cpp
-        readonlymemorymodel.h readonlymemorymodel.cpp
+        computercodemodel.h computercodemodel.cpp
         lmcommand.h lmcommand.cpp
         lm.h lm.cpp
         btcommand.h btcommand.cpp
         bt.h bt.cpp
+
         fullmicrocodeworddecoder.h
         readonlymemory.h readonlymemory.cpp
     )

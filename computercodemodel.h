@@ -1,5 +1,5 @@
-#ifndef READONLYMEMORYMODEL_H
-#define READONLYMEMORYMODEL_H
+#ifndef COMPUTERCODEMODEL_H
+#define COMPUTERCODEMODEL_H
 
 #include <QAbstractItemModel>
 #include <QObject>
@@ -12,10 +12,9 @@
 #include "device.h"
 #include "commanddecoder.h"
 #include "fullmicrocodeworddecoder.h"
+#include "readonlymemory.h"
 
-const int N_INSTRUCTIONS = 1024;
-
-class ReadOnlyMemoryModel : public QAbstractItemModel
+class ComputerCodeModel : public QAbstractItemModel
 {
     Q_OBJECT
 
@@ -23,6 +22,7 @@ class ReadOnlyMemoryModel : public QAbstractItemModel
         int field, subField;
     };
 
+    ReadOnlyMemory *m_ROM;
     std::array<quint64, N_INSTRUCTIONS> m_microcode;
     QBitArray m_breakPoints;
 
@@ -32,7 +32,7 @@ class ReadOnlyMemoryModel : public QAbstractItemModel
     QVector<QString> m_comments;
     int m_current;
 public:
-    explicit ReadOnlyMemoryModel(QObject *parent = nullptr);
+    explicit ComputerCodeModel(QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent) const override;
     int columnCount(const QModelIndex &parent) const override;
@@ -93,4 +93,4 @@ public:
     void resetCode();
 };
 
-#endif // READONLYMEMORYMODEL_H
+#endif // COMPUTERCODEMODEL_H
