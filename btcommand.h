@@ -39,6 +39,17 @@ public:
     static std::array<Nanoinstruction, 16> lookup_table_1;
     static std::array<Nanoinstruction, 16> lookup_table_2;
 
+    static bool requiresInput(int opcode) {
+        using BUS = Nanoinstruction::Bus;
+        int m2 = (opcode >> 4) & 0xf;
+        int m1 = opcode & 0xf;
+
+        Nanoinstruction i1 = lookup_table[m1];
+        Nanoinstruction i2 = lookup_table[m2];
+
+        return (i1.source == BUS::M3 || i2.source == BUS::M3);
+    }
+
     static std::map<std::uint8_t, std::vector<std::uint8_t>> tree_gen;
 
     virtual int width() const override {return 8;}
