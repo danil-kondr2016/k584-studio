@@ -13,13 +13,13 @@ class DeviceStateModel : public QAbstractItemModel
     Q_OBJECT
 private:
     using NamedValueList = std::vector<std::shared_ptr<NamedValue>>;
-    using DeviceList = std::vector<std::shared_ptr<Device>>;
 
-    DeviceList m_devices;
+    std::vector<QString> m_deviceNames;
+    std::vector<NamedValue> m_computerStateValues;
     std::vector<NamedValueList> m_deviceStates;
 
     enum class id_type {
-        T_NONE, T_DEVICE, T_STATE,
+        T_NONE, T_DEVICE, T_STATE, T_COMPUTER_STATE
     };
 
     int deviceId(quintptr id) const {
@@ -42,6 +42,7 @@ public:
     DeviceStateModel(QObject *parent = nullptr);
 
     void addDevice(std::shared_ptr<Device> device);
+    void addComputerStateValue(std::shared_ptr<NamedValue> computerStateValue);
     int rowCount(const QModelIndex &parent=QModelIndex()) const override;
     int columnCount(const QModelIndex &parent) const override;
     QVariant data(const QModelIndex &index, int role) const override;

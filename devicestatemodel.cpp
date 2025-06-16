@@ -9,19 +9,33 @@ void DeviceStateModel::addDevice(std::shared_ptr<Device> device)
     if (!device)
         return;
 
-    beginInsertRows(QModelIndex(), m_devices.size(), m_devices.size()+1);
-    m_devices.push_back(device);
+    beginInsertRows(QModelIndex(),
+        m_computerStateValues.size() + m_deviceStates.size(),
+        m_computerStateValues.size() + m_deviceStates.size() + 1);
+    m_deviceNames.push_back(QString::fromStdString(device->name()));
     m_deviceStates.push_back(device->deviceState());
 
+    endInsertRows();
+}
+
+void DeviceStateModel::addComputerStateValue(std::shared_ptr<NamedValue> computerStateValue)
+{
+    if (!computerStateValue)
+        return;
+
+    beginInsertRows(QModelIndex(),
+                    m_computerStateValues.size(),
+                    m_computerStateValues.size()+1);
+    m_computerStateValues.push_back(computerStateValue);
     endInsertRows();
 }
 
 int DeviceStateModel::rowCount(const QModelIndex &parent) const
 {
     if (!parent.isValid())
-        return m_devices.size();
+        return m_deviceStates.size() + m_computerStateValues.size();
 
-    if (parent.row() >= m_devices.size())
+    if (parent.row() >= m_deviceStates.size() + m_computerStateValues.size())
         return 0;
     if (!parent.internalId())
         return 0;
@@ -52,9 +66,8 @@ QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
     int device = deviceId(index.internalId());
 
     if (index.parent() == QModelIndex()) {
-
         if (role != Qt::CheckStateRole)
-            return QString::fromStdString(m_devices[device]->name());
+            return QString::fromStdString(m_deviceNames[device]);
         else
             return QVariant();
     }
@@ -62,27 +75,31 @@ QVariant DeviceStateModel::data(const QModelIndex &index, int role) const
     id_type type = deviceIdType(index.internalId());
     int subDevice = subDeviceId(index.internalId());
 
-    if (role == Qt::CheckStateRole) {
-        if (index.column() != 1)
-            return QVariant();
-        if (type == id_type::T_STATE) {
-            std::shared_ptr<NamedValue> value = m_deviceStates[device][subDevice];
-            if (value->type() == NamedValue::Type::Boolean || value->type() == NamedValue::Type::OutFlag)
-                return value->value() ? Qt::Checked : Qt::Unchecked;
-        }
-
-        return QVariant();
+    std::shared_ptr<NamedValue> value;
+    if (type == id_type::T_STATE) {
+        value = m_deviceStates[device][subDevice];
+    }
+    else if (type == id_type::T_COMPUTER_STATE) {
+        value = m_computerStateValues[subDevice];
     }
 
-    if (type == id_type::T_STATE) {
-        std::shared_ptr<NamedValue> value = m_deviceStates[device][subDevice];
-        switch (index.column()) {
-        case 0: return QString::fromStdString(value->name());
-        case 1:
-            if (value->type() == NamedValue::Type::Numeric)
+    using NVT = NamedValue::Type;
+    switch (index.column()) {
+    case 0:
+        if (role == Qt::DisplayRole || role == Qt::EditRole)
+            return value->name();
+        else
+            return QVariant();
+    case 1:
+        if (role == Qt::DisplayRole || role == Qt::EditRole) {
+            if (value->type() == NVT::Boolean || value->type == NVT::OutFlag)
+                return QVariant();
+            else
                 return value->value();
-            else if (value->width() > 1)
-                return value->value();
+        }
+        else if (role == Qt::CheckStateRole) {
+            if (value->type() == NVT::Boolean || value->type == NVT::OutFlag)
+                return value->value() ? Qt::Checked : Qt::Unchecked;
             else
                 return QVariant();
         }
@@ -101,6 +118,7 @@ QModelIndex DeviceStateModel::parent(const QModelIndex &child) const
 
     switch (deviceIdType(id)) {
     case id_type::T_DEVICE:
+    case id_type::T_COMPUTER_STATE:
         return QModelIndex();
     case id_type::T_STATE:
         return createIndex(device, 0, itemId(device, id_type::T_DEVICE, 0));
@@ -115,13 +133,21 @@ QModelIndex DeviceStateModel::index(int row, int column, const QModelIndex &pare
         return QModelIndex();
 
     if (!parent.isValid()) {
-        quintptr id = itemId(row, id_type::T_DEVICE, 0);
+        int deviceFirst = m_computerStateValues.size();
+        quintptr id;
+
+        if (row >= deviceFirst)
+            id = itemId(row - deviceFirst, id_type::T_DEVICE, 0);
+        else
+            id = itemId(0, id_type::T_COMPUTER_STATE, row);
+
         return createIndex(row, column, id);
     }
 
     // parent.isValid()
     if (deviceIdType(parent.internalId()) != id_type::T_DEVICE)
-        return QModelIndex();
+        if (deviceIdType(parent.internalId() != id_type::T_COMPUTER_STATE))
+            return QModelIndex();
 
     int device = deviceId(parent.internalId());
 
@@ -142,14 +168,21 @@ Qt::ItemFlags DeviceStateModel::flags(const QModelIndex &index) const
     if (index.column() == 0)
         return flags;
 
+    std::shared_ptr<NamedValue> state;
     int device = deviceId(index.internalId());
-    if (deviceIdType(index.internalId()) == id_type::T_STATE) {
-        int subDevice = subDeviceId(index.internalId());
+    int subDevice = subDeviceId(index.internalId());
 
-        std::shared_ptr<NamedValue> deviceState = m_deviceStates[device][subDevice];
-        if (deviceState->type() == NVT::Boolean || deviceState->type() == NVT::OutFlag)
+    if (deviceIdType(index.internalId()) == id_type::T_STATE) {
+        state = m_deviceStates[device][subDevice];
+    }
+    else if (deviceIdType(index.internalId()) == id_type::T_COMPUTER_STATE) {
+        state = m_computerStateValues[subDevice];
+    }
+
+    if (state) {
+        if (state->type() == NVT::Boolean || state->type() == NVT::OutFlag)
             flags |= Qt::ItemIsUserCheckable;
-        if (deviceState->type() == NVT::Numeric)
+        if (state->type() == NVT::Numeric)
             flags |= Qt::ItemIsEditable;
     }
 
@@ -174,6 +207,7 @@ bool DeviceStateModel::setData(const QModelIndex &index, const QVariant &value, 
         return false;
 
     int device = deviceId(index.internalId());
+    id_type type = deviceIdType(index.internalId());
     int subDevice = subDeviceId(index.internalId());
 
     bool ok;
@@ -181,7 +215,17 @@ bool DeviceStateModel::setData(const QModelIndex &index, const QVariant &value, 
     bool newValueBool;
 
     using NVT = NamedValue::Type;
-    std::shared_ptr<NamedValue> deviceState = m_deviceStates[device][subDevice];
+    std::shared_ptr<NamedValue> deviceState;
+
+    if (type == id_type::T_STATE) {
+        deviceState = m_deviceStates[device][subDevice];
+    }
+    else if (type == id_type::T_COMPUTER_STATE) {
+        deviceState = m_computerStateValues[subDevice];
+    }
+
+    if (!deviceState)
+        return false;
 
     switch (deviceState->type()) {
     case NVT::Numeric:
