@@ -1,17 +1,21 @@
 #ifndef FULLMICROCODEWORDDECODER_H
 #define FULLMICROCODEWORDDECODER_H
 
+#include <QObject>
+
 #include <vector>
 #include <memory>
 
 #include "commanddecoder.h"
 
-class FullMicrocodeWordDecoder
+class FullMicrocodeWordDecoder : public QObject
 {
-private:
+    Q_OBJECT
+
     std::vector<std::shared_ptr<CommandDecoder>> m_deviceCommandDecoders;
 public:
-    FullMicrocodeWordDecoder()
+    FullMicrocodeWordDecoder(QObject *parent=nullptr)
+        : QObject(parent)
     {}
     
     int width() const {
