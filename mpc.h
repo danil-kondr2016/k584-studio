@@ -55,6 +55,26 @@ public:
         return {m_CommandDecoder};
     }
 
+    std::shared_ptr<PinGroup> addressBus() const {
+        return m_Address;
+    }
+
+    std::shared_ptr<PinGroup> dataBus() const {
+        return m_Data;
+    }
+
+    std::shared_ptr<SinglePin> M0() const {
+        return m_M0;
+    }
+
+    std::shared_ptr<SinglePin> M1() const {
+        return m_M1;
+    }
+
+    std::shared_ptr<SinglePin> MI() const {
+        return m_MI;
+    }
+
     virtual bool execute() override;
     virtual void reset() override {
         m_RMA1->reset();
