@@ -9,8 +9,8 @@ MainWindow::MainWindow(QWidget *parent)
     , deviceStates(new ComputerStateModel(this))
     , deviceCommands(new DeviceCommandTreeModel(this))
     , computer(new Computer(this))
-    , rom(new ComputerCodeModel(computer, this))
 {
+    rom = new ComputerCodeModel(computer, this);
     ui->setupUi(this);
 
     deviceStates->addComputerStateValue(computer->inputBus().lock());
