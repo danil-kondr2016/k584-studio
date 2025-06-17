@@ -31,7 +31,7 @@ void Computer::setAddress(int newAddress)
 
 void Computer::setInput(int inputValue)
 {
-    m_External->setValue(inputValue);
+    m_inputValue = inputValue;
     m_hasInput = true;
     m_waitInput.notify_all();
 }
@@ -53,15 +53,25 @@ bool Computer::executeBT(unsigned opcode, bool takeInput)
         emit inputRequired();
         m_inputMutex.lock();
         m_waitInput.wait(&m_inputMutex);
-        m_inputMutex.unlock();
-        if (!m_hasInput)
+        if (!m_hasInput) {
+            m_state = ExecutionState::Break;
+            m_inputMutex.unlock();
             return false;
+        }
+        m_inputMutex.unlock();
+    }
+    if (m_hasInput) {
+        m_External->setValue(m_inputValue);
     }
     M1->setValue(m_Input->value());
     M2->setValue(m_Output->value());
     M3->setValue(m_External->value());
     MI->setValue(opcode);
-    return m_BT->execute();
+    if (!m_BT->execute()) {
+        m_state = ExecutionState::InvalidInstruction;
+        return false;
+    }
+    return true;
 }
 
 bool Computer::takeDataFromMPC(unsigned int opcode)
@@ -91,8 +101,10 @@ bool Computer::executeCPU(unsigned opcode, bool carry)
     m_CPU->MI()->setValue(opcode);
     m_CPU->carryInput()->setValue(carry);
 
-    if (!m_CPU->execute())
+    if (!m_CPU->execute()) {
+        m_state = ExecutionState::InvalidInstruction;
         return false;
+    }
 
     m_Output->setValue(m_CPU->output()->value());
     return true;
@@ -114,7 +126,12 @@ bool Computer::executeLM(unsigned int opcode)
     inputs[13]->setValue(m_BT->dataReceivingAcknowledgement()->value());
 
     m_LM->MI()->setValue(opcode);
-    return m_LM->execute();
+    if (!m_LM->execute()) {
+        m_state = ExecutionState::InvalidInstruction;
+        return false;
+    }
+
+    return true;
 }
 
 bool Computer::executeMPC(unsigned int opcode)
@@ -124,19 +141,23 @@ bool Computer::executeMPC(unsigned int opcode)
     m_MPC->dataBus()->setValue(m_Input->value());
     m_MPC->MI()->setValue(opcode);
 
-    if (!m_MPC->execute())
+    if (!m_MPC->execute()) {
+        m_state = ExecutionState::InvalidInstruction;
         return false;
+    }
     m_Address->setValue(m_MPC->addressBus()->value());
 
     return true;
 }
 
-bool Computer::execute()
+bool Computer::executeSingleInstruction()
 {
     // Выполнять команды будем в отдельном потоке, как в X584-CP. Так
     // более удобно, не нужно думать о том, как обрабатывать события,
     // если программа вдруг зациклилась.
     m_hasInput = false;
+    m_inputValue = 0;
+    m_state = ExecutionState::Success;
 
     // Считывание микрокоманды
     int IP = address();
@@ -163,8 +184,11 @@ bool Computer::execute()
     // ввод из М3, ничего не блокируем, значение уже введено и хранится
     // в отдельной переменной
 
-    if (!executeBT(values[bt_cmd_id]))
+    if (!executeBT(values[bt_cmd_id])) {
+        if (m_state != ExecutionState::InvalidInstruction)
+            emit invalidInstruction(IP);
         return false;
+    }
 
     // Если команда для БМУ предполагает выдачу РКМ на шину данных,
     // то формируем команду ШД7-0 := РКМ, ПА [ША] или ШД15-8 := РКМ, ПА [ША]
@@ -174,16 +198,23 @@ bool Computer::execute()
     }
 
     // 2. Исполняем команду для БМП (входы 1 и 2). Потом - БМПП
-    if (!executeCPU(values[cpu_cmd_id], values[cpu_ci_id]))
+    if (!executeCPU(values[cpu_cmd_id], values[cpu_ci_id])) {
+        emit invalidInstruction(IP);
         return false;
+    }
     executeBT(values[bt_cmd_id], false);
 
     // 3. Исполняем команду для МЛУ. БМП отдал значения своих выходов
-    executeLM(values[lm_cmd_id]);
+    if (!executeLM(values[lm_cmd_id])) {
+        emit invalidInstruction(IP);
+        return false;
+    }
 
     // 4. Исполняем команду для БМУ. Потом - БМПП
-    if (!executeMPC(values[mpc_cmd_id]))
+    if (!executeMPC(values[mpc_cmd_id]))  {
+        emit invalidInstruction(IP);
         return false;
+    }
     executeBT(values[bt_cmd_id], false);
 
     // Адрес изменён
@@ -192,6 +223,28 @@ bool Computer::execute()
     emit instructionExecuted();
     emit addressChanged(address());
     return true;
+}
+
+bool Computer::executeUntil(int address)
+{
+    bool result = true;
+
+    m_terminated = false;
+    do {
+        if (!executeSingleInstruction()) {
+            result = false;
+            break;
+        }
+
+        if (m_ROM->breakpoint(this->address())) {
+            result = false;
+            break;
+        }
+    }
+    while (!m_terminated && this->address() != address);
+    m_terminated = true;
+
+    return result;
 }
 
 void Computer::resetComputer()
@@ -203,7 +256,12 @@ void Computer::resetComputer()
     m_Input->reset();
     m_Output->reset();
     m_Address->reset();
+    m_hasInput = false;
+    m_inputValue = 0;
+    m_state = ExecutionState::Success;
+    m_terminated = false;
     emit addressChanged(0);
+    emit executionTerminated();
 }
 
 void Computer::cleanInstruction(int address)
@@ -211,10 +269,21 @@ void Computer::cleanInstruction(int address)
     m_ROM->setMicrocodeWord(address, m_Decoder->defaultValue());
     m_ROM->setComment(address, QString());
     m_ROM->setBreakpoint(address, false);
+    emit romUpdated();
 }
 
 void Computer::cleanCode()
 {
-    for (int i = 0; i < N_INSTRUCTIONS; i++)
-        cleanInstruction(i);
+    for (int i = 0; i < N_INSTRUCTIONS; i++) {
+        m_ROM->setMicrocodeWord(i, m_Decoder->defaultValue());
+        m_ROM->setComment(i, QString());
+        m_ROM->setBreakpoint(i, false);
+    }
+    emit romUpdated();
+}
+
+void Computer::terminateExecution()
+{
+    m_terminated = true;
+    emit executionTerminated();
 }

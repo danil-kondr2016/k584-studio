@@ -23,6 +23,9 @@ class Computer : public QObject
     QMutex m_inputMutex;
     QWaitCondition m_waitInput;
     bool m_hasInput;
+    std::uint64_t m_inputValue;
+
+    bool m_terminated;
 
     std::shared_ptr<MicroprocessorUnit> m_CPU;
     std::shared_ptr<MicroprogramController> m_MPC;
@@ -39,7 +42,19 @@ class Computer : public QObject
     bool executeCPU(unsigned opcode, bool carry);
     bool executeLM(unsigned opcode);
 public:
+    enum class ExecutionState {
+        Success,
+        Break,
+        InvalidInstruction
+    };
+private:
+    ExecutionState m_state;
+public:
     explicit Computer(QObject *parent = nullptr);
+
+    ExecutionState state() const {
+        return m_state;
+    }
 
     std::weak_ptr<MicroprocessorUnit> processor() const {
         return m_CPU;
@@ -85,17 +100,22 @@ public:
         return m_Address->value();
     }
 signals:
+    void invalidInstruction(int address);
     void instructionExecuted();
+    void executionTerminated();
     void addressChanged(int newAddress);
     void inputRequired();
+    void romUpdated();
 public slots:
     void setAddress(int newAddress);
     void setInput(int inputValue);
     void cancelInput();
-    bool execute();
+    bool executeSingleInstruction();
+    bool executeUntil(int address);
     void resetComputer();
     void cleanInstruction(int address);
     void cleanCode();
+    void terminateExecution();
 };
 
 #endif // COMPUTER_H

@@ -23,8 +23,7 @@ public:
     }
 
     void run() override {
-        while (m_computer->address() != m_lastAddress)
-            m_computer->execute();
+        m_computer->executeUntil(m_lastAddress);
     }
 };
 

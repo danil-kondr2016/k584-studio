@@ -17,7 +17,7 @@ public:
 
     void run() override {
         for (int i = 0; i < m_count; i++)
-            m_computer->execute();
+            m_computer->executeSingleInstruction();
     }
 };
 
