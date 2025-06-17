@@ -27,5 +27,8 @@ private:
     DeviceCommandTreeModel *deviceCommands;
     ComputerCodeModel *rom;
     Computer *computer;
+
+private slots:
+    void provideInput();
 };
 #endif // MAINWINDOW_H

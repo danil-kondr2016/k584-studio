@@ -2,6 +2,7 @@
 #include "./ui_mainwindow.h"
 
 #include <QHeaderView>
+#include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -26,6 +27,10 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->logicalMuxer().lock());
     deviceCommands->addDevice(computer->microprogramController().lock());
 
+    connect(computer, &Computer::inputRequired, this, &MainWindow::provideInput);
+    connect(ui->action_2, &QAction::triggered, computer, &Computer::execute);
+    connect(ui->action_3, &QAction::triggered, computer, &Computer::resetComputer);
+
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
     ui->microcodeView->setModel(rom);
@@ -34,4 +39,10 @@ MainWindow::MainWindow(QWidget *parent)
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::provideInput()
+{
+    QMessageBox::critical(this, "Ошибка", "Ввод и вывод не реализованы", "ОК");
+    computer->cancelInput();
 }
