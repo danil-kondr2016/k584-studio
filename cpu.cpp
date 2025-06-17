@@ -92,6 +92,12 @@ bool MicroprocessorUnit::execute()
     case OP::SET:
         setOutput(cmd.target, getArgument(cmd.arg1));
         break;
+    case OP::SET_NC:
+        if (m_CarryIn->value())
+            setOutput(cmd.target, 0);
+        else
+            setOutput(cmd.target, 65535);
+        break;
     default:
         return false;
     }
