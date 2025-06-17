@@ -11,7 +11,7 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
     , m_Decoder(computer->commandDecoder())
 {
     for (int i = 0; i < m_Decoder->fieldCount(); i++) {
-        std::shared_ptr<CommandDecoder> field = m_Decoder->field(i).lock();
+        std::shared_ptr<CommandDecoder> field = m_Decoder->fieldAt(i).lock();
         for (int j = 0; j < field->fieldCount(); j++) {
             m_microcodeFields.append(MicrocodeField{field->objectId(), j});
         }
@@ -84,16 +84,14 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
     }
 
     quint64 codeWord = m_ROM->microcodeWord(index.row());
-    std::vector<std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
+    std::map<std::uint64_t, std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
     int pos = index.column() - 2;
 
     quint64 device = m_microcodeFields[pos].field;
     int subDevice = m_microcodeFields[pos].subField;
 
-    int devicePos = m_Decoder->objectIdPosition(device);
-
-    std::shared_ptr<CommandDecoder> dec = m_Decoder->fieldByObjectId(device).lock();
-    std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[devicePos]);
+    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
+    std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[device]);
     if (role == Qt::CheckStateRole) {
         if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
             return fieldValues[subDevice] ? Qt::Checked : Qt::Unchecked;
@@ -131,7 +129,7 @@ QVariant ComputerCodeModel::headerData(int section, Qt::Orientation orientation,
         std::uint64_t device = m_microcodeFields[pos].field;
         int subDevice = m_microcodeFields[pos].subField;
 
-        std::shared_ptr<CommandDecoder> dec = m_Decoder->fieldByObjectId(device).lock();
+        std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
         return QString::fromStdString(dec->fieldName(subDevice));
     }
 
@@ -153,7 +151,7 @@ Qt::ItemFlags ComputerCodeModel::flags(const QModelIndex &index) const
     std::uint64_t device = m_microcodeFields[pos].field;
     int subDevice = m_microcodeFields[pos].subField;
 
-    std::shared_ptr<CommandDecoder> dec = m_Decoder->fieldByObjectId(device).lock();
+    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
     if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
         flags |= Qt::ItemIsUserCheckable;
     else if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Numeric)
@@ -179,11 +177,11 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
     if (pos < 0)
         return false;
 
-    int device = m_microcodeFields[pos].field;
+    quint64 device = m_microcodeFields[pos].field;
     int subDevice = m_microcodeFields[pos].subField;
 
     quint64 codeWord = m_ROM->microcodeWord(index.row());
-    std::vector<std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
+    std::map<std::uint64_t, std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
     std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
     std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[device]);
 
@@ -235,14 +233,13 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
     if (!objectId)
         return false;
 
-    int field = m_Decoder->objectIdPosition(objectId);
     quint64 codeWord = m_ROM->microcodeWord(address);
-    std::shared_ptr<CommandDecoder> dec = m_Decoder->fieldByObjectId(objectId).lock();
-    std::vector<std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
+    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(objectId).lock();
+    std::map<std::uint64_t, std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
 
-    std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[field]);
+    std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[objectId]);
     fieldValues[dec->mainField()] = opcode;
-    codeValues[field] = dec->value(fieldValues);
+    codeValues[objectId] = dec->value(fieldValues);
     codeWord = m_Decoder->value(codeValues);
     m_ROM->setMicrocodeWord(address, codeWord);
 

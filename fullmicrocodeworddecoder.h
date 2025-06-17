@@ -13,7 +13,14 @@ class FullMicrocodeWordDecoder : public QObject
 {
     Q_OBJECT
 
+    struct PackingDescriptor {
+        std::uint64_t mask;
+        int shift;
+    };
+
+    std::map<std::uint64_t, int> m_commandDecoderPositions;
     std::vector<std::uint64_t> m_commandDecoderIds;
+    std::map<std::uint64_t, PackingDescriptor> m_packingDescriptors;
     std::map<std::uint64_t, std::shared_ptr<CommandDecoder>> m_deviceCommandDecoders;
 public:
     FullMicrocodeWordDecoder(QObject *parent=nullptr)
@@ -32,28 +39,32 @@ public:
         return m_deviceCommandDecoders.size();
     }
 
-    std::weak_ptr<CommandDecoder> field(int index) const {
+    std::weak_ptr<CommandDecoder> field(std::uint64_t objectId) const {
+        return m_deviceCommandDecoders.at(objectId);
+    }
+
+    std::weak_ptr<CommandDecoder> fieldAt(int index) const {
         return m_deviceCommandDecoders.at(m_commandDecoderIds[index]);
     }
     
-    std::weak_ptr<CommandDecoder> fieldByObjectId(std::uint64_t objectId) const {
-        return m_deviceCommandDecoders.at(objectId);
-    }
-    
     int objectIdPosition(std::uint64_t objectId) const {
-        int pos;
-        for (pos = 0; pos < m_commandDecoderIds.size(); pos++) {
-            if (m_commandDecoderIds[pos] == objectId)
-                break;
-        }
-
-        return pos;
+        return m_commandDecoderPositions.at(objectId);
     }
 
     void addField(std::shared_ptr<CommandDecoder> field) {
         if (width() + field->width() > 64)
             throw std::runtime_error("command word width will exceed 64 bits");
         
+        int fieldWidth = field->width();
+        for (std::pair<std::uint64_t const, PackingDescriptor> &packing: m_packingDescriptors) {
+            packing.second.shift += fieldWidth;
+        }
+
+        int count = m_deviceCommandDecoders.size();
+        m_packingDescriptors[field->objectId()] = PackingDescriptor{
+            (std::uint64_t(1) << fieldWidth) - 1, 0
+        };
+        m_commandDecoderPositions[field->objectId()] = count;
         m_commandDecoderIds.push_back(field->objectId());
         m_deviceCommandDecoders[field->objectId()] = field;
     }
@@ -67,22 +78,17 @@ public:
             throw std::runtime_error("command word width will exceed 64 bits");
 
         for (std::shared_ptr<CommandDecoder> field : fields) {
-            m_commandDecoderIds.push_back(field->objectId());
-            m_deviceCommandDecoders[field->objectId()] = field;
+            addField(field);
         }
     }
     
-    std::uint64_t value(const std::vector<std::uint64_t> &deviceCommandValues) const
+    std::uint64_t value(const std::map<std::uint64_t, std::uint64_t> &deviceCommandValues) const
     {
         std::uint64_t result = 0;
         
-        for (int i = 0; i < deviceCommandValues.size() && i < m_commandDecoderIds.size(); i++) {
-            std::shared_ptr<CommandDecoder> field = m_deviceCommandDecoders.at(m_commandDecoderIds[i]);
-            int w = field->width();
-            std::uint64_t mask = (std::uint64_t(1) << w) - 1;
-            
-            result <<= w;
-            result |= deviceCommandValues[i] & mask;
+        for (std::pair<std::uint64_t, std::uint64_t> value : deviceCommandValues) {
+            PackingDescriptor packing = m_packingDescriptors.at(value.first);
+            result |= (value.second & packing.mask) << packing.shift;
         }
         
         return result;
@@ -90,50 +96,24 @@ public:
     
     std::uint64_t defaultValue() const
     {
-        std::vector<std::uint64_t> defaultValues;
-        for (int i = 0; i < m_commandDecoderIds.size(); i++) {
-            std::shared_ptr<CommandDecoder> field = m_deviceCommandDecoders.at(m_commandDecoderIds[i]);
-            defaultValues.push_back(field->defaultValue());
+        std::uint64_t result = 0;
+
+        for (std::pair<std::uint64_t, std::shared_ptr<CommandDecoder>> decoder : m_deviceCommandDecoders) {
+            PackingDescriptor packing = m_packingDescriptors.at(decoder.first);
+            result |= (decoder.second->defaultValue() & packing.mask) << packing.shift;
         }
 
-        return value(defaultValues);
-    }
-
-    void decodeValues(std::uint64_t codeword, const std::vector<std::shared_ptr<NamedValue>> &inputValues) const
-    {
-        int i = 0;
-        
-        int totalWidth = width();
-        for (int i = 0; i < inputValues.size() && i < m_commandDecoderIds.size(); i++) {
-            std::shared_ptr<CommandDecoder> field = m_deviceCommandDecoders.at(m_commandDecoderIds[i]);
-            int devWidth = field->width();
-
-            std::uint64_t codewordMask = (std::uint64_t(1) << totalWidth) - 1;
-            std::uint64_t afterMask = (std::uint64_t(1) << (totalWidth - devWidth)) - 1;
-            std::uint64_t mask = codewordMask & ~afterMask;
-
-            std::uint64_t newValue = ((codeword & mask) >> (totalWidth - devWidth));
-            inputValues[i]->setValue(newValue);
-            totalWidth -= devWidth;
-        }
+        return result;
     }
     
-    std::vector<std::uint64_t> decodeValues(std::uint64_t codeword) const
+    std::map<std::uint64_t, std::uint64_t> decodeValues(std::uint64_t codeword) const
     {
         int i = 0;
         
         int totalWidth = width();
-        std::vector<std::uint64_t> result;
-        for (int i = 0; i < m_deviceCommandDecoders.size(); i++) {
-            std::shared_ptr<CommandDecoder> field = m_deviceCommandDecoders.at(m_commandDecoderIds[i]);
-            int devWidth = field->width();
-
-            std::uint64_t codewordMask = (std::uint64_t(1) << totalWidth) - 1;
-            std::uint64_t afterMask = (std::uint64_t(1) << (totalWidth - devWidth)) - 1;
-            std::uint64_t mask = codewordMask & ~afterMask;
-            
-            result.push_back((codeword & mask) >> (totalWidth - devWidth));
-            totalWidth -= devWidth;
+        std::map<std::uint64_t, std::uint64_t> result;
+        for (std::pair<std::uint64_t, PackingDescriptor> packing : m_packingDescriptors) {
+            result[packing.first] = (codeword >> packing.second.shift) & packing.second.mask;
         }
         
         return result;

@@ -142,13 +142,18 @@ bool Computer::execute()
     int IP = address();
     quint64 codeWord = m_ROM->microcodeWord(IP);
 
-    std::vector<std::uint64_t> values = m_Decoder->decodeValues(codeWord);
+    std::map<std::uint64_t, std::uint64_t> values = m_Decoder->decodeValues(codeWord);
     // Получаем:
     // 0 - МИ БМПП
     // 1 - МИ БМП
     // 2 - ВхПАЛУ
     // 3 - МИ МЛУ
     // 4 - МИ БМУ
+    std::uint64_t bt_cmd_id = m_BT->command()->objectId();
+    std::uint64_t mpc_cmd_id = m_MPC->command()->objectId();
+    std::uint64_t cpu_cmd_id = m_CPU->command()->objectId();
+    std::uint64_t cpu_ci_id = m_CPU->carryInputDecoder()->objectId();
+    std::uint64_t lm_cmd_id = m_LM->command()->objectId();
 
     // 1. Исполняем команду для БМПП (мы так будем постоянно делать)
     // Если команда предполагает ввод из М3, то:
@@ -157,28 +162,29 @@ bool Computer::execute()
     // Если потом нужно будет исполнять команды, которые предполагают
     // ввод из М3, ничего не блокируем, значение уже введено и хранится
     // в отдельной переменной
-    if (!executeBT(values[0]))
+
+    if (!executeBT(values[bt_cmd_id]))
         return false;
 
     // Если команда для БМУ предполагает выдачу РКМ на шину данных,
     // то формируем команду ШД7-0 := РКМ, ПА [ША] или ШД15-8 := РКМ, ПА [ША]
     // После выполнения этой команды выполяем команду для БМПП
-    if (takeDataFromMPC(values[4])) {
-        executeBT(values[0], false);
+    if (takeDataFromMPC(values[mpc_cmd_id])) {
+        executeBT(values[bt_cmd_id], false);
     }
 
     // 2. Исполняем команду для БМП (входы 1 и 2). Потом - БМПП
-    if (!executeCPU(values[1], values[2]))
+    if (!executeCPU(values[cpu_cmd_id], values[cpu_ci_id]))
         return false;
-    executeBT(values[0], false);
+    executeBT(values[bt_cmd_id], false);
 
     // 3. Исполняем команду для МЛУ. БМП отдал значения своих выходов
-    executeLM(values[3]);
+    executeLM(values[lm_cmd_id]);
 
     // 4. Исполняем команду для БМУ. Потом - БМПП
-    if (!executeMPC(values[4]))
+    if (!executeMPC(values[mpc_cmd_id]))
         return false;
-    executeBT(values[0], false);
+    executeBT(values[bt_cmd_id], false);
 
     // Адрес изменён
     // Если хотя бы одна из команд не исполняется, возвращаем false
