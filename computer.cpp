@@ -53,9 +53,9 @@ bool Computer::executeBT(unsigned opcode, bool takeInput)
         emit inputRequired();
         m_inputMutex.lock();
         m_waitInput.wait(&m_inputMutex);
+        m_inputMutex.unlock();
         if (!m_hasInput)
             return false;
-        m_inputMutex.unlock();
     }
     M1->setValue(m_Input->value());
     M2->setValue(m_Output->value());
