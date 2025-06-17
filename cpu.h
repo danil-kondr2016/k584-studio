@@ -173,6 +173,11 @@ public:
         return m_CommandDecoder;
     }
 
+    std::shared_ptr<CommandDecoder> carryInputDecoder() const
+    {
+        return m_CarryInDecoder;
+    }
+
     std::shared_ptr<PinGroup> input() const {
         return m_DI;
     }
