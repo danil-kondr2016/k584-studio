@@ -13,8 +13,9 @@ MainWindow::MainWindow(QWidget *parent)
     , deviceStates(new ComputerStateModel(this))
     , deviceCommands(new DeviceCommandTreeModel(this))
     , computer(new Computer(this))
+    , rom(new ComputerCodeModel(computer, this))
+    , codeDelegate(new ComputerCodeItemDelegate(this))
 {
-    rom = new ComputerCodeModel(computer, this);
     ui->setupUi(this);
 
     deviceStates->addComputerStateValue(computer->inputBus().lock());
@@ -36,6 +37,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
+    ui->microcodeView->setItemDelegate(codeDelegate);
     ui->microcodeView->setModel(rom);
 }
 

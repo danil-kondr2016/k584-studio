@@ -6,6 +6,7 @@
 #include "devicecommandtreemodel.h"
 #include "computercodemodel.h"
 #include "computer.h"
+#include "computercodeitemdelegate.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -23,10 +24,11 @@ public:
 
 private:
     Ui::MainWindow *ui;
+    ComputerCodeItemDelegate *codeDelegate;
+    Computer *computer;
+    ComputerCodeModel *rom;
     ComputerStateModel *deviceStates;
     DeviceCommandTreeModel *deviceCommands;
-    ComputerCodeModel *rom;
-    Computer *computer;
 
 private slots:
     void singleStep();
