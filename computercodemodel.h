@@ -44,6 +44,9 @@ public:
     Qt::ItemFlags flags(const QModelIndex &index) const override;
     bool canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const override;
     bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
+
+public slots:
+    void onAddressChanged(int oldAddress, int newAddress);
 };
 
 #endif // COMPUTERCODEMODEL_H

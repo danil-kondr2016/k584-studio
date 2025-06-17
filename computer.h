@@ -103,7 +103,7 @@ signals:
     void invalidInstruction(int address);
     void instructionExecuted();
     void executionTerminated();
-    void addressChanged(int newAddress);
+    void addressChanged(int oldAddress, int newAddress);
     void inputRequired();
     void romUpdated();
 public slots:

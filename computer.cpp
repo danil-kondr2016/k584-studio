@@ -25,8 +25,9 @@ Computer::Computer(QObject *parent)
 
 void Computer::setAddress(int newAddress)
 {
+    int oldAddress = address();
     m_Address->setValue(newAddress);
-    emit addressChanged(newAddress);
+    emit addressChanged(oldAddress, newAddress);
 }
 
 void Computer::setInput(int inputValue)
@@ -221,7 +222,7 @@ bool Computer::executeSingleInstruction()
     // Если хотя бы одна из команд не исполняется, возвращаем false
     // Иначе возвращаем true
     emit instructionExecuted();
-    emit addressChanged(address());
+    emit addressChanged(IP, address());
     return true;
 }
 
@@ -249,6 +250,7 @@ bool Computer::executeUntil(int address)
 
 void Computer::resetComputer()
 {
+    int oldAddress = address();
     m_CPU->reset();
     m_BT->reset();
     m_MPC->reset();
@@ -260,7 +262,7 @@ void Computer::resetComputer()
     m_inputValue = 0;
     m_state = ExecutionState::Success;
     m_terminated = false;
-    emit addressChanged(0);
+    emit addressChanged(oldAddress, 0);
     emit executionTerminated();
 }
 
