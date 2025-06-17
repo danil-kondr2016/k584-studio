@@ -88,6 +88,8 @@ public:
         case 0: return "МИ БМУ";
         case 1: return "Адрес БМУ";
         }
+
+        return "";
     }
 
     static std::string mnemonics(unsigned command);

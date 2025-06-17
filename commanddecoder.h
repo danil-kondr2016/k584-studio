@@ -88,7 +88,7 @@ public:
     }
 
     virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const override {
-        return fieldValues[0];
+        return fieldValues[0]&1;
     }
 
     virtual std::uint64_t defaultValue() const override {
@@ -96,7 +96,7 @@ public:
     };
 
     virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const override {
-        return {value ? 1 : 0};
+        return {value&1};
     };
     virtual std::shared_ptr<CommandTree> commandTree() const override {
         return std::shared_ptr<CommandTree>(nullptr);

@@ -51,6 +51,6 @@ void MainWindow::singleStep()
 
 void MainWindow::provideInput()
 {
-    QMessageBox::critical(this, "Ошибка", "Ввод и вывод не реализованы", "ОК");
+    QMessageBox::critical(this, "Ошибка", "Ввод и вывод не реализованы");
     computer->cancelInput();
 }

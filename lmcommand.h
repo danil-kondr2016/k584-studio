@@ -59,6 +59,8 @@ public:
         case RepresentationType::Binary:
             return QString("%1").arg(value, 10, 2, '0').toStdString();
         }
+
+        throw std::logic_error("invalid type");
     }
 
     virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const override {

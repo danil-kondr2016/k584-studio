@@ -442,6 +442,8 @@ std::string CPUCommand::fieldRepresentation(int index, std::uint64_t value, Repr
     case RepresentationType::Binary:
         return QString("%1").arg(value, width(), 2, '0').toStdString();
     }
+
+    throw std::logic_error("invalid type");
 }
 
 std::shared_ptr<CommandTree> CPUCommand::commandTree() const
