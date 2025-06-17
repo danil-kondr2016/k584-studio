@@ -64,23 +64,22 @@ QVariant ComputerStateModel::data(const QModelIndex &index, int role) const
         return QVariant();
 
     int device = deviceId(index.internalId());
-
-    if (index.parent() == QModelIndex()) {
-        if (role != Qt::CheckStateRole)
-            return m_deviceNames[device];
-        else
-            return QVariant();
-    }
-
     id_type type = deviceIdType(index.internalId());
     int subDevice = subDeviceId(index.internalId());
 
     std::shared_ptr<NamedValue> value;
+    if (index.parent() == QModelIndex()) {
+        if (role != Qt::CheckStateRole) {
+            if (type == id_type::T_DEVICE)
+                return m_deviceNames[device];
+        }
+        if (type == id_type::T_COMPUTER_STATE) {
+            value = m_computerStateValues[subDevice];
+        }
+    }
+
     if (type == id_type::T_STATE) {
         value = m_deviceStates[device][subDevice];
-    }
-    else if (type == id_type::T_COMPUTER_STATE) {
-        value = m_computerStateValues[subDevice];
     }
 
     using NVT = NamedValue::Type;
@@ -129,15 +128,15 @@ QModelIndex ComputerStateModel::parent(const QModelIndex &child) const
 
 QModelIndex ComputerStateModel::index(int row, int column, const QModelIndex &parent) const
 {
-    if (!parent.isValid() && column > 0)
-        return QModelIndex();
-
     if (!parent.isValid()) {
         int deviceFirst = m_computerStateValues.size();
         quintptr id;
 
-        if (row >= deviceFirst)
+        if (row >= deviceFirst) {
             id = itemId(row - deviceFirst, id_type::T_DEVICE, 0);
+            if (column > 0)
+                return QModelIndex();
+        }
         else
             id = itemId(0, id_type::T_COMPUTER_STATE, row);
 
