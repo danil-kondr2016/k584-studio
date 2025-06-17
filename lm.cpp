@@ -28,6 +28,10 @@ LogicalMuxer::LogicalMuxer()
 
 }
 
+/*
+ * TODO: рассмотреть вопрос, связанный с командами.
+ * Нужно выдавать напрямую значения или пропускать через инвертор?
+ */
 bool LogicalMuxer::value(int channelCode, bool *ok) const
 {
     if (ok) *ok = true;
