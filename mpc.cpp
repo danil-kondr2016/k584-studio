@@ -1,7 +1,11 @@
 #include "mpc.h"
 
+using ObjectID::Device_MPC;
+using ObjType = ObjectID::Type;
+
 MicroprogramController::MicroprogramController()
-    : m_RMA1(new Register("РАМК1", 10))
+    : Device(ObjectID::Create(Device_MPC, ObjType::Device, 0))
+    , m_RMA1(new Register("РАМК1", 10))
     , m_RMA2(new Register("РАМК2", 10))
     , m_RIL(new Register("РКМ", 8))
     , m_RIH(new Register("РКС", 8))
@@ -12,7 +16,7 @@ MicroprogramController::MicroprogramController()
     , m_M1(new OutputFlag("M1"))
     , m_Address(new PinGroup("ША", 10))
     , m_MI(new PinGroup("MI", 14))
-    , m_CommandDecoder(new MPCCommand(deviceId()))
+    , m_CommandDecoder(new MPCCommand(ObjectID::Create(Device_MPC, ObjType::CommandFieldDecoder, 0)))
 {
     m_Data->addPin(m_DataH);
     m_Data->addPin(m_DataL);

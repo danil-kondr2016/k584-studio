@@ -20,7 +20,8 @@ class ComputerCodeModel : public QAbstractItemModel
     Q_OBJECT
 
     struct MicrocodeField {
-        int field, subField;
+        std::uint64_t field;
+        int subField;
     };
 
     Computer *m_Computer;

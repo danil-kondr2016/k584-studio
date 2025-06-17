@@ -129,7 +129,7 @@ QMimeData *DeviceCommandTreeModel::mimeData(const QModelIndexList &indexes) cons
         return nullptr;
 
     // найти индекс корня
-    quint64 device = node->deviceId();
+    quint64 device = node->objectId();
 
     // записать устройство и опкод
     QMimeData *result = new QMimeData();

@@ -4,6 +4,12 @@
 #include "device.h"
 #include "singlepin.h"
 
+#include "objectid.h"
+
+namespace ObjectID {
+const int Device_LM = 3;
+}
+
 class LogicalMuxer : public Device
 {
 private:

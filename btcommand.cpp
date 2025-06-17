@@ -82,22 +82,22 @@ std::string BTCommand::mnemonics(unsigned int opcode)
     std::string result;
 
     if (instr1.source != Bus::NONE) {
-        result = Nanoinstruction::busToString(instr1.source);
+        result = Nanoinstruction::busToString(instr1.dest);
         if (instr1.temp != Bus::NONE) {
             result += " := " + Nanoinstruction::busToString(instr1.temp);
         }
-        result += " := " + Nanoinstruction::busToString(instr1.dest);
+        result += " := " + Nanoinstruction::busToString(instr1.source);
 
         if (instr2.source != Bus::NONE)
             result += ", ";
     }
 
     if (instr2.source != Bus::NONE) {
-        result += Nanoinstruction::busToString(instr2.source);
+        result += Nanoinstruction::busToString(instr2.dest);
         if (instr2.temp != Bus::NONE) {
             result += " := " + Nanoinstruction::busToString(instr2.temp);
         }
-        result += " := " + Nanoinstruction::busToString(instr2.dest);
+        result += " := " + Nanoinstruction::busToString(instr2.source);
     }
 
     return result;
@@ -105,22 +105,22 @@ std::string BTCommand::mnemonics(unsigned int opcode)
 
 std::shared_ptr<CommandTree> BTCommand::commandTree() const
 {
-    std::shared_ptr<CommandTree> result(new CommandTree("БМПП", deviceId()));
+    std::shared_ptr<CommandTree> result(new CommandTree("БМПП", objectId()));
     CommandTree::Node *root = result->root();
 
     for (const std::pair<std::uint8_t, std::vector<std::uint8_t>> &tree_entry : tree_gen) {
         if (tree_entry.second.size() == 1) {
             std::string title = mnemonics(tree_entry.first);
-            std::unique_ptr<CommandTree::Node> cmd(new CommandTree::Leaf(title, tree_entry.first, deviceId(), root));
+            std::unique_ptr<CommandTree::Node> cmd(new CommandTree::Leaf(title, tree_entry.first, objectId(), root));
             root->addChild(std::move(cmd));
         }
         else if (tree_entry.second.size() > 1) {
             std::string title = mnemonics(tree_entry.first);
-            std::unique_ptr<CommandTree::Node> group(new CommandTree::Group(title, deviceId(), root));
+            std::unique_ptr<CommandTree::Node> group(new CommandTree::Group(title, objectId(), root));
 
             for (std::uint8_t opcode : tree_entry.second) {
                 std::string title = mnemonics(tree_entry.first);
-                std::unique_ptr<CommandTree::Node> cmd(new CommandTree::Leaf(title, tree_entry.first, deviceId(), group.get()));
+                std::unique_ptr<CommandTree::Node> cmd(new CommandTree::Leaf(title, tree_entry.first, objectId(), group.get()));
                 group->addChild(std::move(cmd));
             }
 

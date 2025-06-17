@@ -8,6 +8,12 @@
 #include "commanddecoder.h"
 #include "btcommand.h"
 
+#include "objectid.h"
+
+namespace ObjectID {
+const int Device_BT = 4;
+}
+
 class BusTransceiver : public Device
 {
 private:

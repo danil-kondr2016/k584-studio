@@ -6,8 +6,6 @@
 #include <memory>
 #include <cstdint>
 
-#include <QRandomGenerator>
-
 #include "namedvalue.h"
 #include "singlepin.h"
 #include "register.h"
@@ -16,13 +14,13 @@
 class Device
 {
 private:
-    std::uint64_t m_deviceId;
+    std::uint64_t m_objectId;
 public:
-    Device() : m_deviceId(QRandomGenerator::global()->generate64())
+    Device(std::uint64_t objectId) : m_objectId(objectId)
     {}
 
-    std::uint64_t deviceId() const {
-        return m_deviceId;
+    std::uint64_t objectId() const {
+        return m_objectId;
     }
 
     virtual std::string name() const = 0;

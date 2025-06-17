@@ -7,6 +7,12 @@
 #include "singlepin.h"
 #include "mpccommand.h"
 
+#include "objectid.h"
+
+namespace ObjectID {
+const int Device_MPC = 2;
+}
+
 class MicroprogramController : public Device
 {
 private:

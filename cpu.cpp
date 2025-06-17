@@ -2,12 +2,16 @@
 
 #include <QDebug>
 
+using ObjectID::Device_CPU;
+using ObjType = ObjectID::Type;
+
 MicroprocessorUnit::MicroprocessorUnit()
-    : m_bufXWR(0), m_bufDA(0)
+    : Device(ObjectID::Create(ObjectID::Device_CPU, ObjectID::Type::Device, 0))
+    , m_bufXWR(0), m_bufDA(0)
     , m_MI(new PinGroup("МИ", 9, 136))
     , m_CarryIn(new SinglePin("ВхПАЛУ"))
-    , m_CommandDecoder(new CPUCommand(deviceId()))
-    , m_CarryInDecoder(new BooleanCommandDecoder(deviceId(), "ВхПАЛУ"))
+    , m_CommandDecoder(new CPUCommand(ObjectID::Create(Device_CPU, ObjType::CommandFieldDecoder, 0)))
+    , m_CarryInDecoder(new BooleanCommandDecoder(ObjectID::Create(Device_CPU, ObjType::CommandFieldDecoder, 1), "ВхПАЛУ"))
     , m_CO3(new OutputFlag("ПАЛУ3"))
     , m_CO2(new OutputFlag("ПАЛУ2"))
     , m_CO1(new OutputFlag("ПАЛУ1"))

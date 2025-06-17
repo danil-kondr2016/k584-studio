@@ -95,6 +95,7 @@ bool Computer::executeCPU(unsigned opcode, bool carry)
         return false;
 
     m_Output->setValue(m_CPU->output()->value());
+    return true;
 }
 
 bool Computer::executeLM(unsigned int opcode)
@@ -126,6 +127,8 @@ bool Computer::executeMPC(unsigned int opcode)
     if (!m_MPC->execute())
         return false;
     m_Address->setValue(m_MPC->addressBus()->value());
+
+    return true;
 }
 
 bool Computer::execute()

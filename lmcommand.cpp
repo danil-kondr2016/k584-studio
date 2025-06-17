@@ -44,16 +44,16 @@ std::string LMCommand::mnemonics(unsigned int opcode, bool formatM1)
 
 std::shared_ptr<CommandTree> LMCommand::commandTree() const
 {
-    std::shared_ptr<CommandTree> result(new CommandTree("МЛУ", deviceId()));
+    std::shared_ptr<CommandTree> result(new CommandTree("МЛУ", objectId()));
 
     CommandTree::Node *root = result->root();
     for (int i = Zero; i < ArgumentTypeCount; i++) {
         std::string title = mnemonics(i << 5, false);
-        std::unique_ptr<CommandTree::Group> group(new CommandTree::Group(title, deviceId(), root));
+        std::unique_ptr<CommandTree::Group> group(new CommandTree::Group(title, objectId(), root));
         for (int j = Zero; j < ArgumentTypeCount; j++) {
             unsigned opcode = (i << 5) | j;
             std::string title = mnemonics(opcode);
-            std::unique_ptr<CommandTree::Leaf> cmd(new CommandTree::Leaf(title, opcode, deviceId(), group.get()));
+            std::unique_ptr<CommandTree::Leaf> cmd(new CommandTree::Leaf(title, opcode, objectId(), group.get()));
             group->addChild(std::move(cmd));
         }
         root->addChild(std::move(group));

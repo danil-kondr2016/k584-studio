@@ -1,15 +1,19 @@
 #include "bt.h"
 
+using ObjectID::Device_BT;
+using ObjType = ObjectID::Type;
+
 BusTransceiver::BusTransceiver()
-    : m_M1(new PinGroup("М1", 16))
+    : Device(ObjectID::Create(Device_BT, ObjType::Device, 0))
+    , m_M1(new PinGroup("М1", 16))
     , m_M2(new PinGroup("М2", 16))
     , m_M3(new PinGroup("М3", 16))
     , m_R1(new Register("РР1", 16))
     , m_R2(new Register("РР2", 16))
     , m_DTM(new SinglePin("СД"))
     , m_DRA(new SinglePin("ППД"))
-    , m_MI(new PinGroup("МИ", 8, 0x20))
-    , m_CommandDecoder(new BTCommand(deviceId()))
+    , m_MI(new PinGroup("МИ", 8, 0x10))
+    , m_CommandDecoder(new BTCommand(ObjectID::Create(Device_BT, ObjType::CommandFieldDecoder, 0)))
 {
 
 }
@@ -18,9 +22,7 @@ bool BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
 {
     using BUS = BTCommand::Nanoinstruction::Bus;
     if (instr.source == BUS::NONE)
-        return false;
-    if (instr.dest == BUS::NONE)
-        return false;
+        return true;
 
     std::uint64_t value;
     // имитация работы внешней системы - в роли внешней системы
@@ -76,10 +78,8 @@ bool BusTransceiver::execute()
     m1 = (opcode & 0xF);
     m2 = (opcode >> 4) & 0xF;
 
-    bool ret1 = executeNanoinstruction(BTCommand::lookup_table_1[m1]);
-    bool ret2 = false;
-    if (ret1)
-        ret2 = executeNanoinstruction(BTCommand::lookup_table_2[m2]);
+    executeNanoinstruction(BTCommand::lookup_table_1[m1]);
+    executeNanoinstruction(BTCommand::lookup_table_2[m2]);
 
-    return ret1 && ret2;
+    return true;
 }

@@ -13,17 +13,17 @@
 class CommandDecoder
 {
 private:
-    std::uint64_t m_deviceId;
+    std::uint64_t m_objectId;
 public:
-    CommandDecoder(std::uint64_t deviceId) : m_deviceId(deviceId)
+    CommandDecoder(std::uint64_t objectId) : m_objectId(objectId)
     {}
 
     enum class FieldType {
         Numeric, Boolean, Mnemonic
     };
 
-    std::uint64_t deviceId() const {
-        return m_deviceId;
+    std::uint64_t objectId() const {
+        return m_objectId;
     }
 
     virtual int width() const = 0;

@@ -1,8 +1,12 @@
 #include "lm.h"
 #include "lmcommand.h"
 
+using ObjectID::Device_LM;
+using ObjType = ObjectID::Type;
+
 LogicalMuxer::LogicalMuxer()
-    : m_CO3(new OutputFlag("ПАЛУ3"))
+    : Device(ObjectID::Create(Device_LM, ObjType::Device, 0))
+    , m_CO3(new OutputFlag("ПАЛУ3"))
     , m_CO2(new OutputFlag("ПАЛУ2"))
     , m_CO1(new OutputFlag("ПАЛУ1"))
     , m_CO0(new OutputFlag("ПАЛУ0"))
@@ -19,7 +23,7 @@ LogicalMuxer::LogicalMuxer()
     , m_M0(new OutputFlag("M0"))
     , m_M1(new OutputFlag("M1"))
     , m_MI(new PinGroup("МИ", 10))
-    , m_CommandDecoder(new LMCommand(deviceId()))
+    , m_CommandDecoder(new LMCommand(ObjectID::Create(Device_LM, ObjType::CommandFieldDecoder, 0)))
 {
 
 }

@@ -184,7 +184,7 @@ std::shared_ptr<CommandTree> MPCCommand::commandTree() const
 {
     using NI = Nanoinstruction;
     using OP = Nanoinstruction::Operation;
-    std::shared_ptr<CommandTree> result(new CommandTree("БМУ", deviceId()));
+    std::shared_ptr<CommandTree> result(new CommandTree("БМУ", objectId()));
     CommandTree::Node *root = result->root();
 
     std::map<OP, int> ops{
@@ -205,36 +205,36 @@ std::shared_ptr<CommandTree> MPCCommand::commandTree() const
     int F, A, R;
 
     // Группа Сч
-    std::unique_ptr<CommandTree::Node> CNT_group(new CommandTree::Group("Сч", deviceId(), root));
+    std::unique_ptr<CommandTree::Node> CNT_group(new CommandTree::Group("Сч", objectId(), root));
     F = 2;
     for (int R = 0; R < 4; R++) {
         unsigned opcode = (F << 12) | R;
         std::string title = mnemonics(opcode);
-        std::unique_ptr<CommandTree::Node> count_cmd(new CommandTree::Leaf(title, opcode,  deviceId(), CNT_group.get()));
+        std::unique_ptr<CommandTree::Node> count_cmd(new CommandTree::Leaf(title, opcode,  objectId(), CNT_group.get()));
         CNT_group->addChild(std::move(count_cmd));
     }
     root->addChild(std::move(CNT_group));
 
     // Группа ПА
-    std::unique_ptr<CommandTree::Node> FA_group(new CommandTree::Group("ПА", deviceId(), root));
+    std::unique_ptr<CommandTree::Node> FA_group(new CommandTree::Group("ПА", objectId(), root));
     F = 1;
     for (int R = 0; R < 4; R++) {
         unsigned opcode = (F << 12) | R;
         std::string title = mnemonics(opcode);
-        std::unique_ptr<CommandTree::Node> FA_cmd(new CommandTree::Leaf(title, opcode,  deviceId(), FA_group.get()));
+        std::unique_ptr<CommandTree::Node> FA_cmd(new CommandTree::Leaf(title, opcode,  objectId(), FA_group.get()));
         FA_group->addChild(std::move(FA_cmd));
     }
     root->addChild(std::move(FA_group));
 
     // Группа РКМ
-    std::unique_ptr<CommandTree::Node> RIL_group(new CommandTree::Group("РКМ", deviceId(), root));
+    std::unique_ptr<CommandTree::Node> RIL_group(new CommandTree::Group("РКМ", objectId(), root));
     F = 3;
     for (std::pair<OP, int> operation : ops) {
-        std::unique_ptr<CommandTree::Node> cmd_group(new CommandTree::Group(NI::operationToString(operation.first), deviceId(), RIL_group.get()));
+        std::unique_ptr<CommandTree::Node> cmd_group(new CommandTree::Group(NI::operationToString(operation.first), objectId(), RIL_group.get()));
         for (int R = 0; R < 4; R++) {
             unsigned opcode = (F << 12) | (operation.second) | R;
             std::string title = mnemonics(opcode);
-            std::unique_ptr<CommandTree::Node> RIL_cmd(new CommandTree::Leaf(title, opcode, deviceId(), cmd_group.get()));
+            std::unique_ptr<CommandTree::Node> RIL_cmd(new CommandTree::Leaf(title, opcode, objectId(), cmd_group.get()));
             cmd_group->addChild(std::move(RIL_cmd));
         }
         RIL_group->addChild(std::move(cmd_group));
@@ -242,14 +242,14 @@ std::shared_ptr<CommandTree> MPCCommand::commandTree() const
     root->addChild(std::move(RIL_group));
 
     // Группа РКС
-    std::unique_ptr<CommandTree::Node> RIH_group(new CommandTree::Group("РКС", deviceId(), root));
+    std::unique_ptr<CommandTree::Node> RIH_group(new CommandTree::Group("РКС", objectId(), root));
     F = 0;
     for (std::pair<OP, int> operation : ops) {
-        std::unique_ptr<CommandTree::Node> cmd_group(new CommandTree::Group(NI::operationToString(operation.first), deviceId(), RIH_group.get()));
+        std::unique_ptr<CommandTree::Node> cmd_group(new CommandTree::Group(NI::operationToString(operation.first), objectId(), RIH_group.get()));
         for (int R = 0; R < 4; R++) {
             unsigned opcode = (F << 12) | (operation.second) | R;
             std::string title = mnemonics(opcode);
-            std::unique_ptr<CommandTree::Node> RIH_cmd(new CommandTree::Leaf(title, opcode, deviceId(), cmd_group.get()));
+            std::unique_ptr<CommandTree::Node> RIH_cmd(new CommandTree::Leaf(title, opcode, objectId(), cmd_group.get()));
             cmd_group->addChild(std::move(RIH_cmd));
         }
         RIH_group->addChild(std::move(cmd_group));

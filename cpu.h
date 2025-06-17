@@ -6,6 +6,12 @@
 #include "commanddecoder.h"
 #include "cpucommand.h"
 
+#include "objectid.h"
+
+namespace ObjectID {
+const int Device_CPU = 1;
+}
+
 class MicroprocessorUnit : public Device
 {
 private:

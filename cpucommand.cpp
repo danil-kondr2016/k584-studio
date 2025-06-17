@@ -451,7 +451,7 @@ std::shared_ptr<CommandTree> CPUCommand::commandTree() const
     using VAR = CPUCommand::InstructionDescription::Variable;
     using InstructionDescription = CPUCommand::InstructionDescription;
 
-    std::shared_ptr<CommandTree> commandTree(new CommandTree("БМП", deviceId()));
+    std::shared_ptr<CommandTree> commandTree(new CommandTree("БМП", objectId()));
     CommandTree::Node *root = commandTree->root();
 
     for (InstructionDescription &descr : CPUCommand::instruction_set) {
@@ -460,30 +460,30 @@ std::shared_ptr<CommandTree> CPUCommand::commandTree() const
         bool alu = (descr.operation == OP::ALU);
 
         if (alu) {
-            std::unique_ptr<CommandTree::Node> alu_group_node(new CommandTree::Group(title, deviceId(), root));
+            std::unique_ptr<CommandTree::Node> alu_group_node(new CommandTree::Group(title, objectId(), root));
 
             for (int i = 0; i < 16; i++) {
                 unsigned opcode = descr.bit_value | (i << 5);
                 title = CPUCommand::mnemonics(opcode, false);
                 if ((i == 0 || i == 4 || i == 5) && descr.target != VAR::REG) {
-                    std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode, deviceId(), alu_group_node.get()));
+                    std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode, objectId(), alu_group_node.get()));
                     alu_group_node->addChild(std::move(alu_op_node));
                 }
                 else if (reg) {
-                    std::unique_ptr<CommandTree::Node> alu_op_group_node(new CommandTree::Group(title, deviceId(), alu_group_node.get()));
+                    std::unique_ptr<CommandTree::Node> alu_op_group_node(new CommandTree::Group(title, objectId(), alu_group_node.get()));
 
                     for (int r = 0; r < 8; r++) {
                         unsigned opcode_reg = opcode | r;
                         title = CPUCommand::mnemonics(opcode_reg);
 
-                        std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode_reg, deviceId(), alu_op_group_node.get()));
+                        std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode_reg, objectId(), alu_op_group_node.get()));
                         alu_op_group_node->addChild(std::move(alu_op_node));
                     }
 
                     alu_group_node->addChild(std::move(alu_op_group_node));
                 }
                 else {
-                    std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode, deviceId(), alu_group_node.get()));
+                    std::unique_ptr<CommandTree::Node> alu_op_node(new CommandTree::Leaf(title, opcode, objectId(), alu_group_node.get()));
                     alu_group_node->addChild(std::move(alu_op_node));
                 }
             }
@@ -494,13 +494,13 @@ std::shared_ptr<CommandTree> CPUCommand::commandTree() const
             unsigned opcode = descr.bit_value;
             title = CPUCommand::mnemonics(opcode, false);
             if (reg) {
-                std::unique_ptr<CommandTree::Node> op_group_node(new CommandTree::Group(title, deviceId(), root));
+                std::unique_ptr<CommandTree::Node> op_group_node(new CommandTree::Group(title, objectId(), root));
 
                 for (int r = 0; r < 8; r++) {
                     unsigned opcode_reg = opcode | r;
                     title = CPUCommand::mnemonics(opcode_reg);
 
-                    std::unique_ptr<CommandTree::Node> op_node(new CommandTree::Leaf(title, opcode_reg, deviceId(), op_group_node.get()));
+                    std::unique_ptr<CommandTree::Node> op_node(new CommandTree::Leaf(title, opcode_reg, objectId(), op_group_node.get()));
                     op_group_node->addChild(std::move(op_node));
                 }
 
@@ -508,7 +508,7 @@ std::shared_ptr<CommandTree> CPUCommand::commandTree() const
             }
         }
         else { // !alu && !reg
-            std::unique_ptr<CommandTree::Node> op_node(new CommandTree::Leaf(title, descr.bit_value, deviceId(), root));
+            std::unique_ptr<CommandTree::Node> op_node(new CommandTree::Leaf(title, descr.bit_value, objectId(), root));
             root->addChild(std::move(op_node));
         }
     }

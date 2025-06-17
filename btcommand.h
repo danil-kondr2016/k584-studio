@@ -96,7 +96,7 @@ public:
     }
 
     virtual std::uint64_t defaultValue() const override {
-        return 0x20;
+        return 0x10;
     }
 
     virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const override {
