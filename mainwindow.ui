@@ -136,7 +136,10 @@
    </attribute>
    <addaction name="exit"/>
    <addaction name="separator"/>
+   <addaction name="start"/>
    <addaction name="step"/>
+   <addaction name="separator"/>
+   <addaction name="pause"/>
    <addaction name="reset"/>
   </widget>
   <action name="exit">
@@ -149,7 +152,7 @@
   </action>
   <action name="step">
    <property name="icon">
-    <iconset theme="go-down"/>
+    <iconset theme="QIcon::ThemeIcon::GoDown"/>
    </property>
    <property name="text">
     <string>Шаг</string>
@@ -163,13 +166,38 @@
   </action>
   <action name="reset">
    <property name="icon">
-    <iconset theme="media-playback-stop"/>
+    <iconset theme="QIcon::ThemeIcon::MediaPlaybackStop"/>
    </property>
    <property name="text">
     <string>Сброс</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+F2</string>
+   </property>
+  </action>
+  <action name="pause">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::MediaPlaybackPause"/>
+   </property>
+   <property name="text">
+    <string>Пауза</string>
+   </property>
+   <property name="toolTip">
+    <string>Прервать выполнение программы</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::NoRole</enum>
+   </property>
+  </action>
+  <action name="start">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::MediaPlaybackStart"/>
+   </property>
+   <property name="text">
+    <string>Пуск</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::NoRole</enum>
    </property>
   </action>
  </widget>
@@ -191,5 +219,75 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>start</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>startExecution()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>step</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>singleStep()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pause</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>pauseExecution()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>reset</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>resetComputer()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
+ <slots>
+  <slot>singleStep()</slot>
+  <slot>startExecution()</slot>
+  <slot>pauseExecution()</slot>
+  <slot>resetComputer()</slot>
+ </slots>
 </ui>

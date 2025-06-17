@@ -33,6 +33,9 @@ private:
 
 private slots:
     void singleStep();
+    void startExecution();
+    void pauseExecution();
+    void resetComputer();
     void provideInput();
 };
 #endif // MAINWINDOW_H

@@ -13,7 +13,7 @@ private:
     int m_lastAddress;
     Computer *m_computer;
 public:
-    RunUntilTask(int lastAddress, Computer *computer)
+    RunUntilTask(Computer *computer, int lastAddress)
         : m_computer(computer)
     {
         if (lastAddress >= N_INSTRUCTIONS)

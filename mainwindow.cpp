@@ -6,6 +6,7 @@
 
 #include <QThreadPool>
 #include "steptask.h"
+#include "rununtiltask.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -32,8 +33,6 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->microprogramController().lock());
 
     connect(computer, &Computer::inputRequired, this, &MainWindow::provideInput);
-    connect(ui->step, &QAction::triggered, this, &MainWindow::singleStep);
-    connect(ui->reset, &QAction::triggered, computer, &Computer::resetComputer);
     connect(computer, &Computer::instructionExecuted, deviceStates, &ComputerStateModel::onInstructionExecuted);
     connect(computer, &Computer::computerReset, deviceStates, &ComputerStateModel::onInstructionExecuted);
 
@@ -57,4 +56,19 @@ void MainWindow::provideInput()
 {
     QMessageBox::critical(this, "Ошибка", "Ввод и вывод не реализованы");
     computer->cancelInput();
+}
+
+void MainWindow::startExecution()
+{
+    QThreadPool::globalInstance()->start(new RunUntilTask(computer, -1));
+}
+
+void MainWindow::pauseExecution()
+{
+    computer->terminateExecution();
+}
+
+void MainWindow::resetComputer()
+{
+    computer->resetComputer();
 }
