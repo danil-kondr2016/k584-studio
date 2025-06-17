@@ -32,8 +32,10 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->microprogramController().lock());
 
     connect(computer, &Computer::inputRequired, this, &MainWindow::provideInput);
-    connect(ui->action_2, &QAction::triggered, this, &MainWindow::singleStep);
-    connect(ui->action_3, &QAction::triggered, computer, &Computer::resetComputer);
+    connect(ui->step, &QAction::triggered, this, &MainWindow::singleStep);
+    connect(ui->reset, &QAction::triggered, computer, &Computer::resetComputer);
+    connect(computer, &Computer::instructionExecuted, deviceStates, &ComputerStateModel::onInstructionExecuted);
+    connect(computer, &Computer::computerReset, deviceStates, &ComputerStateModel::onInstructionExecuted);
 
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);

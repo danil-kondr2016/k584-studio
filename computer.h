@@ -106,6 +106,7 @@ signals:
     void addressChanged(int oldAddress, int newAddress);
     void inputRequired();
     void romUpdated();
+    void computerReset();
 public slots:
     void setAddress(int newAddress);
     void setInput(int inputValue);

@@ -5,6 +5,7 @@
 #include "computerstatemodel.h"
 #include "devicecommandtreemodel.h"
 #include "computercodemodel.h"
+#include "computerstatemodel.h"
 #include "computer.h"
 #include "computercodeitemdelegate.h"
 

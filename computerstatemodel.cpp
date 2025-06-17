@@ -247,3 +247,17 @@ bool ComputerStateModel::setData(const QModelIndex &index, const QVariant &value
 
     return true;
 }
+
+void ComputerStateModel::onInstructionExecuted()
+{
+    emit dataChanged(index(0, 0, QModelIndex()), index(m_computerStateValues.size()-1, 1, QModelIndex()));
+    emit dataChanged(index(m_computerStateValues.size(), 0, QModelIndex()), index(rowCount()-1, 0, QModelIndex()));
+
+    int first = m_computerStateValues.size();
+    for (int i = 0; i < m_deviceStates.size(); i++) {
+        QModelIndex deviceIndex = index(first + i, 0, QModelIndex());
+        int deviceRowCount = rowCount(deviceIndex);
+
+        emit dataChanged(index(0, 0, deviceIndex), index(deviceRowCount-1, 1, deviceIndex));
+    }
+}

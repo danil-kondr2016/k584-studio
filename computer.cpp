@@ -264,6 +264,7 @@ void Computer::resetComputer()
     m_terminated = false;
     emit addressChanged(oldAddress, 0);
     emit executionTerminated();
+    emit computerReset();
 }
 
 void Computer::cleanInstruction(int address)

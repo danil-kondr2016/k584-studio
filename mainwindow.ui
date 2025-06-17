@@ -104,46 +104,55 @@
      <x>0</x>
      <y>0</y>
      <width>800</width>
-     <height>26</height>
+     <height>22</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuReset">
     <property name="title">
      <string>Файл</string>
     </property>
-    <addaction name="action"/>
+    <addaction name="exit"/>
    </widget>
    <widget class="QMenu" name="menu">
     <property name="title">
      <string>Отладка</string>
     </property>
-    <addaction name="action_2"/>
-    <addaction name="action_3"/>
+    <addaction name="step"/>
+    <addaction name="reset"/>
    </widget>
    <addaction name="menuReset"/>
    <addaction name="menu"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
-  <action name="action">
+  <action name="exit">
    <property name="text">
     <string>Выход</string>
    </property>
   </action>
-  <action name="action_2">
+  <action name="step">
    <property name="text">
-    <string>Выполнить инструкцию</string>
+    <string>Шаг</string>
+   </property>
+   <property name="toolTip">
+    <string>Выполнить текущую микроинструкцию</string>
+   </property>
+   <property name="shortcut">
+    <string>F7</string>
    </property>
   </action>
-  <action name="action_3">
+  <action name="reset">
    <property name="text">
     <string>Сброс</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+F2</string>
    </property>
   </action>
  </widget>
  <resources/>
  <connections>
   <connection>
-   <sender>action</sender>
+   <sender>exit</sender>
    <signal>triggered()</signal>
    <receiver>MainWindow</receiver>
    <slot>close()</slot>
