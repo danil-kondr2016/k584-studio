@@ -124,12 +124,33 @@
    <addaction name="menu"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QToolBar" name="toolBar">
+   <property name="windowTitle">
+    <string>toolBar</string>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>TopToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+   <addaction name="exit"/>
+   <addaction name="separator"/>
+   <addaction name="step"/>
+   <addaction name="reset"/>
+  </widget>
   <action name="exit">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::ApplicationExit"/>
+   </property>
    <property name="text">
     <string>Выход</string>
    </property>
   </action>
   <action name="step">
+   <property name="icon">
+    <iconset theme="go-down"/>
+   </property>
    <property name="text">
     <string>Шаг</string>
    </property>
@@ -141,6 +162,9 @@
    </property>
   </action>
   <action name="reset">
+   <property name="icon">
+    <iconset theme="media-playback-stop"/>
+   </property>
    <property name="text">
     <string>Сброс</string>
    </property>
