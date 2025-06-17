@@ -4,6 +4,9 @@
 #include <QHeaderView>
 #include <QMessageBox>
 
+#include <QThreadPool>
+#include "steptask.h"
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -28,7 +31,7 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->microprogramController().lock());
 
     connect(computer, &Computer::inputRequired, this, &MainWindow::provideInput);
-    connect(ui->action_2, &QAction::triggered, computer, &Computer::execute);
+    connect(ui->action_2, &QAction::triggered, this, &MainWindow::singleStep);
     connect(ui->action_3, &QAction::triggered, computer, &Computer::resetComputer);
 
     ui->stateTreeView->setModel(deviceStates);
@@ -39,6 +42,11 @@ MainWindow::MainWindow(QWidget *parent)
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::singleStep()
+{
+    QThreadPool::globalInstance()->start(new StepTask(computer));
 }
 
 void MainWindow::provideInput()

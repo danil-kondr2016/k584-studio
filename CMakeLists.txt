@@ -46,6 +46,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         readonlymemory.h readonlymemory.cpp
         computer.h computer.cpp
         objectid.h
+        rununtiltask.h
+        steptask.h
 
     )
 # Define target properties for Android with Qt 6 as:

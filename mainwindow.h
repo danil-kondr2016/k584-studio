@@ -29,6 +29,7 @@ private:
     Computer *computer;
 
 private slots:
+    void singleStep();
     void provideInput();
 };
 #endif // MAINWINDOW_H
