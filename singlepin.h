@@ -47,19 +47,6 @@ public:
         throw std::runtime_error("you cannot add a pin to single pin");
     }
 
-    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value) {
-        throw std::runtime_error("you cannot add a pin to single pin");
-    }
-    virtual std::shared_ptr<PinGroup> addPins(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value) {
-        throw std::runtime_error("you cannot add a series of pins to single pin");
-    }
-    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue) {
-        return addPin(name, defaultValue, defaultValue);
-    }
-    virtual std::shared_ptr<PinGroup> addPins(std::string name, int width, std::uint64_t defaultValue) {
-        return addPins(name, width, defaultValue, defaultValue);
-    }
-
     virtual void setValue(std::uint64_t newValue) override {
         m_value = newValue != 0;
     }
@@ -91,9 +78,13 @@ public:
         if (width < 1)
             return;
 
+        if (width > 64)
+            throw std::out_of_range("pin group cannot be wider than 64 bits");
+
         for (int i = 0; i < width; i++) {
             std::uint64_t mask = (std::uint64_t(1) << width);
-            addPin("", defaultValue&mask, value&mask);
+            std::shared_ptr<SinglePin> pin(new SinglePin("", defaultValue&mask, value&mask));
+            m_pins.push_back(pin);
         }
     }
 
@@ -139,32 +130,6 @@ public:
             throw std::runtime_error("width of pin group should not exceed 64");
 
         m_pins.push_back(pin);
-    }
-
-    virtual std::shared_ptr<SinglePin> addPin(std::string name, bool defaultValue, bool value) {
-        if (width() + 1 > 64) {
-            throw std::runtime_error("width of pin group should not exceed 64");
-        }
-
-        std::shared_ptr<SinglePin> pin(new SinglePin(name, defaultValue, value));
-        m_pins.push_back(pin);
-        return pin;
-    }
-
-    virtual std::shared_ptr<PinGroup> addPins(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value) {
-        if (this->width() + width > 64) {
-            throw std::runtime_error("width of pin group should not exceed 64");
-        }
-
-        std::shared_ptr<PinGroup> pinGroup(new PinGroup(name));
-
-        for (int i = 0; i < width; i++) {
-            std::uint64_t mask = (std::uint64_t(1) << width);
-            pinGroup->addPin("", defaultValue&mask, value&mask);
-        }
-
-        m_pins.push_back(pinGroup);
-        return pinGroup;
     }
 
     virtual void setValue(std::uint64_t newValue) {
