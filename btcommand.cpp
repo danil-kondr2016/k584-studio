@@ -110,8 +110,8 @@ std::shared_ptr<CommandTree> BTCommand::commandTree() const
 
     for (const std::pair<std::uint8_t, std::vector<std::uint8_t>> &tree_entry : tree_gen) {
         if (tree_entry.second.size() == 1) {
-            std::string title = mnemonics(tree_entry.first);
-            std::unique_ptr<CommandTree::Node> cmd(new CommandTree::Leaf(title, tree_entry.first, objectId(), root));
+            std::string title = mnemonics(tree_entry.second[0]);
+            std::unique_ptr<CommandTree::Node> cmd(new CommandTree::Leaf(title, tree_entry.second[0], objectId(), root));
             root->addChild(std::move(cmd));
         }
         else if (tree_entry.second.size() > 1) {
@@ -119,8 +119,8 @@ std::shared_ptr<CommandTree> BTCommand::commandTree() const
             std::unique_ptr<CommandTree::Node> group(new CommandTree::Group(title, objectId(), root));
 
             for (std::uint8_t opcode : tree_entry.second) {
-                std::string title = mnemonics(tree_entry.first);
-                std::unique_ptr<CommandTree::Node> cmd(new CommandTree::Leaf(title, tree_entry.first, objectId(), group.get()));
+                std::string title = mnemonics(opcode);
+                std::unique_ptr<CommandTree::Node> cmd(new CommandTree::Leaf(title, opcode, objectId(), group.get()));
                 group->addChild(std::move(cmd));
             }
 
