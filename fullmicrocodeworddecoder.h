@@ -2,6 +2,7 @@
 #define FULLMICROCODEWORDDECODER_H
 
 #include <QObject>
+#include <QCborValue>
 
 #include <vector>
 #include <map>
@@ -47,6 +48,18 @@ public:
         return m_deviceCommandDecoders.at(m_commandDecoderIds[index]);
     }
     
+    std::uint64_t fieldIdAt(int index) const {
+        return m_commandDecoderIds[index];
+    }
+
+    std::uint64_t fieldMask(std::uint64_t objectId) const {
+        return m_packingDescriptors.at(objectId).mask;
+    }
+
+    int fieldShift(std::uint64_t objectId) const {
+        return m_packingDescriptors.at(objectId).shift;
+    }
+
     int objectIdPosition(std::uint64_t objectId) const {
         return m_commandDecoderPositions.at(objectId);
     }
@@ -118,6 +131,8 @@ public:
         
         return result;
     }
+
+    QCborValue serialize() const;
 };
 
 #endif // FULLMICROCODEWORDDECODER_H

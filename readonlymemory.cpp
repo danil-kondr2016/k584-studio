@@ -2,6 +2,10 @@
 
 #include <stdexcept>
 
+#include <QCborMap>
+#include <QCborArray>
+#include <QDataStream>
+
 ReadOnlyMemory::ReadOnlyMemory(QObject *parent)
     : QObject{parent}, m_breakPoints(N_INSTRUCTIONS, false)
 {}
@@ -40,4 +44,27 @@ void ReadOnlyMemory::setBreakpoint(int address, bool breakpoint)
 {
     m_breakPoints.setBit(address, breakpoint);
     emit breakpointSet(address, breakpoint);
+}
+
+QCborValue ReadOnlyMemory::serialize() const
+{
+    QCborMap result;
+
+    QByteArray code;
+    QDataStream codeStream;
+    QCborArray comments, breakpoints;
+
+    for (int i = 0; i < N_INSTRUCTIONS; i++) {
+        codeStream << m_microcode[i];
+        comments.append(QCborValue(m_comments[i]));
+
+        if (m_breakPoints.testBit(i))
+            breakpoints.append(i);
+    }
+
+    result.insert(QString("code"), code);
+    result.insert(QString("comments"), comments);
+    result.insert(QString("breakpoints"), breakpoints);
+
+    return result;
 }
