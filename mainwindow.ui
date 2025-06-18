@@ -117,7 +117,10 @@
     <property name="title">
      <string>Отладка</string>
     </property>
+    <addaction name="start"/>
     <addaction name="step"/>
+    <addaction name="separator"/>
+    <addaction name="pause"/>
     <addaction name="reset"/>
    </widget>
    <addaction name="menuReset"/>
@@ -195,6 +198,9 @@
    </property>
    <property name="text">
     <string>Пуск</string>
+   </property>
+   <property name="shortcut">
+    <string>F9</string>
    </property>
    <property name="menuRole">
     <enum>QAction::MenuRole::NoRole</enum>
