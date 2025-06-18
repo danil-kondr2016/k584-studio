@@ -92,6 +92,8 @@ bool Computer::executeBT(unsigned opcode, bool takeInput)
         m_state = ExecutionState::InvalidInstruction;
         return false;
     }
+    m_Input->setValue(M1->value());
+    m_Output->setValue(M2->value());
     return true;
 }
 
