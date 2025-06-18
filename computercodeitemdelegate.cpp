@@ -71,23 +71,35 @@ bool ComputerCodeItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *mo
 {
     if (((event->type() == QEvent::MouseButtonRelease)
          ||(event->type() == QEvent::MouseButtonPress)
-         ||(event->type() == QEvent::MouseButtonDblClick))
-        && index.data(Qt::CheckStateRole).isValid()
-        && !index.data(Qt::DisplayRole).isValid()) {
+         ||(event->type() == QEvent::MouseButtonDblClick))) {
 
-        if ((event->type() == QEvent::MouseButtonPress)
-            || (event->type() == QEvent::MouseButtonDblClick))
-            return true;
 
-        QMouseEvent* mouseEvent = reinterpret_cast<QMouseEvent*>(event);
-        if (checkBoxRect(option).contains(mouseEvent->pos())) {
-            // Toggle the check state
-            Qt::CheckState currentState = static_cast<Qt::CheckState>(index.data(Qt::CheckStateRole).toInt());
-            Qt::CheckState newState = (currentState == Qt::Checked) ? Qt::Unchecked : Qt::Checked;
-            return model->setData(index, newState, Qt::CheckStateRole);
+        if (index.data(Qt::CheckStateRole).isValid()
+            && !index.data(Qt::DisplayRole).isValid()) {
+            if ((event->type() == QEvent::MouseButtonPress)
+                || (event->type() == QEvent::MouseButtonDblClick))
+                return true;
+
+            QMouseEvent* mouseEvent = reinterpret_cast<QMouseEvent*>(event);
+            if (checkBoxRect(option).contains(mouseEvent->pos())) {
+                // Toggle the check state
+                Qt::CheckState currentState = static_cast<Qt::CheckState>(index.data(Qt::CheckStateRole).toInt());
+                Qt::CheckState newState = (currentState == Qt::Checked) ? Qt::Unchecked : Qt::Checked;
+                return model->setData(index, newState, Qt::CheckStateRole);
+            }
+            else {
+                return false;
+            }
         }
-        else {
-            return false;
+        else if (index.column() == 0) {
+            if ((event->type() == QEvent::MouseButtonPress)
+                || (event->type() == QEvent::MouseButtonDblClick))
+                return true;
+
+            QMouseEvent* mouseEvent = reinterpret_cast<QMouseEvent*>(event);
+            int value = index.data(Qt::UserRole + 1).toInt();
+            value ^= 2;
+            return model->setData(index, value, Qt::UserRole + 1);
         }
     }
 
@@ -112,6 +124,7 @@ QSize ComputerCodeItemDelegate::sizeHint(const QStyleOptionViewItem &option, con
 {
     QSize leftSideSize = m_cursorAndBreakpointRenderer->defaultSize();
     if (index.column() == 0) {
+        leftSideSize.setWidth(leftSideSize.width() + 4);
         return leftSideSize;
     }
 

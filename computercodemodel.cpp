@@ -186,6 +186,12 @@ Qt::ItemFlags ComputerCodeModel::flags(const QModelIndex &index) const
 
 bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
+    if (index.column() == 0 && role == Qt::UserRole + 1) {
+        int newValue = value.toInt();
+        m_ROM->setBreakpoint(index.row(), newValue & 2);
+        return true;
+    }
+
     if (role != Qt::EditRole && role != Qt::CheckStateRole)
         return false;
 
