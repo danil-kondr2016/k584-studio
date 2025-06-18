@@ -26,7 +26,6 @@ void InputDialog::setValue(quint16 newValue)
 
 void InputDialog::updateVisual()
 {
-    ui->label->setText(QString("BinaryLineEdit text [%1]").arg(ui->binaryLineEdit->displayText()));
     for (int i = 0; i < 16; i++) {
         QString name = QString("checkBox_%1").arg(i+1);
         QAnyStringView svName(name);
