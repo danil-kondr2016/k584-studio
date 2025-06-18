@@ -110,9 +110,13 @@ void ComputerCodeItemDelegate::drawSvg(QPainter *painter,const QStyleOptionViewI
 
 QSize ComputerCodeItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
+    QSize leftSideSize = m_cursorAndBreakpointRenderer->defaultSize();
     if (index.column() == 0) {
-        return m_cursorAndBreakpointRenderer->defaultSize();
+        return leftSideSize;
     }
 
-    return QStyledItemDelegate::sizeHint(option, index);
+    QSize sizeHint = QStyledItemDelegate::sizeHint(option, index);
+    sizeHint.setHeight(qMax(leftSideSize.height(), sizeHint.height()));
+
+    return sizeHint;
 }
