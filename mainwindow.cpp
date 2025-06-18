@@ -44,6 +44,7 @@ MainWindow::MainWindow(QWidget *parent)
     int commentColumn = rom->columnCount(QModelIndex()) - 1;
     ui->microcodeView->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     ui->microcodeView->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    ui->microcodeView->header()->resizeSections(QHeaderView::ResizeToContents);
     ui->microcodeView->header()->setSectionResizeMode(commentColumn, QHeaderView::Stretch);
     ui->microcodeView->setSelectionModel(microcodeSelectionModel);
 }
