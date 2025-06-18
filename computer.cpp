@@ -3,6 +3,10 @@
 #include "mpccommand.h"
 #include "btcommand.h"
 
+#include "objectid.h"
+
+using ObjType = ObjectID::Type;
+
 #include <QThread>
 
 Computer::Computer(QObject *parent)
@@ -18,6 +22,20 @@ Computer::Computer(QObject *parent)
     , m_External(new PinGroup("ВнМ", 16))
     , m_Address(new PinGroup("МА", 10))
 {
+    std::shared_ptr<BooleanCommandDecoder> signal_ready(
+        new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 1), "ГТ"));
+    std::shared_ptr<BooleanCommandDecoder> signal_dtx(
+        new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 2), "ПД"));
+    std::shared_ptr<BooleanCommandDecoder> signal_dra(
+        new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 3), "ППД"));
+    std::shared_ptr<BooleanCommandDecoder> signal_outack(
+        new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 4), "РВ"));
+
+    m_Decoder->addField(signal_ready);
+    m_Decoder->addField(signal_dtx);
+    m_Decoder->addField(signal_dra);
+    m_Decoder->addField(signal_outack);
+
     m_Decoder->addFields(m_BT->microcodeDecoders());
     m_Decoder->addFields(m_CPU->microcodeDecoders());
     m_Decoder->addFields(m_LM->microcodeDecoders());
