@@ -134,6 +134,7 @@
     </property>
     <addaction name="start"/>
     <addaction name="step"/>
+    <addaction name="run_until_cursor"/>
     <addaction name="separator"/>
     <addaction name="pause"/>
     <addaction name="reset"/>
@@ -171,6 +172,7 @@
    <addaction name="separator"/>
    <addaction name="start"/>
    <addaction name="step"/>
+   <addaction name="run_until_cursor"/>
    <addaction name="separator"/>
    <addaction name="pause"/>
    <addaction name="reset"/>
@@ -231,6 +233,20 @@
    </property>
    <property name="shortcut">
     <string>F9</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::NoRole</enum>
+   </property>
+  </action>
+  <action name="run_until_cursor">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::GoNext"/>
+   </property>
+   <property name="text">
+    <string>Пуск до курсора</string>
+   </property>
+   <property name="shortcut">
+    <string>F4</string>
    </property>
    <property name="menuRole">
     <enum>QAction::MenuRole::NoRole</enum>
@@ -319,11 +335,28 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>run_until_cursor</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>runUntilCursor()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>singleStep()</slot>
   <slot>startExecution()</slot>
   <slot>pauseExecution()</slot>
   <slot>resetComputer()</slot>
+  <slot>runUntilCursor()</slot>
  </slots>
 </ui>

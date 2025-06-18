@@ -2,6 +2,8 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QItemSelectionModel>
+
 #include "computerstatemodel.h"
 #include "devicecommandtreemodel.h"
 #include "computercodemodel.h"
@@ -32,6 +34,7 @@ private:
     ComputerCodeModel *rom;
     ComputerStateModel *deviceStates;
     DeviceCommandTreeModel *deviceCommands;
+    QItemSelectionModel *microcodeSelectionModel;
 
     QFuture<bool> execution;
 
@@ -42,5 +45,6 @@ private slots:
     void resetComputer();
     void provideInput();
     void onExecutionTerminated();
+    void runUntilCursor();
 };
 #endif // MAINWINDOW_H

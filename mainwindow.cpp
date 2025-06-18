@@ -15,6 +15,7 @@ MainWindow::MainWindow(QWidget *parent)
     , computer(new Computer(this))
     , rom(new ComputerCodeModel(computer, this))
     , codeDelegate(new ComputerCodeItemDelegate(this))
+    , microcodeSelectionModel(new QItemSelectionModel(rom))
 {
     ui->setupUi(this);
 
@@ -44,6 +45,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->microcodeView->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     ui->microcodeView->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     ui->microcodeView->header()->setSectionResizeMode(commentColumn, QHeaderView::Stretch);
+    ui->microcodeView->setSelectionModel(microcodeSelectionModel);
 }
 
 MainWindow::~MainWindow()
@@ -65,6 +67,21 @@ void MainWindow::provideInput()
 void MainWindow::startExecution()
 {
     computer->executeUntil(-1);
+    ui->stateTreeView->setEnabled(false);
+    ui->cmdTreeView->setEnabled(false);
+    ui->microcodeView->setEnabled(false);
+}
+
+void MainWindow::runUntilCursor()
+{
+    QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+
+    if (selectedRows.size() == 0)
+        return;
+
+    int address = selectedRows[0].row();
+
+    computer->executeUntil(address);
     ui->stateTreeView->setEnabled(false);
     ui->cmdTreeView->setEnabled(false);
     ui->microcodeView->setEnabled(false);
