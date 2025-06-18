@@ -248,7 +248,6 @@ void Computer::executeUntil(int address)
             if (m_watcher.isCanceled())
                 break;
 
-            QThread::msleep(500);
             if (!executeSingleInstruction()) {
                 result = false;
                 break;
@@ -257,8 +256,6 @@ void Computer::executeUntil(int address)
             if (m_ROM->breakpoint(this->address())) {
                 break;
             }
-
-            qDebug() << this << m_terminated << this->address();
         }
         while (this->address() != address);
 
