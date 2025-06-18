@@ -9,7 +9,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>369</width>
+    <width>398</width>
     <height>148</height>
    </rect>
   </property>
@@ -20,7 +20,7 @@
    </sizepolicy>
   </property>
   <property name="windowTitle">
-   <string>Dialog</string>
+   <string notr="true">Ввод</string>
   </property>
   <property name="modal">
    <bool>true</bool>
@@ -32,8 +32,20 @@
       <string notr="true">Введите значение</string>
      </property>
      <layout class="QGridLayout" name="gridLayout">
+      <property name="bottomMargin">
+       <number>9</number>
+      </property>
+      <property name="horizontalSpacing">
+       <number>2</number>
+      </property>
       <item row="1" column="3">
        <widget class="QCheckBox" name="checkBox_2">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -43,7 +55,7 @@
        <widget class="QLineEdit" name="binaryLineEdit">
         <property name="font">
          <font>
-          <pointsize>17</pointsize>
+          <pointsize>18</pointsize>
           <bold>true</bold>
          </font>
         </property>
@@ -60,6 +72,12 @@
       </item>
       <item row="1" column="21">
        <widget class="QCheckBox" name="checkBox_16">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -67,6 +85,12 @@
       </item>
       <item row="1" column="14">
        <widget class="QCheckBox" name="checkBox_11">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -74,6 +98,12 @@
       </item>
       <item row="1" column="15" colspan="2">
        <widget class="QCheckBox" name="checkBox_12">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -94,6 +124,12 @@
       </item>
       <item row="1" column="8">
        <widget class="QCheckBox" name="checkBox_6">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -101,6 +137,12 @@
       </item>
       <item row="1" column="4">
        <widget class="QCheckBox" name="checkBox_3">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -108,6 +150,12 @@
       </item>
       <item row="1" column="18">
        <widget class="QCheckBox" name="checkBox_13">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -115,6 +163,12 @@
       </item>
       <item row="1" column="13">
        <widget class="QCheckBox" name="checkBox_10">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -122,6 +176,12 @@
       </item>
       <item row="1" column="20">
        <widget class="QCheckBox" name="checkBox_15">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -155,6 +215,12 @@
       </item>
       <item row="1" column="10">
        <widget class="QCheckBox" name="checkBox_8">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -178,13 +244,25 @@
       </item>
       <item row="1" column="5">
        <widget class="QCheckBox" name="checkBox_4">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
-         <string/>
+         <string> </string>
         </property>
        </widget>
       </item>
       <item row="1" column="19">
        <widget class="QCheckBox" name="checkBox_14">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string notr="true"/>
         </property>
@@ -192,6 +270,12 @@
       </item>
       <item row="1" column="2">
        <widget class="QCheckBox" name="checkBox_1">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string notr="true"/>
         </property>
@@ -202,6 +286,12 @@
       </item>
       <item row="1" column="9">
        <widget class="QCheckBox" name="checkBox_7">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -209,6 +299,12 @@
       </item>
       <item row="1" column="7">
        <widget class="QCheckBox" name="checkBox_5">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
@@ -229,6 +325,12 @@
       </item>
       <item row="1" column="12">
        <widget class="QCheckBox" name="checkBox_9">
+        <property name="minimumSize">
+         <size>
+          <width>20</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="text">
          <string/>
         </property>
