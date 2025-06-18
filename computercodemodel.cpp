@@ -10,7 +10,7 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
     , m_ROM(computer->rom())
     , m_Decoder(computer->commandDecoder())
 {
-    connect(m_Computer, &Computer::addressChanged, this, &ComputerCodeModel::onAddressChanged);
+    connect(m_Computer, &Computer::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
     for (int i = 0; i < m_Decoder->fieldCount(); i++) {
         std::shared_ptr<CommandDecoder> field = m_Decoder->fieldAt(i).lock();
         for (int j = 0; j < field->fieldCount(); j++) {
@@ -248,10 +248,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
     return true;
 }
 
-void ComputerCodeModel::onAddressChanged(int oldAddress, int newAddress)
+void ComputerCodeModel::onExecutionTerminated()
 {
-    if (oldAddress < newAddress)
-        emit dataChanged(index(oldAddress, 0, QModelIndex()), index(newAddress, 0, QModelIndex()));
-    else
-        emit dataChanged(index(newAddress, 0, QModelIndex()), index(oldAddress, 0, QModelIndex()));
+    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
 }

@@ -9,6 +9,8 @@
 #include "computer.h"
 #include "computercodeitemdelegate.h"
 
+#include <QFuture>
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
@@ -31,11 +33,14 @@ private:
     ComputerStateModel *deviceStates;
     DeviceCommandTreeModel *deviceCommands;
 
+    QFuture<bool> execution;
+
 private slots:
     void singleStep();
     void startExecution();
     void pauseExecution();
     void resetComputer();
     void provideInput();
+    void onExecutionTerminated();
 };
 #endif // MAINWINDOW_H

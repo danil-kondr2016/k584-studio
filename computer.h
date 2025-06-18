@@ -16,6 +16,9 @@
 #include "readonlymemory.h"
 #include "fullmicrocodeworddecoder.h"
 
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
+
 class Computer : public QObject
 {
     Q_OBJECT
@@ -25,7 +28,10 @@ class Computer : public QObject
     bool m_hasInput;
     std::uint64_t m_inputValue;
 
+    QMutex m_terminateMutex;
     bool m_terminated;
+
+    QFutureWatcher<bool> m_watcher;
 
     std::shared_ptr<MicroprocessorUnit> m_CPU;
     std::shared_ptr<MicroprogramController> m_MPC;
@@ -41,6 +47,8 @@ class Computer : public QObject
     bool executeMPC(unsigned opcode);
     bool executeCPU(unsigned opcode, bool carry);
     bool executeLM(unsigned opcode);
+
+    bool executeSingleInstruction();
 public:
     enum class ExecutionState {
         Success,
@@ -101,18 +109,15 @@ public:
     }
 signals:
     void invalidInstruction(int address);
-    void instructionExecuted();
     void executionTerminated();
-    void addressChanged(int oldAddress, int newAddress);
     void inputRequired();
-    void romUpdated();
-    void computerReset();
+    void stateChanged();
 public slots:
     void setAddress(int newAddress);
     void setInput(int inputValue);
     void cancelInput();
-    bool executeSingleInstruction();
-    bool executeUntil(int address);
+    void singleStep();
+    void executeUntil(int address);
     void resetComputer();
     void cleanInstruction(int address);
     void cleanCode();

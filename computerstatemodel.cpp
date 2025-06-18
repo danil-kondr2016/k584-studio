@@ -248,7 +248,7 @@ bool ComputerStateModel::setData(const QModelIndex &index, const QVariant &value
     return true;
 }
 
-void ComputerStateModel::onInstructionExecuted()
+void ComputerStateModel::onExecutionTerminated()
 {
     emit dataChanged(index(0, 0, QModelIndex()), index(m_computerStateValues.size()-1, 1, QModelIndex()));
     emit dataChanged(index(m_computerStateValues.size(), 0, QModelIndex()), index(rowCount()-1, 0, QModelIndex()));

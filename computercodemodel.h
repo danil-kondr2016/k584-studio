@@ -46,7 +46,7 @@ public:
     bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
 
 public slots:
-    void onAddressChanged(int oldAddress, int newAddress);
+    void onExecutionTerminated();
 };
 
 #endif // COMPUTERCODEMODEL_H

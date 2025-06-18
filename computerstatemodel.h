@@ -53,7 +53,7 @@ public:
     bool setData(const QModelIndex &index, const QVariant &value, int role) override;
 
 public slots:
-    void onInstructionExecuted();
+    void onExecutionTerminated();
 };
 
 #endif // COMPUTERSTATEMODEL_H

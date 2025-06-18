@@ -3,6 +3,8 @@
 #include "mpccommand.h"
 #include "btcommand.h"
 
+#include <QThread>
+
 Computer::Computer(QObject *parent)
     : QObject{parent}
     , m_ROM(new ReadOnlyMemory(this))
@@ -27,7 +29,7 @@ void Computer::setAddress(int newAddress)
 {
     int oldAddress = address();
     m_Address->setValue(newAddress);
-    emit addressChanged(oldAddress, newAddress);
+    emit stateChanged();
 }
 
 void Computer::setInput(int inputValue)
@@ -221,35 +223,57 @@ bool Computer::executeSingleInstruction()
     // Адрес изменён
     // Если хотя бы одна из команд не исполняется, возвращаем false
     // Иначе возвращаем true
-    emit instructionExecuted();
-    emit addressChanged(IP, address());
     return true;
 }
 
-bool Computer::executeUntil(int address)
+void Computer::singleStep()
 {
-    bool result = true;
+    QtConcurrent::run([this] {
+        bool result = true;
+        result = executeSingleInstruction();
+        emit executionTerminated();
+        emit stateChanged();
+        return result;
+    });
+}
 
-    m_terminated = false;
-    do {
-        if (!executeSingleInstruction()) {
-            result = false;
-            break;
+void Computer::executeUntil(int address)
+{
+    if (m_watcher.isRunning())
+        return;
+
+    QFuture<bool> future = QtConcurrent::run([this, address] {
+        bool result = true;
+        do {
+            if (m_watcher.isCanceled())
+                break;
+
+            QThread::msleep(500);
+            if (!executeSingleInstruction()) {
+                result = false;
+                break;
+            }
+
+            if (m_ROM->breakpoint(this->address())) {
+                break;
+            }
+
+            qDebug() << this << m_terminated << this->address();
         }
+        while (this->address() != address);
 
-        if (m_ROM->breakpoint(this->address())) {
-            result = false;
-            break;
-        }
-    }
-    while (!m_terminated && this->address() != address);
-    m_terminated = true;
-
-    return result;
+        emit executionTerminated();
+        emit stateChanged();
+        return result;
+    });
+    m_watcher.setFuture(future);
 }
 
 void Computer::resetComputer()
 {
+    m_watcher.cancel();
+    m_watcher.waitForFinished();
+
     int oldAddress = address();
     m_CPU->reset();
     m_BT->reset();
@@ -261,10 +285,9 @@ void Computer::resetComputer()
     m_hasInput = false;
     m_inputValue = 0;
     m_state = ExecutionState::Success;
-    m_terminated = false;
-    emit addressChanged(oldAddress, 0);
+
     emit executionTerminated();
-    emit computerReset();
+    emit stateChanged();
 }
 
 void Computer::cleanInstruction(int address)
@@ -272,7 +295,7 @@ void Computer::cleanInstruction(int address)
     m_ROM->setMicrocodeWord(address, m_Decoder->defaultValue());
     m_ROM->setComment(address, QString());
     m_ROM->setBreakpoint(address, false);
-    emit romUpdated();
+    emit stateChanged();
 }
 
 void Computer::cleanCode()
@@ -282,11 +305,14 @@ void Computer::cleanCode()
         m_ROM->setComment(i, QString());
         m_ROM->setBreakpoint(i, false);
     }
-    emit romUpdated();
+    emit stateChanged();
 }
 
 void Computer::terminateExecution()
 {
-    m_terminated = true;
+    m_watcher.cancel();
+    m_watcher.waitForFinished();
+
     emit executionTerminated();
+    emit stateChanged();
 }

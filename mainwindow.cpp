@@ -5,8 +5,6 @@
 #include <QMessageBox>
 
 #include <QThreadPool>
-#include "steptask.h"
-#include "rununtiltask.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -33,8 +31,8 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->microprogramController().lock());
 
     connect(computer, &Computer::inputRequired, this, &MainWindow::provideInput);
-    connect(computer, &Computer::instructionExecuted, deviceStates, &ComputerStateModel::onInstructionExecuted);
-    connect(computer, &Computer::computerReset, deviceStates, &ComputerStateModel::onInstructionExecuted);
+    connect(computer, &Computer::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
+    connect(computer, &Computer::executionTerminated, this, &MainWindow::onExecutionTerminated);
 
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
@@ -49,7 +47,7 @@ MainWindow::~MainWindow()
 
 void MainWindow::singleStep()
 {
-    QThreadPool::globalInstance()->start(new StepTask(computer));
+    computer->singleStep();
 }
 
 void MainWindow::provideInput()
@@ -60,7 +58,10 @@ void MainWindow::provideInput()
 
 void MainWindow::startExecution()
 {
-    QThreadPool::globalInstance()->start(new RunUntilTask(computer, -1));
+    computer->executeUntil(-1);
+    ui->stateTreeView->setEnabled(false);
+    ui->cmdTreeView->setEnabled(false);
+    ui->microcodeView->setEnabled(false);
 }
 
 void MainWindow::pauseExecution()
@@ -71,4 +72,11 @@ void MainWindow::pauseExecution()
 void MainWindow::resetComputer()
 {
     computer->resetComputer();
+}
+
+void MainWindow::onExecutionTerminated()
+{
+    ui->stateTreeView->setEnabled(true);
+    ui->cmdTreeView->setEnabled(true);
+    ui->microcodeView->setEnabled(true);
 }

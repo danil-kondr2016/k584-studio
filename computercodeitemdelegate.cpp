@@ -15,7 +15,6 @@ ComputerCodeItemDelegate::ComputerCodeItemDelegate(QObject *parent)
 void ComputerCodeItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     if (index.data(Qt::CheckStateRole).isValid() && !index.data(Qt::DisplayRole).isValid()) {
-        qDebug() << index << option;
         QVariant checkState = index.data(Qt::CheckStateRole);
 
         QStyleOptionViewItem opt = option;
