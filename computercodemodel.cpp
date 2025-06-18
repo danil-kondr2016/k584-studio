@@ -50,6 +50,21 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
     if (index.row() >= N_INSTRUCTIONS)
         return QVariant();
 
+    if (role == Qt::UserRole + 1) {
+        int result = 0;
+        switch (index.column()) {
+        case 0:
+            if (m_ROM->breakpoint(index.row()))
+                result |= 2;
+            if (index.row()==m_Computer->address())
+                result |= 1;
+
+            return result;
+        }
+
+        return QVariant();
+    }
+
     if (role == Qt::TextAlignmentRole) {
         QVariant result;
 

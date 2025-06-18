@@ -7,6 +7,7 @@
 #include <QApplication>
 #include <QDebug>
 #include <QMouseEvent>
+#include <QtSvg/QSvgRenderer>
 
 ComputerCodeItemDelegate::ComputerCodeItemDelegate(QObject *parent)
     : QStyledItemDelegate(parent)
@@ -35,6 +36,28 @@ void ComputerCodeItemDelegate::paint(QPainter *painter, const QStyleOptionViewIt
         style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, widget);
         opt.features |= QStyleOptionViewItem::HasCheckIndicator;
         style->drawPrimitive(QStyle::PE_IndicatorItemViewItemCheck, &checkboxStyle, painter, widget);
+    }
+    else if (index.data(Qt::UserRole + 1).isValid()) {
+        QStyleOptionViewItem opt = option;
+        initStyleOption(&opt, index);
+        opt.text.clear();
+
+        const QWidget *widget = option.widget;
+        QStyle *style = widget ? widget->style() : QApplication::style();
+        style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, widget);
+
+        int leftSideState = index.data(Qt::UserRole + 1).toInt();
+        switch (leftSideState) {
+        case 1: // cursor
+            drawSvg(painter, option, ":/leftside/cursor.svg");
+            break;
+        case 2:
+            drawSvg(painter, option, ":/leftside/breakpoint.svg");
+            break;
+        case 3:
+            drawSvg(painter, option, ":/leftside/cursor_and_breakpoint.svg");
+            break;
+        }
     }
     else {
         QStyledItemDelegate::paint(painter, option, index);
@@ -66,4 +89,32 @@ bool ComputerCodeItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *mo
     }
 
     return QStyledItemDelegate::editorEvent(event, model, option, index);
+}
+
+void ComputerCodeItemDelegate::drawSvg(QPainter *painter,const QStyleOptionViewItem &option, QString svgPath) const
+{
+    QSvgRenderer renderer(svgPath);
+
+    if (!renderer.isValid())
+        return;
+
+    // Calculate the drawing rectangle (centered in the cell)
+    QRect rect = option.rect;
+    QSize svgDefaultSize = renderer.defaultSize();
+
+    QRect svgRect(rect.center().x() - svgDefaultSize.width()/2,
+                  rect.center().y() - svgDefaultSize.height()/2,
+                  svgDefaultSize.width(), svgDefaultSize.height());
+
+    // Draw the SVG
+    renderer.render(painter, svgRect);
+}
+
+QSize ComputerCodeItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
+{
+    if (index.column() == 0) {
+        return QSvgRenderer(QString(":/leftside/cursor_and_breakpoint.svg")).defaultSize();
+    }
+
+    return QStyledItemDelegate::sizeHint(option, index);
 }

@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/leftside">
+        <file>breakpoint.svg</file>
+        <file>cursor.svg</file>
+        <file>cursor_and_breakpoint.svg</file>
+    </qresource>
+</RCC>

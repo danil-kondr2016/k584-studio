@@ -10,6 +10,8 @@ class ComputerCodeItemDelegate : public QStyledItemDelegate
 {
     Q_OBJECT
 private:
+    void drawSvg(QPainter *painter, const QStyleOptionViewItem& option, QString svgPath) const;
+
     QRect checkBoxRect(const QStyleOptionViewItem& option) const
     {
         const QWidget *widget = option.widget;
@@ -31,6 +33,7 @@ protected:
 public:
     explicit ComputerCodeItemDelegate(QObject *parent = nullptr);
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 };
 
 #endif // COMPUTERCODEITEMDELEGATE_H
