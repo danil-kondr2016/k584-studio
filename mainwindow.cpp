@@ -102,4 +102,6 @@ void MainWindow::onExecutionTerminated()
     ui->stateTreeView->setEnabled(true);
     ui->cmdTreeView->setEnabled(true);
     ui->microcodeView->setEnabled(true);
+
+    ui->microcodeView->scrollTo(rom->index(computer->address(), 0, QModelIndex()));
 }
