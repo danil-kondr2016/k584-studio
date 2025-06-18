@@ -123,10 +123,14 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
 
 QVariant ComputerCodeModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if (role != Qt::DisplayRole && role != Qt::EditRole)
+    if (orientation != Qt::Orientation::Horizontal)
         return QVariant();
 
-    if (orientation != Qt::Orientation::Horizontal)
+    if (role == Qt::TextAlignmentRole) {
+        return int(Qt::AlignCenter);
+    }
+
+    if (role != Qt::DisplayRole && role != Qt::EditRole)
         return QVariant();
 
     switch (section) {
