@@ -28,9 +28,6 @@ class Computer : public QObject
     bool m_hasInput;
     std::uint64_t m_inputValue;
 
-    QMutex m_terminateMutex;
-    bool m_terminated;
-
     QFutureWatcher<bool> m_watcher;
 
     std::shared_ptr<MicroprocessorUnit> m_CPU;

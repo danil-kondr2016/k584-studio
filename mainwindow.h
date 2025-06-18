@@ -36,8 +36,6 @@ private:
     DeviceCommandTreeModel *deviceCommands;
     QItemSelectionModel *microcodeSelectionModel;
 
-    QFuture<bool> execution;
-
 private slots:
     void singleStep();
     void startExecution();
