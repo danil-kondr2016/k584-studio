@@ -16,6 +16,7 @@ MainWindow::MainWindow(QWidget *parent)
     , rom(new ComputerCodeModel(computer, this))
     , codeDelegate(new ComputerCodeItemDelegate(this))
     , microcodeSelectionModel(new QItemSelectionModel(rom))
+    , inputDialog(new InputDialog(this))
 {
     ui->setupUi(this);
 
@@ -35,6 +36,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(computer, &Computer::inputRequired, this, &MainWindow::provideInput);
     connect(computer, &Computer::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
     connect(computer, &Computer::executionTerminated, this, &MainWindow::onExecutionTerminated);
+    connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
 
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
@@ -54,6 +56,11 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+
+}
+
 void MainWindow::singleStep()
 {
     computer->singleStep();
@@ -61,8 +68,14 @@ void MainWindow::singleStep()
 
 void MainWindow::provideInput()
 {
-    QMessageBox::critical(this, "Ошибка", "Ввод и вывод не реализованы");
-    computer->cancelInput();
+    inputDialog->setValue(0);
+
+    int result = inputDialog->exec();
+    if (result == QDialog::Rejected)
+        computer->cancelInput();
+    else {
+        computer->setInput(inputDialog->value());
+    }
 }
 
 void MainWindow::startExecution()
@@ -105,4 +118,25 @@ void MainWindow::onExecutionTerminated()
     ui->microcodeView->setEnabled(true);
 
     ui->microcodeView->scrollTo(rom->index(computer->address(), 0, QModelIndex()));
+}
+
+void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
+                               const QList<int> &roles)
+{
+    setWindowModified(true);
+}
+
+void MainWindow::trySaveChanges()
+{
+
+}
+
+void MainWindow::save()
+{
+
+}
+
+void MainWindow::saveAs()
+{
+
 }

@@ -10,6 +10,7 @@
 #include "computerstatemodel.h"
 #include "computer.h"
 #include "computercodeitemdelegate.h"
+#include "inputdialog.h"
 
 #include <QFuture>
 
@@ -27,6 +28,9 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 private:
     Ui::MainWindow *ui;
     ComputerCodeItemDelegate *codeDelegate;
@@ -35,6 +39,7 @@ private:
     ComputerStateModel *deviceStates;
     DeviceCommandTreeModel *deviceCommands;
     QItemSelectionModel *microcodeSelectionModel;
+    InputDialog *inputDialog;
 
 private slots:
     void singleStep();
@@ -44,5 +49,11 @@ private slots:
     void provideInput();
     void onExecutionTerminated();
     void runUntilCursor();
+
+    void onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
+                       const QList<int> &roles);
+    void trySaveChanges();
+    void save();
+    void saveAs();
 };
 #endif // MAINWINDOW_H

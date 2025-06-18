@@ -51,6 +51,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         computercodeitemdelegate.h computercodeitemdelegate.cpp
         resources.qrc
         fullmicrocodeworddecoder.cpp
+        inputdialog.h inputdialog.cpp inputdialog.ui
 
 
     )
