@@ -5,12 +5,15 @@
 #include <QStyledItemDelegate>
 #include <QItemDelegate>
 #include <QApplication>
+#include <QtSvg/QSvgRenderer>
 
 class ComputerCodeItemDelegate : public QStyledItemDelegate
 {
     Q_OBJECT
+
+    QSvgRenderer *m_cursorRenderer, *m_breakpointRenderer, *m_cursorAndBreakpointRenderer;
 private:
-    void drawSvg(QPainter *painter, const QStyleOptionViewItem& option, QString svgPath) const;
+    void drawSvg(QPainter *painter, const QStyleOptionViewItem& option, QSvgRenderer *renderer) const;
 
     QRect checkBoxRect(const QStyleOptionViewItem& option) const
     {

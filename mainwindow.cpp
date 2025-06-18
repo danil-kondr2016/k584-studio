@@ -5,6 +5,7 @@
 #include <QMessageBox>
 
 #include <QThreadPool>
+#include <QHeaderView>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -38,6 +39,11 @@ MainWindow::MainWindow(QWidget *parent)
     ui->cmdTreeView->setModel(deviceCommands);
     ui->microcodeView->setItemDelegate(codeDelegate);
     ui->microcodeView->setModel(rom);
+
+    int commentColumn = rom->columnCount(QModelIndex()) - 1;
+    ui->microcodeView->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    ui->microcodeView->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    ui->microcodeView->header()->setSectionResizeMode(commentColumn, QHeaderView::Stretch);
 }
 
 MainWindow::~MainWindow()

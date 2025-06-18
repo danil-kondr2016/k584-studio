@@ -4,6 +4,8 @@
 #include <QMimeData>
 #include <memory>
 
+#include <QtSvg/QSvgRenderer>
+
 ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
     : QAbstractItemModel{parent}
     , m_Computer(computer)
