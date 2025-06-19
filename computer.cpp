@@ -473,7 +473,7 @@ void Computer::loadFile(QString path)
     }
 
     emit stateChanged();
-    emit codeLoaded();
+    emit codeLoaded(path);
 }
 
 void Computer::saveIntoFile(QString path)
