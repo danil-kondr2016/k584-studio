@@ -51,9 +51,10 @@ QCborValue ReadOnlyMemory::serialize() const
     QCborMap result;
 
     QByteArray code;
-    QDataStream codeStream;
+    QDataStream codeStream(code);
     QCborArray comments, breakpoints;
 
+    codeStream.setByteOrder(QDataStream::LittleEndian);
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
         codeStream << m_microcode[i];
         comments.append(QCborValue(m_comments[i]));
@@ -64,7 +65,8 @@ QCborValue ReadOnlyMemory::serialize() const
 
     result.insert(QString("code"), code);
     result.insert(QString("comments"), comments);
-    result.insert(QString("breakpoints"), breakpoints);
+    if (breakpoints.size() > 0)
+        result.insert(QString("breakpoints"), breakpoints);
 
     return result;
 }

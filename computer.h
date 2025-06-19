@@ -104,11 +104,14 @@ public:
     int address() const {
         return m_Address->value();
     }
+
 signals:
     void invalidInstruction(int address);
     void executionTerminated();
     void inputRequired();
     void stateChanged();
+
+    void codeLoaded();
 public slots:
     void setAddress(int newAddress);
     void setInput(int inputValue);
@@ -119,6 +122,8 @@ public slots:
     void cleanInstruction(int address);
     void cleanCode();
     void terminateExecution();
+    void loadFile(QString path);
+    void saveIntoFile(QString path);
 };
 
 #endif // COMPUTER_H

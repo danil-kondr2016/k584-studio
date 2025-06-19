@@ -52,6 +52,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         resources.qrc
         fullmicrocodeworddecoder.cpp
         inputdialog.h inputdialog.cpp inputdialog.ui
+        invalidformaterror.h
 
 
     )
