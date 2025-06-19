@@ -346,6 +346,10 @@ void Computer::terminateExecution()
     emit stateChanged();
 }
 
+const QCborTag TAG_K584_HEAD = QCborTag(0x6b35383468656164ULL);
+const QCborTag TAG_K584_DEC = QCborTag(0x6b35383464656320ULL);
+const QCborTag TAG_K584_CODE = QCborTag(0x6b353834636f6465ULL);
+
 void Computer::loadFile(QString path)
 {
     resetComputer();
@@ -376,20 +380,28 @@ void Computer::loadFile(QString path)
         throw InvalidFormatError("invalid format");
 
     QCborArray array = fileContents.toArray();
-    if (!array.at(0).isByteArray())
+    if (!array.at(0).isTag())
+        throw InvalidFormatError("invalid format");
+    if (array.at(0).tag() != TAG_K584_HEAD)
         throw InvalidFormatError("invalid format");
 
-    // Магическое число К584
-    QByteArray magic = array.at(0).toByteArray();
-    if (magic != QByteArray("K584"))
+    QCborValue header = array.at(0).taggedValue();
+    if (!header.isMap())
+        throw InvalidFormatError("invalid format");
+    QCborMap headerContents = header.toMap();
+    if (!headerContents.contains(QString("version")))
         throw InvalidFormatError("invalid format");
 
     // Секция дескрипторов упаковки
-    if (!array.at(1).isMap())
+    if (!array.at(1).isTag())
+        throw InvalidFormatError("invalid format");
+    QCborValue taggedPackingDescriptors = array.at(1);
+    if (taggedPackingDescriptors.tag() != TAG_K584_DEC)
+        throw InvalidFormatError("invalid format");
+    if (!taggedPackingDescriptors.taggedValue().isMap())
         throw InvalidFormatError("invalid format");
 
-    QCborMap packingDescriptors = array.at(1).toMap();
-
+    QCborMap packingDescriptors = taggedPackingDescriptors.toMap();
     // Валидация
     for (auto iter = packingDescriptors.constBegin(); iter != packingDescriptors.constEnd(); iter++) {
         if (!iter.key().isInteger())
@@ -410,15 +422,19 @@ void Computer::loadFile(QString path)
     }
 
     // Секция микрокода
-    if (!array.at(2).isMap())
+    if (!array.at(2).isTag())
+        throw InvalidFormatError("invalid format");
+    if (array.at(2).tag() != TAG_K584_CODE)
+        throw InvalidFormatError("invalid format");
+    if (!array.at(2).taggedValue().isMap())
         throw InvalidFormatError("invalid format");
 
-    QCborMap microcode = array.at(2).toMap();
+    QCborMap microcode = array.at(2).taggedValue().toMap();
 
     if (!microcode.contains(QString("code")))
         throw InvalidFormatError("invalid format");
 
-    QCborValue cvCode = microcode["code"];
+    QCborValue cvCode = microcode[QString("code")];
     if (!cvCode.isByteArray())
         throw InvalidFormatError("invalid format");
     QByteArray code = cvCode.toByteArray();
@@ -458,7 +474,7 @@ void Computer::loadFile(QString path)
 
     // Загрузка комментариев
     if (microcode.contains(QString("comments"))) {
-        QCborValue cvComments = microcode["comments"];
+        QCborValue cvComments = microcode[QString("comments")];
         if (!cvComments.isMap())
             throw InvalidFormatError("invalid format");
 
@@ -498,11 +514,14 @@ void Computer::saveIntoFile(QString path)
 {
     QCborArray contents;
 
-    QByteArray magic("K584");
-    QCborValue descriptors = m_Decoder->serialize();
-    QCborValue code = m_ROM->serialize(true, m_Decoder->defaultValue());
+    QCborMap headerContents;
+    headerContents.insert(QString("version"), 1);
 
-    contents.append(magic);
+    QCborValue header(QCborTag(TAG_K584_HEAD), headerContents);
+    QCborValue descriptors(QCborTag(TAG_K584_DEC), m_Decoder->serialize());
+    QCborValue code(QCborTag(TAG_K584_CODE), m_ROM->serialize(true, m_Decoder->defaultValue()));
+
+    contents.append(header);
     contents.append(descriptors);
     contents.append(code);
 
