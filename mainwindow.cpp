@@ -448,3 +448,8 @@ void MainWindow::enablePasteButton(QClipboard::Mode mode)
 
     ui->paste->setEnabled(true);
 }
+
+void MainWindow::about()
+{
+    QMessageBox::information(this, "О программе", "Программа K584 Studio 1.0.0-beta.1\nРазработан студентом группы ИВТ-221 ОмГТУ Данилой А. Кондратенко в 2025 году");
+}

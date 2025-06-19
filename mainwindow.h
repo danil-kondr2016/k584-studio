@@ -77,5 +77,7 @@ private slots:
 
     void setInsertMode(bool insertMode);
     void enablePasteButton(QClipboard::Mode mode);
+
+    void about();
 };
 #endif // MAINWINDOW_H
