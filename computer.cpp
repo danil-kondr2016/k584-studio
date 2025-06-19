@@ -326,6 +326,7 @@ void Computer::cleanInstruction(int address)
 
 void Computer::cleanCode()
 {
+    resetComputer();
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
         m_ROM->setMicrocodeWord(i, m_Decoder->defaultValue());
         m_ROM->setComment(i, QString());
@@ -347,6 +348,8 @@ void Computer::terminateExecution()
 
 void Computer::loadFile(QString path)
 {
+    resetComputer();
+
     QFile file(path);
     if (!file.exists()) {
         throw std::runtime_error("file is not exists");
