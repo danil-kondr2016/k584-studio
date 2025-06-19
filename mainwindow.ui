@@ -138,6 +138,8 @@
     <property name="title">
      <string>Файл</string>
     </property>
+    <addaction name="new_2"/>
+    <addaction name="separator"/>
     <addaction name="exit"/>
    </widget>
    <widget class="QMenu" name="menu">
@@ -180,6 +182,7 @@
    <attribute name="toolBarBreak">
     <bool>false</bool>
    </attribute>
+   <addaction name="new_2"/>
    <addaction name="exit"/>
    <addaction name="separator"/>
    <addaction name="start"/>
@@ -259,6 +262,20 @@
    </property>
    <property name="shortcut">
     <string>F4</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::MenuRole::NoRole</enum>
+   </property>
+  </action>
+  <action name="new_2">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::DocumentNew"/>
+   </property>
+   <property name="text">
+    <string>Новый файл</string>
+   </property>
+   <property name="toolTip">
+    <string>Создать новый файл</string>
    </property>
    <property name="menuRole">
     <enum>QAction::MenuRole::NoRole</enum>
@@ -363,6 +380,22 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>new_2</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>newFile()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>singleStep()</slot>
@@ -370,5 +403,6 @@
   <slot>pauseExecution()</slot>
   <slot>resetComputer()</slot>
   <slot>runUntilCursor()</slot>
+  <slot>newFile()</slot>
  </slots>
 </ui>

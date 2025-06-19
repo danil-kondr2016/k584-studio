@@ -333,6 +333,7 @@ void Computer::cleanCode()
     }
     emit stateChanged();
     emit codeLoaded();
+    emit fileLoaded("");
 }
 
 void Computer::terminateExecution()
@@ -411,9 +412,9 @@ void Computer::loadFile(QString path)
 
     QCborMap microcode = array.at(2).toMap();
 
-    if (!microcode.contains("code"))
+    if (!microcode.contains(QString("code")))
         throw InvalidFormatError("invalid format");
-    if (!microcode.take("code").isByteArray())
+    if (!microcode.take(QString("code")).isByteArray())
         throw InvalidFormatError("invalid format");
 
     // Загрузка микрокода
@@ -422,7 +423,7 @@ void Computer::loadFile(QString path)
         m_ROM->setComment(i, QString());
         m_ROM->setBreakpoint(i, false);
     }
-    QByteArray code = microcode.take("code").toByteArray();
+    QByteArray code = microcode.take(QString("code")).toByteArray();
     QDataStream codeStream(code);
     std::map<quint64, quint64> unpackedCodeWord;
 
@@ -446,12 +447,12 @@ void Computer::loadFile(QString path)
     }
 
     // Загрузка комментариев
-    if (microcode.contains("comments")) {
-        if (!microcode.take("comments").isArray())
+    if (microcode.contains(QString("comments"))) {
+        if (!microcode.take(QString("comments")).isArray())
             throw InvalidFormatError("invalid format");
 
         int address = 0;
-        QCborArray comments = microcode.take("comments").toArray();
+        QCborArray comments = microcode.take(QString("comments")).toArray();
         for (QCborValue comment : comments) {
             if (comment.isString()) {
                 m_ROM->setComment(address, comment.toString());
@@ -461,11 +462,11 @@ void Computer::loadFile(QString path)
     }
 
     // Загрузка точек останова
-    if (microcode.contains("breakpoints")) {
-        if (!microcode.take("breakpoints").isArray())
+    if (microcode.contains(QString("comments"))) {
+        if (!microcode.take(QString("comments")).isArray())
             throw InvalidFormatError("invalid format");
 
-        QCborArray breakpoints = microcode.take("breakpoints").toArray();
+        QCborArray breakpoints = microcode.take(QString("comments")).toArray();
         for (QCborValue breakpoint : breakpoints) {
             if (breakpoint.isInteger())
                 m_ROM->setBreakpoint(breakpoint.toInteger());
@@ -473,7 +474,8 @@ void Computer::loadFile(QString path)
     }
 
     emit stateChanged();
-    emit codeLoaded(path);
+    emit codeLoaded();
+    emit fileLoaded(path);
 }
 
 void Computer::saveIntoFile(QString path)

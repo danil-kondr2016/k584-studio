@@ -13,6 +13,7 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
     , m_Decoder(computer->commandDecoder())
 {
     connect(m_Computer, &Computer::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(m_Computer, &Computer::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
     for (int i = 0; i < m_Decoder->fieldCount(); i++) {
         std::shared_ptr<CommandDecoder> field = m_Decoder->fieldAt(i).lock();
         for (int j = 0; j < field->fieldCount(); j++) {

@@ -37,6 +37,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(computer, &Computer::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
     connect(computer, &Computer::executionTerminated, this, &MainWindow::onExecutionTerminated);
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
+    connect(computer, &Computer::codeLoaded, this, &MainWindow::onCodeLoaded);
 
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
@@ -124,6 +125,22 @@ void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bo
                                const QList<int> &roles)
 {
     setWindowModified(true);
+}
+
+void MainWindow::onCodeLoaded()
+{
+    setWindowModified(false);
+    ui->microcodeView->setWindowModified(false);
+}
+
+void MainWindow::newFile()
+{
+    computer->cleanCode();
+}
+
+void MainWindow::openFile()
+{
+
 }
 
 void MainWindow::trySaveChanges()

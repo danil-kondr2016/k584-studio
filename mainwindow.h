@@ -52,7 +52,10 @@ private slots:
 
     void onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
                        const QList<int> &roles);
+    void onCodeLoaded();
     void trySaveChanges();
+    void newFile();
+    void openFile();
     void save();
     void saveAs();
 };

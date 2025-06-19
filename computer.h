@@ -112,7 +112,7 @@ signals:
     void stateChanged();
 
     void codeLoaded();
-    void codeLoaded(QString file);
+    void fileLoaded(QString file);
 public slots:
     void setAddress(int newAddress);
     void setInput(int inputValue);
