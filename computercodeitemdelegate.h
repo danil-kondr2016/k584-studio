@@ -7,6 +7,8 @@
 #include <QApplication>
 #include <QtSvg/QSvgRenderer>
 
+const int Role_LeftSideState = Qt::UserRole + 1;
+
 class ComputerCodeItemDelegate : public QStyledItemDelegate
 {
     Q_OBJECT

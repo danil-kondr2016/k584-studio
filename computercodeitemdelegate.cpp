@@ -40,7 +40,7 @@ void ComputerCodeItemDelegate::paint(QPainter *painter, const QStyleOptionViewIt
         opt.features |= QStyleOptionViewItem::HasCheckIndicator;
         style->drawPrimitive(QStyle::PE_IndicatorItemViewItemCheck, &checkboxStyle, painter, widget);
     }
-    else if (index.data(Qt::UserRole + 1).isValid()) {
+    else if (index.data(Role_LeftSideState).isValid()) {
         QStyleOptionViewItem opt = option;
         initStyleOption(&opt, index);
         opt.text.clear();
@@ -49,7 +49,7 @@ void ComputerCodeItemDelegate::paint(QPainter *painter, const QStyleOptionViewIt
         QStyle *style = widget ? widget->style() : QApplication::style();
         style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, widget);
 
-        int leftSideState = index.data(Qt::UserRole + 1).toInt();
+        int leftSideState = index.data(Role_LeftSideState).toInt();
         switch (leftSideState) {
         case 1: // cursor
             drawSvg(painter, option, m_cursorRenderer);
@@ -91,15 +91,15 @@ bool ComputerCodeItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *mo
                 return false;
             }
         }
-        else if (index.column() == 0) {
+        else if (index.data(Role_LeftSideState).isValid()) {
             if ((event->type() == QEvent::MouseButtonPress)
                 || (event->type() == QEvent::MouseButtonDblClick))
                 return true;
 
             QMouseEvent* mouseEvent = reinterpret_cast<QMouseEvent*>(event);
-            int value = index.data(Qt::UserRole + 1).toInt();
+            int value = index.data(Role_LeftSideState).toInt();
             value ^= 2;
-            return model->setData(index, value, Qt::UserRole + 1);
+            return model->setData(index, value, Role_LeftSideState);
         }
     }
 
@@ -123,7 +123,7 @@ void ComputerCodeItemDelegate::drawSvg(QPainter *painter,const QStyleOptionViewI
 QSize ComputerCodeItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     QSize leftSideSize = m_cursorAndBreakpointRenderer->defaultSize();
-    if (index.column() == 0) {
+    if (index.data(Role_LeftSideState).isValid()) {
         leftSideSize.setWidth(leftSideSize.width() + 4);
         return leftSideSize;
     }

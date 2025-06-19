@@ -6,6 +6,8 @@
 
 #include <QtSvg/QSvgRenderer>
 
+#include "computercodeitemdelegate.h"
+
 ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
     : QAbstractItemModel{parent}
     , m_Computer(computer)
@@ -52,7 +54,7 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
     if (index.row() >= N_INSTRUCTIONS)
         return QVariant();
 
-    if (role == Qt::UserRole + 1) {
+    if (role == Role_LeftSideState) {
         int result = 0;
         switch (index.column()) {
         case 0:
