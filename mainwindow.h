@@ -13,6 +13,7 @@
 #include "inputdialog.h"
 
 #include <QFuture>
+#include <QClipboard>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -75,5 +76,6 @@ private slots:
     void deleteLines();
 
     void setInsertMode(bool insertMode);
+    void enablePasteButton(QClipboard::Mode mode);
 };
 #endif // MAINWINDOW_H

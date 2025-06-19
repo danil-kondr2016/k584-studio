@@ -248,6 +248,9 @@
    </property>
   </action>
   <action name="pause">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::MediaPlaybackPause"/>
    </property>
@@ -386,6 +389,9 @@
    </property>
   </action>
   <action name="paste">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::EditPaste"/>
    </property>

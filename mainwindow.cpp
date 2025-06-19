@@ -47,6 +47,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(computer, &Computer::codeLoaded, this, &MainWindow::onCodeLoaded);
     connect(computer, &Computer::fileLoaded, this, &MainWindow::onFileLoaded);
 
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    connect(clipboard, &QClipboard::changed, this, &MainWindow::enablePasteButton);
+
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
     ui->microcodeView->setItemDelegate(codeDelegate);
@@ -80,6 +83,21 @@ void MainWindow::singleStep()
 
 void MainWindow::provideInput()
 {
+    ui->stateTreeView->setEnabled(false);
+    ui->cmdTreeView->setEnabled(false);
+    ui->microcodeView->setEnabled(false);
+    ui->new_2->setEnabled(false);
+    ui->open->setEnabled(false);
+    ui->save->setEnabled(false);
+    ui->save_as->setEnabled(false);
+    ui->cut->setEnabled(false);
+    ui->copy->setEnabled(false);
+    ui->delete_2->setEnabled(false);
+    ui->start->setEnabled(false);
+    ui->step->setEnabled(false);
+    ui->run_until_cursor->setEnabled(false);
+    ui->pause->setEnabled(true);
+
     inputDialog->setValue(0);
 
     int result = inputDialog->exec();
@@ -88,6 +106,21 @@ void MainWindow::provideInput()
     else {
         computer->setInput(inputDialog->value());
     }
+
+    ui->stateTreeView->setEnabled(true);
+    ui->cmdTreeView->setEnabled(true);
+    ui->microcodeView->setEnabled(true);
+    ui->new_2->setEnabled(true);
+    ui->open->setEnabled(true);
+    ui->save->setEnabled(true);
+    ui->save_as->setEnabled(true);
+    ui->cut->setEnabled(true);
+    ui->copy->setEnabled(true);
+    ui->delete_2->setEnabled(true);
+    ui->start->setEnabled(true);
+    ui->step->setEnabled(true);
+    ui->run_until_cursor->setEnabled(true);
+    ui->pause->setEnabled(false);
 }
 
 void MainWindow::startExecution()
@@ -96,6 +129,17 @@ void MainWindow::startExecution()
     ui->stateTreeView->setEnabled(false);
     ui->cmdTreeView->setEnabled(false);
     ui->microcodeView->setEnabled(false);
+    ui->new_2->setEnabled(false);
+    ui->open->setEnabled(false);
+    ui->save->setEnabled(false);
+    ui->save_as->setEnabled(false);
+    ui->cut->setEnabled(false);
+    ui->copy->setEnabled(false);
+    ui->delete_2->setEnabled(false);
+    ui->start->setEnabled(false);
+    ui->step->setEnabled(false);
+    ui->run_until_cursor->setEnabled(false);
+    ui->pause->setEnabled(true);
 }
 
 void MainWindow::runUntilCursor()
@@ -108,9 +152,6 @@ void MainWindow::runUntilCursor()
     int address = selectedRows[0].row();
 
     computer->executeUntil(address);
-    ui->stateTreeView->setEnabled(false);
-    ui->cmdTreeView->setEnabled(false);
-    ui->microcodeView->setEnabled(false);
 }
 
 void MainWindow::pauseExecution()
@@ -128,6 +169,17 @@ void MainWindow::onExecutionTerminated()
     ui->stateTreeView->setEnabled(true);
     ui->cmdTreeView->setEnabled(true);
     ui->microcodeView->setEnabled(true);
+    ui->new_2->setEnabled(true);
+    ui->open->setEnabled(true);
+    ui->save->setEnabled(true);
+    ui->save_as->setEnabled(true);
+    ui->cut->setEnabled(true);
+    ui->copy->setEnabled(true);
+    ui->delete_2->setEnabled(true);
+    ui->start->setEnabled(true);
+    ui->step->setEnabled(true);
+    ui->run_until_cursor->setEnabled(true);
+    ui->pause->setEnabled(false);
 
     ui->microcodeView->scrollTo(rom->index(computer->address(), 0, QModelIndex()));
 }
@@ -369,4 +421,30 @@ void MainWindow::deleteLines()
 void MainWindow::setInsertMode(bool insertMode)
 {
     rom->setInsertMode(insertMode);
+}
+
+void MainWindow::enablePasteButton(QClipboard::Mode mode)
+{
+    if (mode != QClipboard::Clipboard)
+        return;
+
+    if (!ui->start->isEnabled()) {
+        // maybe code is being executed now
+        ui->paste->setEnabled(false);
+        return;
+    }
+
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    if (!clipboard->mimeData()) {
+        ui->paste->setEnabled(false);
+        return;
+    }
+
+    const QMimeData *data = clipboard->mimeData();
+    if (!data->hasFormat("application/vnd.k584-studio.clipboard")) {
+        ui->paste->setEnabled(false);
+        return;
+    }
+
+    ui->paste->setEnabled(true);
 }
