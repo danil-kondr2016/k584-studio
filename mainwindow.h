@@ -28,6 +28,8 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+    void loadFile(QString filePath);
+
 protected:
     void closeEvent(QCloseEvent *event) override;
 
@@ -41,6 +43,8 @@ private:
     QItemSelectionModel *microcodeSelectionModel;
     InputDialog *inputDialog;
 
+    QString currentFile;
+
 private slots:
     void singleStep();
     void startExecution();
@@ -53,10 +57,12 @@ private slots:
     void onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
                        const QList<int> &roles);
     void onCodeLoaded();
-    void trySaveChanges();
+    bool trySaveChanges();
     void newFile();
     void openFile();
     void save();
     void saveAs();
+
+    void onFileLoaded(QString filePath);
 };
 #endif // MAINWINDOW_H

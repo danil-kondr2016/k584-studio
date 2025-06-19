@@ -51,7 +51,7 @@ QCborValue ReadOnlyMemory::serialize() const
     QCborMap result;
 
     QByteArray code;
-    QDataStream codeStream(code);
+    QDataStream codeStream(&code, QIODeviceBase::WriteOnly);
     QCborArray comments, breakpoints;
 
     codeStream.setByteOrder(QDataStream::LittleEndian);

@@ -396,7 +396,7 @@ void Computer::loadFile(QString path)
         if (!value.isArray())
             throw InvalidFormatError("invalid format");
 
-        if (!value.toArray().size() != 2)
+        if (value.toArray().size() != 2)
             throw InvalidFormatError("invalid format");
 
         if (!value.toArray().at(0).isInteger())
@@ -414,8 +414,11 @@ void Computer::loadFile(QString path)
 
     if (!microcode.contains(QString("code")))
         throw InvalidFormatError("invalid format");
-    if (!microcode.take(QString("code")).isByteArray())
+
+    QCborValue cvCode = microcode["code"];
+    if (!cvCode.isByteArray())
         throw InvalidFormatError("invalid format");
+    QByteArray code = cvCode.toByteArray();
 
     // Загрузка микрокода
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
@@ -423,7 +426,7 @@ void Computer::loadFile(QString path)
         m_ROM->setComment(i, QString());
         m_ROM->setBreakpoint(i, false);
     }
-    QByteArray code = microcode.take(QString("code")).toByteArray();
+
     QDataStream codeStream(code);
     std::map<quint64, quint64> unpackedCodeWord;
 
@@ -438,7 +441,9 @@ void Computer::loadFile(QString path)
             quint64 objectId = iter.key().toInteger();
             QCborArray descriptor = iter.value().toArray();
 
-            unpackedCodeWord[objectId] = (codeWord >> descriptor.at(1).toInteger()) & descriptor.at(0).toInteger();
+            quint64 mask = descriptor.at(0).toInteger();
+            quint64 shift = descriptor.at(1).toInteger();
+            unpackedCodeWord[objectId] = (codeWord >> shift) & mask;
         }
 
         quint64 encodedCodeWord = m_Decoder->value(unpackedCodeWord);
@@ -498,4 +503,8 @@ void Computer::saveIntoFile(QString path)
 
     QCborStreamWriter writer(&file);
     taggedContents.toCbor(writer);
+    file.commit();
+
+    emit codeLoaded();
+    emit fileLoaded(path);
 }

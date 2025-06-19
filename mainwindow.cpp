@@ -4,8 +4,10 @@
 #include <QHeaderView>
 #include <QMessageBox>
 
-#include <QThreadPool>
-#include <QHeaderView>
+#include <QFileDialog>
+#include <QCloseEvent>
+
+#include "invalidformaterror.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -38,6 +40,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(computer, &Computer::executionTerminated, this, &MainWindow::onExecutionTerminated);
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
     connect(computer, &Computer::codeLoaded, this, &MainWindow::onCodeLoaded);
+    connect(computer, &Computer::fileLoaded, this, &MainWindow::onFileLoaded);
 
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
@@ -59,7 +62,10 @@ MainWindow::~MainWindow()
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-
+    if (!trySaveChanges())
+        event->ignore();
+    else
+        event->accept();
 }
 
 void MainWindow::singleStep()
@@ -133,27 +139,142 @@ void MainWindow::onCodeLoaded()
     ui->microcodeView->setWindowModified(false);
 }
 
+void MainWindow::loadFile(QString filePath)
+{
+    if (filePath.isEmpty()) {
+        computer->cleanCode();
+    }
+    else {
+        try {
+            computer->loadFile(filePath);
+        }
+        catch (InvalidFormatError &error) {
+            computer->cleanCode();
+            QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1: неверный формат").arg(filePath));
+        }
+        catch (std::exception &error) {
+            computer->cleanCode();
+            QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1").arg(filePath));
+        }
+    }
+}
+
 void MainWindow::newFile()
 {
+    if (!trySaveChanges())
+        return;
+
     computer->cleanCode();
 }
 
 void MainWindow::openFile()
 {
+    if (!trySaveChanges())
+        return;
 
+    QString filePath = QFileDialog::getOpenFileName(this, "Открыть файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
+    if (filePath.isEmpty())
+        return;
+
+    try {
+        computer->loadFile(filePath);
+    }
+    catch (InvalidFormatError &error) {
+        computer->cleanCode();
+        QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1: неверный формат").arg(filePath));
+    }
+    catch (std::exception &error) {
+        computer->cleanCode();
+        QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1").arg(filePath));
+    }
 }
 
-void MainWindow::trySaveChanges()
+bool MainWindow::trySaveChanges()
 {
+    if (isWindowModified()) {
+        QMessageBox::StandardButton answer = QMessageBox::warning(
+            this,
+            "Сохранение файла",
+            QString("Файл %1 был изменён. Сохранить изменения?").arg(currentFile),
+            QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::Cancel);
 
+        if (!answer)
+            return false;
+
+        if (answer == QMessageBox::Cancel)
+            return false;
+
+        if (answer == QMessageBox::No)
+            return true;
+
+        // answer == QMessageBox::Yes
+        QString filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
+        try {
+            computer->saveIntoFile(filePath);
+            currentFile = filePath;
+        }
+        catch (QException &exception) {
+            qDebug() << exception.what();
+            QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
+            return false;
+        }
+    }
+
+    return true;
 }
 
 void MainWindow::save()
 {
+    QString filePath;
 
+    if (currentFile.isEmpty()) {
+        filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
+    }
+    else {
+        filePath = currentFile;
+    }
+
+    try {
+        computer->saveIntoFile(filePath);
+        currentFile = filePath;
+    }
+    catch (QException &exception) {
+        qDebug() << exception.what();
+        QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
+    }
 }
 
 void MainWindow::saveAs()
 {
+    QString filePath;
+    filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
 
+    try {
+        computer->saveIntoFile(filePath);
+        currentFile = filePath;
+    }
+    catch (QException &exception) {
+        qDebug() << exception.what();
+        QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
+    }
+}
+
+void MainWindow::onFileLoaded(QString filePath)
+{
+    QString displayCurrentFile;
+
+    currentFile = filePath;
+    if (filePath.isEmpty()) {
+        displayCurrentFile = "Безымянный.k584";
+    }
+    else {
+        QFileInfo info(currentFile);
+        if (info.completeSuffix().isEmpty())
+            displayCurrentFile = info.completeBaseName();
+        else
+            displayCurrentFile = info.completeBaseName() + "." + info.completeSuffix();
+    }
+
+
+    setWindowTitle(QString("%1[*] - K584 Studio").arg(displayCurrentFile));
 }
