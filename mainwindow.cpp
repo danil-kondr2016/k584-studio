@@ -7,6 +7,9 @@
 #include <QFileDialog>
 #include <QCloseEvent>
 
+#include <QGuiApplication>
+#include <QClipboard>
+
 #include "invalidformaterror.h"
 
 static const QString UNNAMED("Безымянный.k584");
@@ -304,4 +307,60 @@ void MainWindow::commandTreeItemActivated(const QModelIndex &index)
     int address = selectedRows[0].row();
 
     rom->setOpcode(address, pointer->objectId(), pointer->opcode());
+}
+
+void MainWindow::cut()
+{
+    QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+    QList<int> itemList;
+    QSet<int> itemSet;
+
+    for (const QModelIndex &row : selectedRows) {
+        itemList.append(row.row());
+        itemSet.insert(row.row());
+    }
+
+    rom->copyItems(itemList);
+    rom->deleteItems(itemSet);
+}
+
+void MainWindow::copy()
+{
+    QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+    QList<int> itemList;
+    QSet<int> itemSet;
+
+    for (const QModelIndex &row : selectedRows) {
+        itemList.append(row.row());
+        itemSet.insert(row.row());
+    }
+
+    rom->copyItems(itemList);
+}
+
+void MainWindow::paste()
+{
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    const QMimeData *data = clipboard->mimeData();
+
+    if (data->hasFormat("application/vnd.k584-studio.clipboard")) {
+        QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+        if (selectedRows.size() == 0)
+            return;
+        int address = selectedRows[0].row();
+
+        rom->dropMimeData(data, Qt::CopyAction, address, 0, QModelIndex());
+    }
+}
+
+void MainWindow::deleteLines()
+{
+    QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+    QSet<int> itemSet;
+
+    for (const QModelIndex &row : selectedRows) {
+        itemSet.insert(row.row());
+    }
+
+    rom->deleteItems(itemSet);
 }

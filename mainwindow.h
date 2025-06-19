@@ -68,5 +68,10 @@ private slots:
     void onFileLoaded(QString filePath);
 
     void commandTreeItemActivated(const QModelIndex &index);
+
+    void cut();
+    void copy();
+    void paste();
+    void deleteLines();
 };
 #endif // MAINWINDOW_H

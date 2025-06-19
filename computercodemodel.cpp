@@ -5,6 +5,8 @@
 #include <memory>
 
 #include <QtSvg/QSvgRenderer>
+#include <QGuiApplication>
+#include <QClipboard>
 
 ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
     : QAbstractItemModel{parent}
@@ -359,7 +361,7 @@ void ComputerCodeModel::deleteItems(QSet<int> items)
         }
     }
 
-    emit dataChanged(this->index(address, 0, QModelIndex()), this->index(address, columnCount(QModelIndex())-1, QModelIndex()));
+    emit dataChanged(this->index(0, 0, QModelIndex()), this->index(rowCount(QModelIndex())-1, columnCount(QModelIndex())-1, QModelIndex()));
 }
 
 void ComputerCodeModel::copyItems(QList<int> items)
@@ -376,6 +378,6 @@ void ComputerCodeModel::copyItems(QList<int> items)
 
     QClipboard *clipboard = QGuiApplication::clipboard();
     QMimeData *mimeData = new QMimeData();
-    mimeData->setData("application/x.k584-clipboard", content);
+    mimeData->setData("application/vnd.k584-studio.clipboard", content);
     clipboard->setMimeData(mimeData);
 }
