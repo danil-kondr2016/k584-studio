@@ -15,6 +15,8 @@
 #include "fullmicrocodeworddecoder.h"
 #include "readonlymemory.h"
 
+#include <QList>
+
 class ComputerCodeModel : public QAbstractItemModel
 {
     Q_OBJECT
@@ -31,6 +33,8 @@ class ComputerCodeModel : public QAbstractItemModel
     FullMicrocodeWordDecoder m_command;
     QVector<MicrocodeField> m_microcodeFields;
     QMap<quint64, int> m_deviceFields;
+
+    bool m_insertMode;
 public:
     explicit ComputerCodeModel(Computer *computer, QObject *parent = nullptr);
 
@@ -46,6 +50,12 @@ public:
     bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
 
     void setOpcode(int address, std::uint64_t objectId, std::uint64_t opcode);
+    void setInsertMode(bool mode) {
+        m_insertMode = mode;
+    }
+
+    void deleteItems(QSet<int> items);
+    void copyItems(QList<int> items);
 
 public slots:
     void onExecutionTerminated();

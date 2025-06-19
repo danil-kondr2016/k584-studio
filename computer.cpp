@@ -13,6 +13,8 @@ using ObjType = ObjectID::Type;
 #include <QCborStreamReader>
 #include <QCborStreamWriter>
 #include <QFile>
+#include <QGuiApplication>
+#include <QClipboard>
 
 #include <stdexcept>
 

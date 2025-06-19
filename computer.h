@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QMutex>
 #include <QWaitCondition>
+#include <QSet>
 
 #include "cpu.h"
 #include "mpc.h"
@@ -117,12 +118,15 @@ public slots:
     void setAddress(int newAddress);
     void setInput(int inputValue);
     void cancelInput();
+
     void singleStep();
     void executeUntil(int address);
     void resetComputer();
+
     void cleanInstruction(int address);
     void cleanCode();
     void terminateExecution();
+
     void loadFile(QString path);
     void saveIntoFile(QString path);
 };
