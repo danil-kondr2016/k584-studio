@@ -135,7 +135,8 @@ void MainWindow::onExecutionTerminated()
 void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
                                const QList<int> &roles)
 {
-    setWindowModified(true);
+    if (1 < topLeft.column() && topLeft.column() <= bottomRight.column())
+        setWindowModified(true);
 }
 
 void MainWindow::onCodeLoaded()
