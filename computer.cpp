@@ -435,9 +435,11 @@ void Computer::loadFile(QString path)
 
     codeStream.setByteOrder(QDataStream::LittleEndian);
     int address = 0;
-    while (address < N_INSTRUCTIONS && codeStream.status() == QDataStream::Ok) {
+    while (address < N_INSTRUCTIONS) {
         quint64 codeWord;
         codeStream >> codeWord;
+        if (codeStream.status() == QDataStream::ReadPastEnd)
+            break;
 
         unpackedCodeWord.clear();
         for (auto iter = packingDescriptors.constBegin(); iter != packingDescriptors.constEnd(); iter++) {
@@ -456,25 +458,31 @@ void Computer::loadFile(QString path)
 
     // Загрузка комментариев
     if (microcode.contains(QString("comments"))) {
-        if (!microcode.take(QString("comments")).isArray())
+        QCborValue cvComments = microcode["comments"];
+        if (!cvComments.isMap())
             throw InvalidFormatError("invalid format");
 
-        int address = 0;
-        QCborArray comments = microcode.take(QString("comments")).toArray();
-        for (QCborValue comment : comments) {
-            if (comment.isString()) {
-                m_ROM->setComment(address, comment.toString());
+        QCborMap comments = cvComments.toMap();
+        for (auto iter = comments.constBegin(); iter != comments.constEnd(); iter++) {
+            if (!iter.key().isInteger())
+                throw InvalidFormatError("invalid format");
+
+            quint64 address = iter.key().toInteger();
+            if (address >= N_INSTRUCTIONS)
+                throw InvalidFormatError("invalid format");
+
+            if (iter.value().isString()) {
+                m_ROM->setComment(address, iter.value().toString());
             }
-            address++;
         }
     }
 
     // Загрузка точек останова
-    if (microcode.contains(QString("comments"))) {
-        if (!microcode.take(QString("comments")).isArray())
+    if (microcode.contains(QString("breakpoints"))) {
+        if (!microcode.take(QString("breakpoints")).isArray())
             throw InvalidFormatError("invalid format");
 
-        QCborArray breakpoints = microcode.take(QString("comments")).toArray();
+        QCborArray breakpoints = microcode.take(QString("breakpoints")).toArray();
         for (QCborValue breakpoint : breakpoints) {
             if (breakpoint.isInteger())
                 m_ROM->setBreakpoint(breakpoint.toInteger());
@@ -492,7 +500,7 @@ void Computer::saveIntoFile(QString path)
 
     QByteArray magic("K584");
     QCborValue descriptors = m_Decoder->serialize();
-    QCborValue code = m_ROM->serialize();
+    QCborValue code = m_ROM->serialize(true, m_Decoder->defaultValue());
 
     contents.append(magic);
     contents.append(descriptors);

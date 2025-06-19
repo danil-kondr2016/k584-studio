@@ -22,7 +22,7 @@ public:
     QString comment(int address) const;
     bool breakpoint(int address) const;
 
-    QCborValue serialize() const;
+    QCborValue serialize(bool hasDefaultValue=false, quint64 defaultValue=0) const;
 
 public slots:
     void setMicrocodeWord(int address, quint64 word);
