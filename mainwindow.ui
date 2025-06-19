@@ -497,6 +497,22 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>cmdTreeView</sender>
+   <signal>activated(QModelIndex)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>commandTreeItemActivated(QModelIndex)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>640</x>
+     <y>443</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>singleStep()</slot>
@@ -508,5 +524,6 @@
   <slot>openFile()</slot>
   <slot>save()</slot>
   <slot>saveAs()</slot>
+  <slot>commandTreeItemActivated(QModelIndex)</slot>
  </slots>
 </ui>

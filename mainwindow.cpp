@@ -275,6 +275,21 @@ void MainWindow::onFileLoaded(QString filePath)
             displayCurrentFile = info.completeBaseName() + "." + info.completeSuffix();
     }
 
+void MainWindow::commandTreeItemActivated(const QModelIndex &index)
+{
+    CommandTree::Node *pointer = reinterpret_cast<CommandTree::Node *>(index.internalPointer());
+    if (!pointer)
+        return;
 
-    setWindowTitle(QString("%1[*] - K584 Studio").arg(displayCurrentFile));
+    if (pointer->opcode() == -1)
+        return;
+
+    QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+
+    if (selectedRows.size() == 0)
+        return;
+
+    int address = selectedRows[0].row();
+
+    rom->setOpcode(address, pointer->objectId(), pointer->opcode());
 }

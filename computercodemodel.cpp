@@ -262,6 +262,17 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
     if (!objectId)
         return false;
 
+    setOpcode(address, objectId, opcode);
+    return true;
+}
+
+void ComputerCodeModel::onExecutionTerminated()
+{
+    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
+}
+
+void ComputerCodeModel::setOpcode(int address, std::uint64_t objectId, std::uint64_t opcode)
+{
     quint64 codeWord = m_ROM->microcodeWord(address);
     std::shared_ptr<CommandDecoder> dec = m_Decoder->field(objectId).lock();
     std::map<std::uint64_t, std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
@@ -272,11 +283,5 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
     codeWord = m_Decoder->value(codeValues);
     m_ROM->setMicrocodeWord(address, codeWord);
 
-    emit dataChanged(parent, parent);
-    return true;
-}
-
-void ComputerCodeModel::onExecutionTerminated()
-{
-    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
+    emit dataChanged(this->index(address, 0, QModelIndex()), this->index(address, columnCount(QModelIndex())-1, QModelIndex()));
 }

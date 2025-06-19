@@ -45,6 +45,8 @@ public:
     bool canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const override;
     bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
 
+    void setOpcode(int address, std::uint64_t objectId, std::uint64_t opcode);
+
 public slots:
     void onExecutionTerminated();
 };

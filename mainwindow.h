@@ -64,5 +64,7 @@ private slots:
     void saveAs();
 
     void onFileLoaded(QString filePath);
+
+    void commandTreeItemActivated(const QModelIndex &index);
 };
 #endif // MAINWINDOW_H
