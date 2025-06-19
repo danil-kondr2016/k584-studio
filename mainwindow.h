@@ -73,5 +73,7 @@ private slots:
     void copy();
     void paste();
     void deleteLines();
+
+    void setInsertMode(bool insertMode);
 };
 #endif // MAINWINDOW_H

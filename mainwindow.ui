@@ -164,6 +164,8 @@
     <addaction name="copy"/>
     <addaction name="paste"/>
     <addaction name="delete_2"/>
+    <addaction name="separator"/>
+    <addaction name="insertMode"/>
    </widget>
    <addaction name="menuReset"/>
    <addaction name="menu_2"/>
@@ -417,6 +419,14 @@
     <enum>QAction::MenuRole::NoRole</enum>
    </property>
   </action>
+  <action name="insertMode">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Режим вставки</string>
+   </property>
+  </action>
  </widget>
  <resources/>
  <connections>
@@ -660,6 +670,22 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>insertMode</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>MainWindow</receiver>
+   <slot>setInsertMode(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>singleStep()</slot>
@@ -676,5 +702,6 @@
   <slot>copy()</slot>
   <slot>paste()</slot>
   <slot>deleteLines()</slot>
+  <slot>setInsertMode(bool)</slot>
  </slots>
 </ui>

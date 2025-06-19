@@ -364,3 +364,8 @@ void MainWindow::deleteLines()
 
     rom->deleteItems(itemSet);
 }
+
+void MainWindow::setInsertMode(bool insertMode)
+{
+    rom->setInsertMode(insertMode);
+}
