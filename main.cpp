@@ -2,9 +2,19 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QOperatingSystemVersion>
+#include <QStyleFactory>
 
 int main(int argc, char *argv[])
 {
+    QOperatingSystemVersion currentVersion = QOperatingSystemVersion::current();
+    if (currentVersion.type() == QOperatingSystemVersion::Windows) {
+        QStyle *style;
+
+        if (currentVersion >= QOperatingSystemVersion::Windows7)
+            style = QStyleFactory::create("windowsvista");
+        QApplication::setStyle(style);
+    }
     QApplication a(argc, argv);
 
     QTranslator qtTranslator;
