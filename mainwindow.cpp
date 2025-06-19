@@ -9,6 +9,8 @@
 
 #include "invalidformaterror.h"
 
+static const QString UNNAMED("Безымянный.k584");
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -195,7 +197,7 @@ bool MainWindow::trySaveChanges()
         QMessageBox::StandardButton answer = QMessageBox::warning(
             this,
             "Сохранение файла",
-            QString("Файл %1 был изменён. Сохранить изменения?").arg(currentFile),
+            QString("Файл %1 был изменён. Сохранить изменения?").arg(currentFile.isEmpty() ? UNNAMED : currentFile),
             QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::Cancel);
 
         if (!answer)
@@ -259,13 +261,12 @@ void MainWindow::saveAs()
     }
 }
 
-void MainWindow::onFileLoaded(QString filePath)
+QString MainWindow::displayCurrentFileName()
 {
     QString displayCurrentFile;
 
-    currentFile = filePath;
-    if (filePath.isEmpty()) {
-        displayCurrentFile = "Безымянный.k584";
+    if (currentFile.isEmpty()) {
+        displayCurrentFile = UNNAMED;
     }
     else {
         QFileInfo info(currentFile);
@@ -274,6 +275,17 @@ void MainWindow::onFileLoaded(QString filePath)
         else
             displayCurrentFile = info.completeBaseName() + "." + info.completeSuffix();
     }
+
+    return displayCurrentFile;
+}
+
+void MainWindow::onFileLoaded(QString filePath)
+{
+    QString displayCurrentFile;
+
+    currentFile = filePath;
+    setWindowTitle(QString("%1[*] - K584 Studio").arg(displayCurrentFileName()));
+}
 
 void MainWindow::commandTreeItemActivated(const QModelIndex &index)
 {

@@ -45,6 +45,8 @@ private:
 
     QString currentFile;
 
+    QString displayCurrentFileName();
+
 private slots:
     void singleStep();
     void startExecution();
