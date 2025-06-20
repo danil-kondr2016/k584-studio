@@ -96,6 +96,11 @@ install(TARGETS K584Emulator
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+qt_generate_deploy_app_script(
+  TARGET K584Emulator
+  OUTPUT_SCRIPT deploy_script
+)
+install(SCRIPT ${deploy_script})
 
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(K584Emulator)
