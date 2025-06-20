@@ -46,17 +46,32 @@ void ReadOnlyMemory::setBreakpoint(int address, bool breakpoint)
     emit breakpointSet(address, breakpoint);
 }
 
-QCborValue ReadOnlyMemory::serialize() const
+QCborValue ReadOnlyMemory::serialize(bool hasDefaultValue, quint64 defaultValue) const
 {
     QCborMap result;
 
     QByteArray code;
-    QDataStream codeStream;
-    QCborArray comments, breakpoints;
+    QDataStream codeStream(&code, QIODeviceBase::WriteOnly);
+    QCborArray breakpoints;
+    QCborMap comments;
+
+    codeStream.setByteOrder(QDataStream::LittleEndian);
+    int code_size = N_INSTRUCTIONS;
+
+    if (hasDefaultValue) {
+        for (; code_size > 0; code_size--) {
+            if (m_microcode[code_size - 1] != defaultValue)
+                break;
+        }
+    }
+
+    for (int i = 0; i < code_size; i++) {
+        codeStream << m_microcode[i];
+    }
 
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
-        codeStream << m_microcode[i];
-        comments.append(QCborValue(m_comments[i]));
+        if (!m_comments[i].isEmpty())
+            comments.insert(i, m_comments[i]);
 
         if (m_breakPoints.testBit(i))
             breakpoints.append(i);
@@ -64,7 +79,8 @@ QCborValue ReadOnlyMemory::serialize() const
 
     result.insert(QString("code"), code);
     result.insert(QString("comments"), comments);
-    result.insert(QString("breakpoints"), breakpoints);
+    if (breakpoints.size() > 0)
+        result.insert(QString("breakpoints"), breakpoints);
 
     return result;
 }

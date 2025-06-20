@@ -5,6 +5,8 @@
 #include <memory>
 
 #include <QtSvg/QSvgRenderer>
+#include <QGuiApplication>
+#include <QClipboard>
 
 #include "computercodeitemdelegate.h"
 
@@ -15,6 +17,7 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
     , m_Decoder(computer->commandDecoder())
 {
     connect(m_Computer, &Computer::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(m_Computer, &Computer::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
     for (int i = 0; i < m_Decoder->fieldCount(); i++) {
         std::shared_ptr<CommandDecoder> field = m_Decoder->fieldAt(i).lock();
         for (int j = 0; j < field->fieldCount(); j++) {
@@ -238,7 +241,10 @@ bool ComputerCodeModel::canDropMimeData(const QMimeData *data, Qt::DropAction ac
     if (!data)
         return false;
 
-    if (data->hasFormat("application/x-k584-command"))
+    if (data->hasFormat("application/vnd.k584-studio.command"))
+        return true;
+
+    if (data->hasFormat("application/vnd.k584-studio.clipboard"))
         return true;
 
     return false;
@@ -251,18 +257,66 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
 
     int address = (row == -1) ? parent.row() : row;
 
-    QByteArray cmd = data->data("application/x-k584-command");
-    QDataStream cmdStream(cmd);
+    if (data->hasFormat("application/vnd.k584-studio.command")) {
+        QByteArray cmd = data->data("application/vnd.k584-studio.command");
+        QDataStream cmdStream(cmd);
 
-    quint64 objectId;
-    quint64 opcode;
+        quint64 objectId;
+        quint64 opcode;
 
-    cmdStream >> objectId;
-    cmdStream >> opcode;
+        cmdStream >> objectId;
+        cmdStream >> opcode;
 
-    if (!objectId)
-        return false;
+        if (!objectId)
+            return false;
 
+        setOpcode(address, objectId, opcode);
+        return true;
+    }
+    else if (data->hasFormat("application/vnd.k584-studio.clipboard")) {
+        QByteArray content = data->data("application/vnd.k584-studio.clipboard");
+        QDataStream stream(content);
+
+        qsizetype count;
+        stream >> count;
+
+        if (m_insertMode) {
+            for (int i = N_INSTRUCTIONS - 1; i >= row + count; i--) {
+                quint64 codeWord = m_ROM->microcodeWord(i - count);
+                QString comment = m_ROM->comment(i - count);
+                bool breakpoint = m_ROM->breakpoint(i - count);
+
+                m_ROM->setMicrocodeWord(i, codeWord);
+                m_ROM->setComment(i, comment);
+                m_ROM->setBreakpoint(i, breakpoint);
+            }
+        }
+
+        for (int i = 0; i < count; i++) {
+            quint64 codeWord;
+            QString comment;
+            bool breakpoint;
+
+            stream >> codeWord >> comment >> breakpoint;
+            m_ROM->setMicrocodeWord(row + i, codeWord);
+            m_ROM->setComment(row + i, comment);
+            m_ROM->setBreakpoint(row + i, breakpoint);
+        }
+
+        emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
+        return true;
+    }
+
+    return false;
+}
+
+void ComputerCodeModel::onExecutionTerminated()
+{
+    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
+}
+
+void ComputerCodeModel::setOpcode(int address, std::uint64_t objectId, std::uint64_t opcode)
+{
     quint64 codeWord = m_ROM->microcodeWord(address);
     std::shared_ptr<CommandDecoder> dec = m_Decoder->field(objectId).lock();
     std::map<std::uint64_t, std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
@@ -273,11 +327,59 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
     codeWord = m_Decoder->value(codeValues);
     m_ROM->setMicrocodeWord(address, codeWord);
 
-    emit dataChanged(parent, parent);
-    return true;
+    emit dataChanged(this->index(address, 0, QModelIndex()), this->index(address, columnCount(QModelIndex())-1, QModelIndex()));
 }
 
-void ComputerCodeModel::onExecutionTerminated()
+void ComputerCodeModel::deleteItems(QSet<int> items)
 {
-    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
+    if (m_insertMode) {
+        int oldIndex, newIndex;
+
+        for (oldIndex = 0, newIndex = 0; oldIndex < N_INSTRUCTIONS; oldIndex++) {
+            if (!items.contains(oldIndex)) {
+                quint64 codeWord = m_ROM->microcodeWord(oldIndex);
+                QString comment = m_ROM->comment(oldIndex);
+                bool breakPoint = m_ROM->breakpoint(oldIndex);
+
+                m_ROM->setMicrocodeWord(newIndex, codeWord);
+                m_ROM->setComment(newIndex, comment);
+                m_ROM->setBreakpoint(newIndex, breakPoint);
+
+                newIndex++;
+            }
+        }
+
+        for (; newIndex < N_INSTRUCTIONS; newIndex++) {
+            m_ROM->setMicrocodeWord(newIndex, m_Decoder->defaultValue());
+            m_ROM->setComment(newIndex, QString());
+            m_ROM->setBreakpoint(newIndex, false);
+        }
+    }
+    else {
+        for (int address : items) {
+            m_ROM->setMicrocodeWord(address, m_Decoder->defaultValue());
+            m_ROM->setComment(address, QString());
+            m_ROM->setBreakpoint(address, false);
+        }
+    }
+
+    emit dataChanged(this->index(0, 0, QModelIndex()), this->index(rowCount(QModelIndex())-1, columnCount(QModelIndex())-1, QModelIndex()));
+}
+
+void ComputerCodeModel::copyItems(QList<int> items)
+{
+    QByteArray content;
+    QDataStream data(&content, QIODeviceBase::WriteOnly);
+
+    data << items.count();
+    for (int address : items) {
+        data << m_ROM->microcodeWord(address);
+        data << m_ROM->comment(address);
+        data << m_ROM->breakpoint(address);
+    }
+
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    QMimeData *mimeData = new QMimeData();
+    mimeData->setData("application/vnd.k584-studio.clipboard", content);
+    clipboard->setMimeData(mimeData);
 }

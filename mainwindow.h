@@ -13,6 +13,7 @@
 #include "inputdialog.h"
 
 #include <QFuture>
+#include <QClipboard>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -28,6 +29,8 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+    void loadFile(QString filePath);
+
 protected:
     void closeEvent(QCloseEvent *event) override;
 
@@ -41,6 +44,10 @@ private:
     QItemSelectionModel *microcodeSelectionModel;
     InputDialog *inputDialog;
 
+    QString currentFile;
+
+    QString displayCurrentFileName();
+
 private slots:
     void singleStep();
     void startExecution();
@@ -52,8 +59,25 @@ private slots:
 
     void onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
                        const QList<int> &roles);
-    void trySaveChanges();
+    void onCodeLoaded();
+    bool trySaveChanges();
+    void newFile();
+    void openFile();
     void save();
     void saveAs();
+
+    void onFileLoaded(QString filePath);
+
+    void commandTreeItemActivated(const QModelIndex &index);
+
+    void cut();
+    void copy();
+    void paste();
+    void deleteLines();
+
+    void setInsertMode(bool insertMode);
+    void enablePasteButton(QClipboard::Mode mode);
+
+    void about();
 };
 #endif // MAINWINDOW_H

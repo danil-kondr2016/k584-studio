@@ -109,7 +109,7 @@ Qt::ItemFlags DeviceCommandTreeModel::flags(const QModelIndex &index) const
 
 QStringList DeviceCommandTreeModel::mimeTypes() const
 {
-    return {"application/x-k584-command"};
+    return {"application/vnd.k584-studio.command"};
 }
 
 QMimeData *DeviceCommandTreeModel::mimeData(const QModelIndexList &indexes) const
@@ -139,6 +139,6 @@ QMimeData *DeviceCommandTreeModel::mimeData(const QModelIndexList &indexes) cons
     cmd << device;
     cmd << node->opcode();
 
-    result->setData("application/x-k584-command", mimeData);
+    result->setData("application/vnd.k584-studio.command", mimeData);
     return result;
 }

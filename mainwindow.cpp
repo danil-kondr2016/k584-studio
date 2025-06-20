@@ -4,8 +4,15 @@
 #include <QHeaderView>
 #include <QMessageBox>
 
-#include <QThreadPool>
-#include <QHeaderView>
+#include <QFileDialog>
+#include <QCloseEvent>
+
+#include <QGuiApplication>
+#include <QClipboard>
+
+#include "invalidformaterror.h"
+
+static const QString UNNAMED("Безымянный.k584");
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -37,6 +44,11 @@ MainWindow::MainWindow(QWidget *parent)
     connect(computer, &Computer::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
     connect(computer, &Computer::executionTerminated, this, &MainWindow::onExecutionTerminated);
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
+    connect(computer, &Computer::codeLoaded, this, &MainWindow::onCodeLoaded);
+    connect(computer, &Computer::fileLoaded, this, &MainWindow::onFileLoaded);
+
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    connect(clipboard, &QClipboard::changed, this, &MainWindow::enablePasteButton);
 
     ui->stateTreeView->setModel(deviceStates);
     ui->cmdTreeView->setModel(deviceCommands);
@@ -58,7 +70,10 @@ MainWindow::~MainWindow()
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-
+    if (!trySaveChanges())
+        event->ignore();
+    else
+        event->accept();
 }
 
 void MainWindow::singleStep()
@@ -68,6 +83,21 @@ void MainWindow::singleStep()
 
 void MainWindow::provideInput()
 {
+    ui->stateTreeView->setEnabled(false);
+    ui->cmdTreeView->setEnabled(false);
+    ui->microcodeView->setEnabled(false);
+    ui->new_2->setEnabled(false);
+    ui->open->setEnabled(false);
+    ui->save->setEnabled(false);
+    ui->save_as->setEnabled(false);
+    ui->cut->setEnabled(false);
+    ui->copy->setEnabled(false);
+    ui->delete_2->setEnabled(false);
+    ui->start->setEnabled(false);
+    ui->step->setEnabled(false);
+    ui->run_until_cursor->setEnabled(false);
+    ui->pause->setEnabled(true);
+
     inputDialog->setValue(0);
 
     int result = inputDialog->exec();
@@ -76,6 +106,21 @@ void MainWindow::provideInput()
     else {
         computer->setInput(inputDialog->value());
     }
+
+    ui->stateTreeView->setEnabled(true);
+    ui->cmdTreeView->setEnabled(true);
+    ui->microcodeView->setEnabled(true);
+    ui->new_2->setEnabled(true);
+    ui->open->setEnabled(true);
+    ui->save->setEnabled(true);
+    ui->save_as->setEnabled(true);
+    ui->cut->setEnabled(true);
+    ui->copy->setEnabled(true);
+    ui->delete_2->setEnabled(true);
+    ui->start->setEnabled(true);
+    ui->step->setEnabled(true);
+    ui->run_until_cursor->setEnabled(true);
+    ui->pause->setEnabled(false);
 }
 
 void MainWindow::startExecution()
@@ -84,6 +129,17 @@ void MainWindow::startExecution()
     ui->stateTreeView->setEnabled(false);
     ui->cmdTreeView->setEnabled(false);
     ui->microcodeView->setEnabled(false);
+    ui->new_2->setEnabled(false);
+    ui->open->setEnabled(false);
+    ui->save->setEnabled(false);
+    ui->save_as->setEnabled(false);
+    ui->cut->setEnabled(false);
+    ui->copy->setEnabled(false);
+    ui->delete_2->setEnabled(false);
+    ui->start->setEnabled(false);
+    ui->step->setEnabled(false);
+    ui->run_until_cursor->setEnabled(false);
+    ui->pause->setEnabled(true);
 }
 
 void MainWindow::runUntilCursor()
@@ -96,9 +152,6 @@ void MainWindow::runUntilCursor()
     int address = selectedRows[0].row();
 
     computer->executeUntil(address);
-    ui->stateTreeView->setEnabled(false);
-    ui->cmdTreeView->setEnabled(false);
-    ui->microcodeView->setEnabled(false);
 }
 
 void MainWindow::pauseExecution()
@@ -116,6 +169,17 @@ void MainWindow::onExecutionTerminated()
     ui->stateTreeView->setEnabled(true);
     ui->cmdTreeView->setEnabled(true);
     ui->microcodeView->setEnabled(true);
+    ui->new_2->setEnabled(true);
+    ui->open->setEnabled(true);
+    ui->save->setEnabled(true);
+    ui->save_as->setEnabled(true);
+    ui->cut->setEnabled(true);
+    ui->copy->setEnabled(true);
+    ui->delete_2->setEnabled(true);
+    ui->start->setEnabled(true);
+    ui->step->setEnabled(true);
+    ui->run_until_cursor->setEnabled(true);
+    ui->pause->setEnabled(false);
 
     ui->microcodeView->scrollTo(rom->index(computer->address(), 0, QModelIndex()));
 }
@@ -123,20 +187,269 @@ void MainWindow::onExecutionTerminated()
 void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
                                const QList<int> &roles)
 {
-    setWindowModified(true);
+    if (1 < topLeft.column() && topLeft.column() <= bottomRight.column())
+        setWindowModified(true);
 }
 
-void MainWindow::trySaveChanges()
+void MainWindow::onCodeLoaded()
 {
+    setWindowModified(false);
+    ui->microcodeView->setWindowModified(false);
+}
 
+void MainWindow::loadFile(QString filePath)
+{
+    if (filePath.isEmpty()) {
+        computer->cleanCode();
+    }
+    else {
+        try {
+            computer->loadFile(filePath);
+        }
+        catch (InvalidFormatError &error) {
+            computer->cleanCode();
+            QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1: неверный формат").arg(filePath));
+        }
+        catch (std::exception &error) {
+            computer->cleanCode();
+            QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1").arg(filePath));
+        }
+    }
+}
+
+void MainWindow::newFile()
+{
+    if (!trySaveChanges())
+        return;
+
+    computer->cleanCode();
+}
+
+void MainWindow::openFile()
+{
+    if (!trySaveChanges())
+        return;
+
+    QString filePath = QFileDialog::getOpenFileName(this, "Открыть файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
+    if (filePath.isEmpty())
+        return;
+
+    try {
+        computer->loadFile(filePath);
+    }
+    catch (InvalidFormatError &error) {
+        computer->cleanCode();
+        QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1: неверный формат").arg(filePath));
+    }
+    catch (std::exception &error) {
+        computer->cleanCode();
+        QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1").arg(filePath));
+    }
+}
+
+bool MainWindow::trySaveChanges()
+{
+    if (isWindowModified()) {
+        QMessageBox::StandardButton answer = QMessageBox::warning(
+            this,
+            "Сохранение файла",
+            QString("Файл %1 был изменён. Сохранить изменения?").arg(currentFile.isEmpty() ? UNNAMED : currentFile),
+            QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::Cancel);
+
+        if (!answer)
+            return false;
+
+        if (answer == QMessageBox::Cancel)
+            return false;
+
+        if (answer == QMessageBox::No)
+            return true;
+
+        // answer == QMessageBox::Yes
+        QString filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
+        try {
+            computer->saveIntoFile(filePath);
+            currentFile = filePath;
+        }
+        catch (QException &exception) {
+            qDebug() << exception.what();
+            QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
+            return false;
+        }
+    }
+
+    return true;
 }
 
 void MainWindow::save()
 {
+    QString filePath;
 
+    if (currentFile.isEmpty()) {
+        filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
+    }
+    else {
+        filePath = currentFile;
+    }
+
+    try {
+        computer->saveIntoFile(filePath);
+        currentFile = filePath;
+    }
+    catch (QException &exception) {
+        qDebug() << exception.what();
+        QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
+    }
 }
 
 void MainWindow::saveAs()
 {
+    QString filePath;
+    filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
 
+    try {
+        computer->saveIntoFile(filePath);
+        currentFile = filePath;
+    }
+    catch (QException &exception) {
+        qDebug() << exception.what();
+        QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
+    }
+}
+
+QString MainWindow::displayCurrentFileName()
+{
+    QString displayCurrentFile;
+
+    if (currentFile.isEmpty()) {
+        displayCurrentFile = UNNAMED;
+    }
+    else {
+        QFileInfo info(currentFile);
+        if (info.completeSuffix().isEmpty())
+            displayCurrentFile = info.completeBaseName();
+        else
+            displayCurrentFile = info.completeBaseName() + "." + info.completeSuffix();
+    }
+
+    return displayCurrentFile;
+}
+
+void MainWindow::onFileLoaded(QString filePath)
+{
+    QString displayCurrentFile;
+
+    currentFile = filePath;
+    setWindowTitle(QString("%1[*] - K584 Studio").arg(displayCurrentFileName()));
+}
+
+void MainWindow::commandTreeItemActivated(const QModelIndex &index)
+{
+    CommandTree::Node *pointer = reinterpret_cast<CommandTree::Node *>(index.internalPointer());
+    if (!pointer)
+        return;
+
+    if (pointer->opcode() == -1)
+        return;
+
+    QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+
+    if (selectedRows.size() == 0)
+        return;
+
+    int address = selectedRows[0].row();
+
+    rom->setOpcode(address, pointer->objectId(), pointer->opcode());
+}
+
+void MainWindow::cut()
+{
+    QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+    QList<int> itemList;
+    QSet<int> itemSet;
+
+    for (const QModelIndex &row : selectedRows) {
+        itemList.append(row.row());
+        itemSet.insert(row.row());
+    }
+
+    rom->copyItems(itemList);
+    rom->deleteItems(itemSet);
+}
+
+void MainWindow::copy()
+{
+    QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+    QList<int> itemList;
+    QSet<int> itemSet;
+
+    for (const QModelIndex &row : selectedRows) {
+        itemList.append(row.row());
+        itemSet.insert(row.row());
+    }
+
+    rom->copyItems(itemList);
+}
+
+void MainWindow::paste()
+{
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    const QMimeData *data = clipboard->mimeData();
+
+    if (data->hasFormat("application/vnd.k584-studio.clipboard")) {
+        QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+        if (selectedRows.size() == 0)
+            return;
+        int address = selectedRows[0].row();
+
+        rom->dropMimeData(data, Qt::CopyAction, address, 0, QModelIndex());
+    }
+}
+
+void MainWindow::deleteLines()
+{
+    QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
+    QSet<int> itemSet;
+
+    for (const QModelIndex &row : selectedRows) {
+        itemSet.insert(row.row());
+    }
+
+    rom->deleteItems(itemSet);
+}
+
+void MainWindow::setInsertMode(bool insertMode)
+{
+    rom->setInsertMode(insertMode);
+}
+
+void MainWindow::enablePasteButton(QClipboard::Mode mode)
+{
+    if (mode != QClipboard::Clipboard)
+        return;
+
+    if (!ui->start->isEnabled()) {
+        // maybe code is being executed now
+        ui->paste->setEnabled(false);
+        return;
+    }
+
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    if (!clipboard->mimeData()) {
+        ui->paste->setEnabled(false);
+        return;
+    }
+
+    const QMimeData *data = clipboard->mimeData();
+    if (!data->hasFormat("application/vnd.k584-studio.clipboard")) {
+        ui->paste->setEnabled(false);
+        return;
+    }
+
+    ui->paste->setEnabled(true);
+}
+
+void MainWindow::about()
+{
+    QMessageBox::information(this, "О программе", "Программа K584 Studio 1.0.0-beta.1\nРазработан студентом группы ИВТ-221 ОмГТУ Данилой А. Кондратенко в 2025 году");
 }

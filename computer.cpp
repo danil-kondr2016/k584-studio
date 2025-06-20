@@ -7,7 +7,16 @@
 
 using ObjType = ObjectID::Type;
 
-#include <QThread>
+#include <QCborValue>
+#include <QCborMap>
+#include <QCborArray>
+#include <QCborStreamReader>
+#include <QCborStreamWriter>
+#include <QFile>
+
+#include <stdexcept>
+
+#include "invalidformaterror.h"
 
 Computer::Computer(QObject *parent)
     : QObject{parent}
@@ -317,12 +326,15 @@ void Computer::cleanInstruction(int address)
 
 void Computer::cleanCode()
 {
+    resetComputer();
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
         m_ROM->setMicrocodeWord(i, m_Decoder->defaultValue());
         m_ROM->setComment(i, QString());
         m_ROM->setBreakpoint(i, false);
     }
     emit stateChanged();
+    emit codeLoaded();
+    emit fileLoaded("");
 }
 
 void Computer::terminateExecution()
@@ -332,4 +344,197 @@ void Computer::terminateExecution()
 
     emit executionTerminated();
     emit stateChanged();
+}
+
+const QCborTag TAG_K584_HEAD = QCborTag(0x6b35383468656164ULL);
+const QCborTag TAG_K584_DEC = QCborTag(0x6b35383464656320ULL);
+const QCborTag TAG_K584_CODE = QCborTag(0x6b353834636f6465ULL);
+
+void Computer::loadFile(QString path)
+{
+    resetComputer();
+
+    QFile file(path);
+    if (!file.exists()) {
+        throw std::runtime_error("file is not exists");
+    }
+
+    if (!file.open(QIODeviceBase::ReadOnly))
+        throw std::runtime_error("failed to open file to read");
+
+    QCborStreamReader reader(&file);
+    // Магическое число CBOR
+    if (reader.isTag() && reader.toTag() == QCborKnownTags::Signature) {
+        reader.next();
+    }
+    else {
+        throw InvalidFormatError("invalid format");
+    }
+
+    // Считываем значение CBOR
+    QCborValue fileContents = QCborValue::fromCbor(reader);
+    if (reader.lastError())
+        throw InvalidFormatError("invalid format");
+
+    if (!fileContents.isArray())
+        throw InvalidFormatError("invalid format");
+
+    QCborArray array = fileContents.toArray();
+    if (!array.at(0).isTag())
+        throw InvalidFormatError("invalid format");
+    if (array.at(0).tag() != TAG_K584_HEAD)
+        throw InvalidFormatError("invalid format");
+
+    QCborValue header = array.at(0).taggedValue();
+    if (!header.isMap())
+        throw InvalidFormatError("invalid format");
+    QCborMap headerContents = header.toMap();
+    if (!headerContents.contains(QString("version")))
+        throw InvalidFormatError("invalid format");
+
+    // Секция дескрипторов упаковки
+    if (!array.at(1).isTag())
+        throw InvalidFormatError("invalid format");
+    QCborValue taggedPackingDescriptors = array.at(1);
+    if (taggedPackingDescriptors.tag() != TAG_K584_DEC)
+        throw InvalidFormatError("invalid format");
+    if (!taggedPackingDescriptors.taggedValue().isMap())
+        throw InvalidFormatError("invalid format");
+
+    QCborMap packingDescriptors = taggedPackingDescriptors.toMap();
+    // Валидация
+    for (auto iter = packingDescriptors.constBegin(); iter != packingDescriptors.constEnd(); iter++) {
+        if (!iter.key().isInteger())
+            throw InvalidFormatError("invalid format");
+
+        QCborValueConstRef value = iter.value();
+        if (!value.isArray())
+            throw InvalidFormatError("invalid format");
+
+        if (value.toArray().size() != 2)
+            throw InvalidFormatError("invalid format");
+
+        if (!value.toArray().at(0).isInteger())
+            throw InvalidFormatError("invalid format");
+
+        if (!value.toArray().at(1).isInteger())
+            throw InvalidFormatError("invalid format");
+    }
+
+    // Секция микрокода
+    if (!array.at(2).isTag())
+        throw InvalidFormatError("invalid format");
+    if (array.at(2).tag() != TAG_K584_CODE)
+        throw InvalidFormatError("invalid format");
+    if (!array.at(2).taggedValue().isMap())
+        throw InvalidFormatError("invalid format");
+
+    QCborMap microcode = array.at(2).taggedValue().toMap();
+
+    if (!microcode.contains(QString("code")))
+        throw InvalidFormatError("invalid format");
+
+    QCborValue cvCode = microcode[QString("code")];
+    if (!cvCode.isByteArray())
+        throw InvalidFormatError("invalid format");
+    QByteArray code = cvCode.toByteArray();
+
+    // Загрузка микрокода
+    for (int i = 0; i < N_INSTRUCTIONS; i++) {
+        m_ROM->setMicrocodeWord(i, m_Decoder->defaultValue());
+        m_ROM->setComment(i, QString());
+        m_ROM->setBreakpoint(i, false);
+    }
+
+    QDataStream codeStream(code);
+    std::map<quint64, quint64> unpackedCodeWord;
+
+    codeStream.setByteOrder(QDataStream::LittleEndian);
+    int address = 0;
+    while (address < N_INSTRUCTIONS) {
+        quint64 codeWord;
+        codeStream >> codeWord;
+        if (codeStream.status() == QDataStream::ReadPastEnd)
+            break;
+
+        unpackedCodeWord.clear();
+        for (auto iter = packingDescriptors.constBegin(); iter != packingDescriptors.constEnd(); iter++) {
+            quint64 objectId = iter.key().toInteger();
+            QCborArray descriptor = iter.value().toArray();
+
+            quint64 mask = descriptor.at(0).toInteger();
+            quint64 shift = descriptor.at(1).toInteger();
+            unpackedCodeWord[objectId] = (codeWord >> shift) & mask;
+        }
+
+        quint64 encodedCodeWord = m_Decoder->value(unpackedCodeWord);
+        m_ROM->setMicrocodeWord(address, encodedCodeWord);
+        address++;
+    }
+
+    // Загрузка комментариев
+    if (microcode.contains(QString("comments"))) {
+        QCborValue cvComments = microcode[QString("comments")];
+        if (!cvComments.isMap())
+            throw InvalidFormatError("invalid format");
+
+        QCborMap comments = cvComments.toMap();
+        for (auto iter = comments.constBegin(); iter != comments.constEnd(); iter++) {
+            if (!iter.key().isInteger())
+                throw InvalidFormatError("invalid format");
+
+            quint64 address = iter.key().toInteger();
+            if (address >= N_INSTRUCTIONS)
+                throw InvalidFormatError("invalid format");
+
+            if (iter.value().isString()) {
+                m_ROM->setComment(address, iter.value().toString());
+            }
+        }
+    }
+
+    // Загрузка точек останова
+    if (microcode.contains(QString("breakpoints"))) {
+        if (!microcode.take(QString("breakpoints")).isArray())
+            throw InvalidFormatError("invalid format");
+
+        QCborArray breakpoints = microcode.take(QString("breakpoints")).toArray();
+        for (QCborValue breakpoint : breakpoints) {
+            if (breakpoint.isInteger())
+                m_ROM->setBreakpoint(breakpoint.toInteger());
+        }
+    }
+
+    emit stateChanged();
+    emit codeLoaded();
+    emit fileLoaded(path);
+}
+
+void Computer::saveIntoFile(QString path)
+{
+    QCborArray contents;
+
+    QCborMap headerContents;
+    headerContents.insert(QString("version"), 1);
+
+    QCborValue header(QCborTag(TAG_K584_HEAD), headerContents);
+    QCborValue descriptors(QCborTag(TAG_K584_DEC), m_Decoder->serialize());
+    QCborValue code(QCborTag(TAG_K584_CODE), m_ROM->serialize(true, m_Decoder->defaultValue()));
+
+    contents.append(header);
+    contents.append(descriptors);
+    contents.append(code);
+
+    QCborValue taggedContents(QCborTag(QCborKnownTags::Signature), contents);
+
+    QSaveFile file(path);
+    if (!file.open(QIODeviceBase::WriteOnly))
+        throw std::runtime_error("failed to open file to write");
+
+    QCborStreamWriter writer(&file);
+    taggedContents.toCbor(writer);
+    file.commit();
+
+    emit codeLoaded();
+    emit fileLoaded(path);
 }
