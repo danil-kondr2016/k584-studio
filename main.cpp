@@ -7,15 +7,23 @@
 
 int main(int argc, char *argv[])
 {
+    QApplication a(argc, argv);
     QOperatingSystemVersion currentVersion = QOperatingSystemVersion::current();
     if (currentVersion.type() == QOperatingSystemVersion::Windows) {
-        QStyle *style;
+        QStyle *style = nullptr;
+
+        qDebug() << QStyleFactory::keys();
 
         if (currentVersion >= QOperatingSystemVersion::Windows7)
             style = QStyleFactory::create("windowsvista");
-        QApplication::setStyle(style);
+        if (!style)
+            style = QStyleFactory::create("windows");
+        if (style)
+            qDebug() << style->name();
+
+        if (style)
+            QApplication::setStyle(style);
     }
-    QApplication a(argc, argv);
 
     QTranslator qtTranslator;
     if (qtTranslator.load(QLocale::system(), "qtbase", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))

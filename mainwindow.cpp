@@ -11,6 +11,7 @@
 #include <QClipboard>
 
 #include "invalidformaterror.h"
+#include "version.h"
 
 static const QString UNNAMED("Безымянный.k584");
 
@@ -451,5 +452,9 @@ void MainWindow::enablePasteButton(QClipboard::Mode mode)
 
 void MainWindow::about()
 {
-    QMessageBox::information(this, "О программе", "Программа K584 Studio 1.0.0-beta.1\nРазработан студентом группы ИВТ-221 ОмГТУ Данилой А. Кондратенко в 2025 году");
+    QMessageBox::information(this,
+                             "О программе",
+                             QString("Программа K584 Studio %1\n"
+                                     "Разработана студентом группы ИВТ-221 ОмГТУ Данилой А. Кондратенко в 2025 году")
+                                 .arg(K584StudioVersionString));
 }
