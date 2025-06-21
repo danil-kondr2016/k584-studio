@@ -50,6 +50,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
     connect(computer, &Computer::codeLoaded, this, &MainWindow::onCodeLoaded);
     connect(computer, &Computer::fileLoaded, this, &MainWindow::onFileLoaded);
+    connect(rom, &ComputerCodeModel::linesPasted, this, &MainWindow::selectCodeRows);
 
     QClipboard *clipboard = QGuiApplication::clipboard();
     connect(clipboard, &QClipboard::changed, this, &MainWindow::enablePasteButton);
@@ -198,6 +199,7 @@ void MainWindow::onExecutionTerminated()
 void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
                                const QList<int> &roles)
 {
+    qDebug() << roles;
     if (1 < topLeft.column() && topLeft.column() <= bottomRight.column())
         setWindowModified(true);
 }
@@ -476,4 +478,17 @@ void MainWindow::about()
 void MainWindow::microcodeViewContextMenu(QPoint position)
 {
     contextMenu->popup(ui->microcodeView->viewport()->mapToGlobal(position));
+}
+
+void MainWindow::selectCodeRows(int start, int count)
+{
+    microcodeSelectionModel->clear();
+    if (!count)
+        return;
+
+    int last = start + count - 1;
+    microcodeSelectionModel->select(rom->index(start, 0, QModelIndex()), QItemSelectionModel::Select | QItemSelectionModel::Current | QItemSelectionModel::Rows);
+    for (int i = start; i <= last && i < N_INSTRUCTIONS; i++) {
+        microcodeSelectionModel->select(rom->index(i, 0, QModelIndex()), QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    }
 }

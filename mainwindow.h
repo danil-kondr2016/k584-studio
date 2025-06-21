@@ -80,6 +80,7 @@ private slots:
     void enablePasteButton(QClipboard::Mode mode);
 
     void microcodeViewContextMenu(QPoint position);
+    void selectCodeRows(int start, int count);
 
     void about();
 };

@@ -304,6 +304,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
         }
 
         emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
+        emit linesPasted(address, count);
         return true;
     }
 

@@ -59,6 +59,9 @@ public:
 
 public slots:
     void onExecutionTerminated();
+
+signals:
+    void linesPasted(int start, int count);
 };
 
 #endif // COMPUTERCODEMODEL_H
