@@ -313,7 +313,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
 
 void ComputerCodeModel::onExecutionTerminated()
 {
-    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
+    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()), {Role_CursorState});
 }
 
 void ComputerCodeModel::setOpcode(int address, std::uint64_t objectId, std::uint64_t opcode)

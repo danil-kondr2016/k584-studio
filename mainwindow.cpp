@@ -200,8 +200,10 @@ void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bo
                                const QList<int> &roles)
 {
     qDebug() << roles;
-    if (1 < topLeft.column() && topLeft.column() <= bottomRight.column())
-        setWindowModified(true);
+    if (!roles.isEmpty() && roles.contains(Role_CursorState))
+        return;
+
+    setWindowModified(true);
 }
 
 /* ************************ Загрузка файлов ************************ */
