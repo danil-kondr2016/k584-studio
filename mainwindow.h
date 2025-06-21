@@ -43,6 +43,7 @@ private:
     DeviceCommandTreeModel *deviceCommands;
     QItemSelectionModel *microcodeSelectionModel;
     InputDialog *inputDialog;
+    QMenu *contextMenu;
 
     QString currentFile;
 
@@ -77,6 +78,8 @@ private slots:
 
     void setInsertMode(bool insertMode);
     void enablePasteButton(QClipboard::Mode mode);
+
+    void microcodeViewContextMenu(QPoint position);
 
     void about();
 };

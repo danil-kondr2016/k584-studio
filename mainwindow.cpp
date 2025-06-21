@@ -10,6 +10,8 @@
 #include <QGuiApplication>
 #include <QClipboard>
 
+#include <QMenu>
+
 #include "invalidformaterror.h"
 #include "version.h"
 
@@ -25,6 +27,7 @@ MainWindow::MainWindow(QWidget *parent)
     , codeDelegate(new ComputerCodeItemDelegate(this))
     , microcodeSelectionModel(new QItemSelectionModel(rom))
     , inputDialog(new InputDialog(this))
+    , contextMenu(new QMenu(this))
 {
     ui->setupUi(this);
 
@@ -62,6 +65,11 @@ MainWindow::MainWindow(QWidget *parent)
     ui->microcodeView->header()->resizeSections(QHeaderView::ResizeToContents);
     ui->microcodeView->header()->setSectionResizeMode(commentColumn, QHeaderView::Stretch);
     ui->microcodeView->setSelectionModel(microcodeSelectionModel);
+
+    contextMenu->addAction(ui->cut);
+    contextMenu->addAction(ui->copy);
+    contextMenu->addAction(ui->paste);
+    contextMenu->addAction(ui->delete_2);
 }
 
 MainWindow::~MainWindow()
@@ -76,6 +84,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
     else
         event->accept();
 }
+
+/* ************************* Исполнение кода ************************ */
 
 void MainWindow::singleStep()
 {
@@ -191,6 +201,8 @@ void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bo
     if (1 < topLeft.column() && topLeft.column() <= bottomRight.column())
         setWindowModified(true);
 }
+
+/* ************************ Загрузка файлов ************************ */
 
 void MainWindow::onCodeLoaded()
 {
@@ -363,6 +375,8 @@ void MainWindow::commandTreeItemActivated(const QModelIndex &index)
     rom->setOpcode(address, pointer->objectId(), pointer->opcode());
 }
 
+/* ********************** Редактирование кода ********************** */
+
 void MainWindow::cut()
 {
     QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
@@ -457,4 +471,9 @@ void MainWindow::about()
                              QString("Программа K584 Studio %1\n"
                                      "Разработана студентом группы ИВТ-221 ОмГТУ Данилой А. Кондратенко в 2025 году")
                                  .arg(K584StudioVersionString));
+}
+
+void MainWindow::microcodeViewContextMenu(QPoint position)
+{
+    contextMenu->popup(ui->microcodeView->viewport()->mapToGlobal(position));
 }
