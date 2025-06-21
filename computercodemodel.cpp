@@ -57,20 +57,20 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
     if (index.row() >= N_INSTRUCTIONS)
         return QVariant();
 
-    if (role == Role_LeftSideState) {
-        int result = 0;
-        switch (index.column()) {
-        case 0:
-            if (m_ROM->breakpoint(index.row()))
-                result |= 2;
-            if (index.row()==m_Computer->address())
-                result |= 1;
-
-            return result;
-        }
+    if (role == Role_CursorState) {
+        if (index.column() == 0)
+            return (index.row()==m_Computer->address());
 
         return QVariant();
     }
+
+    if (role == Role_BreakpointState) {
+        if (index.column() == 0)
+            return m_ROM->breakpoint(index.row());
+
+        return QVariant();
+    }
+
 
     if (role == Qt::TextAlignmentRole) {
         QVariant result;
@@ -191,9 +191,9 @@ Qt::ItemFlags ComputerCodeModel::flags(const QModelIndex &index) const
 
 bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    if (index.column() == 0 && role == Qt::UserRole + 1) {
-        int newValue = value.toInt();
-        m_ROM->setBreakpoint(index.row(), newValue & 2);
+    if (index.column() == 0 && role == Role_BreakpointState) {
+        bool newValue = value.toBool();
+        m_ROM->setBreakpoint(index.row(), newValue);
         return true;
     }
 

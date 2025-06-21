@@ -7,7 +7,8 @@
 #include <QApplication>
 #include <QtSvg/QSvgRenderer>
 
-const int Role_LeftSideState = Qt::UserRole + 1;
+const int Role_CursorState = Qt::UserRole + 1;
+const int Role_BreakpointState = Qt::UserRole + 2;
 
 class ComputerCodeItemDelegate : public QStyledItemDelegate
 {
