@@ -103,6 +103,8 @@ Qt::ItemFlags DeviceCommandTreeModel::flags(const QModelIndex &index) const
     CommandTree::Node *cmdNode = reinterpret_cast<CommandTree::Node *>(index.internalPointer());
     if (cmdNode->opcode() != -1)
         flags |= Qt::ItemIsDragEnabled;
+    if (cmdNode->opcode() == -1)
+        flags &= ~Qt::ItemIsSelectable;
 
     return flags;
 }
