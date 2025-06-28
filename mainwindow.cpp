@@ -200,7 +200,7 @@ void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bo
                                const QList<int> &roles)
 {
     qDebug() << roles;
-    if (!roles.isEmpty() && roles.contains(Role_CursorState))
+    if (!roles.isEmpty() && roles.contains(ComputerCode::CursorState))
         return;
 
     setWindowModified(true);

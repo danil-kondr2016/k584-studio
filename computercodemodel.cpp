@@ -57,14 +57,14 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
     if (index.row() >= N_INSTRUCTIONS)
         return QVariant();
 
-    if (role == Role_CursorState) {
+    if (role == ComputerCode::CursorState) {
         if (index.column() == 0)
             return (index.row()==m_Computer->address());
 
         return QVariant();
     }
 
-    if (role == Role_BreakpointState) {
+    if (role == ComputerCode::BreakpointState) {
         if (index.column() == 0)
             return m_ROM->breakpoint(index.row());
 
@@ -191,7 +191,7 @@ Qt::ItemFlags ComputerCodeModel::flags(const QModelIndex &index) const
 
 bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    if (index.column() == 0 && role == Role_BreakpointState) {
+    if (index.column() == 0 && role == ComputerCode::BreakpointState) {
         bool newValue = value.toBool();
         m_ROM->setBreakpoint(index.row(), newValue);
         return true;
@@ -313,7 +313,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
 
 void ComputerCodeModel::onExecutionTerminated()
 {
-    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()), {Role_CursorState});
+    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()), {ComputerCode::CursorState});
 }
 
 void ComputerCodeModel::setOpcode(int address, std::uint64_t objectId, std::uint64_t opcode)

@@ -40,7 +40,7 @@ void ComputerCodeItemDelegate::paint(QPainter *painter, const QStyleOptionViewIt
         opt.features |= QStyleOptionViewItem::HasCheckIndicator;
         style->drawPrimitive(QStyle::PE_IndicatorItemViewItemCheck, &checkboxStyle, painter, widget);
     }
-    else if (index.data(Role_CursorState).isValid() && index.data(Role_BreakpointState).isValid()) {
+    else if (index.data(ComputerCode::CursorState).isValid() && index.data(ComputerCode::BreakpointState).isValid()) {
         QStyleOptionViewItem opt = option;
         initStyleOption(&opt, index);
         opt.text.clear();
@@ -49,7 +49,7 @@ void ComputerCodeItemDelegate::paint(QPainter *painter, const QStyleOptionViewIt
         QStyle *style = widget ? widget->style() : QApplication::style();
         style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, widget);
 
-        int leftSideState = (index.data(Role_CursorState).toBool()?1:0) | (index.data(Role_BreakpointState).toBool()?2:0);
+        int leftSideState = (index.data(ComputerCode::CursorState).toBool()?1:0) | (index.data(ComputerCode::BreakpointState).toBool()?2:0);
         switch (leftSideState) {
         case 1: // cursor
             drawSvg(painter, option, m_cursorRenderer);
@@ -91,15 +91,15 @@ bool ComputerCodeItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *mo
                 return false;
             }
         }
-        else if (index.data(Role_BreakpointState).isValid()) {
+        else if (index.data(ComputerCode::BreakpointState).isValid()) {
             if ((event->type() == QEvent::MouseButtonPress)
                 || (event->type() == QEvent::MouseButtonDblClick))
                 return true;
 
             QMouseEvent* mouseEvent = reinterpret_cast<QMouseEvent*>(event);
-            bool value = index.data(Role_BreakpointState).toBool();
+            bool value = index.data(ComputerCode::BreakpointState).toBool();
             value = !value;
-            return model->setData(index, value, Role_BreakpointState);
+            return model->setData(index, value, ComputerCode::BreakpointState);
         }
     }
 
@@ -123,7 +123,7 @@ void ComputerCodeItemDelegate::drawSvg(QPainter *painter,const QStyleOptionViewI
 QSize ComputerCodeItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     QSize leftSideSize = m_cursorAndBreakpointRenderer->defaultSize();
-    if (index.data(Role_CursorState).isValid() && index.data(Role_BreakpointState).isValid()) {
+    if (index.data(ComputerCode::CursorState).isValid() && index.data(ComputerCode::BreakpointState).isValid()) {
         leftSideSize.setWidth(leftSideSize.width() + 4);
         return leftSideSize;
     }

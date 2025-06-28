@@ -7,8 +7,14 @@
 #include <QApplication>
 #include <QtSvg/QSvgRenderer>
 
-const int Role_CursorState = Qt::UserRole + 1;
-const int Role_BreakpointState = Qt::UserRole + 2;
+namespace ComputerCode {
+
+enum Role {
+    CursorState = Qt::UserRole + 1,
+    BreakpointState,
+};
+
+}
 
 class ComputerCodeItemDelegate : public QStyledItemDelegate
 {
