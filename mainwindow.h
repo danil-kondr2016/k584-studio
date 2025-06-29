@@ -48,6 +48,7 @@ private:
     QString currentFile;
 
     QString displayCurrentFileName();
+    void enableControlElements(bool enabled=true);
 
 private slots:
     void singleStep();

@@ -86,6 +86,28 @@ void MainWindow::closeEvent(QCloseEvent *event)
         event->accept();
 }
 
+void MainWindow::enableControlElements(bool enabled)
+{
+    ui->stateTreeView->setEnabled(enabled);
+    ui->cmdTreeView->setEnabled(enabled);
+    ui->microcodeView->setEnabled(enabled);
+    ui->new_2->setEnabled(enabled);
+    ui->open->setEnabled(enabled);
+    ui->save->setEnabled(enabled);
+    ui->save_as->setEnabled(enabled);
+    ui->cut->setEnabled(enabled);
+    ui->copy->setEnabled(enabled);
+    ui->delete_2->setEnabled(enabled);
+    ui->start->setEnabled(enabled);
+    ui->step->setEnabled(enabled);
+    ui->run_until_cursor->setEnabled(enabled);
+    ui->pause->setEnabled(!enabled);
+
+    ui->microcodeView->setAttribute(Qt::WA_TransparentForMouseEvents, !enabled);
+    ui->cmdTreeView->setAttribute(Qt::WA_TransparentForMouseEvents, !enabled);
+    ui->stateTreeView->setAttribute(Qt::WA_TransparentForMouseEvents, !enabled);
+}
+
 /* ************************* Исполнение кода ************************ */
 
 void MainWindow::singleStep()
@@ -95,21 +117,7 @@ void MainWindow::singleStep()
 
 void MainWindow::provideInput()
 {
-    ui->stateTreeView->setEnabled(false);
-    ui->cmdTreeView->setEnabled(false);
-    ui->microcodeView->setEnabled(false);
-    ui->new_2->setEnabled(false);
-    ui->open->setEnabled(false);
-    ui->save->setEnabled(false);
-    ui->save_as->setEnabled(false);
-    ui->cut->setEnabled(false);
-    ui->copy->setEnabled(false);
-    ui->delete_2->setEnabled(false);
-    ui->start->setEnabled(false);
-    ui->step->setEnabled(false);
-    ui->run_until_cursor->setEnabled(false);
-    ui->pause->setEnabled(true);
-
+    enableControlElements(false);
     inputDialog->setValue(0);
 
     int result = inputDialog->exec();
@@ -119,39 +127,13 @@ void MainWindow::provideInput()
         computer->setInput(inputDialog->value());
     }
 
-    ui->stateTreeView->setEnabled(true);
-    ui->cmdTreeView->setEnabled(true);
-    ui->microcodeView->setEnabled(true);
-    ui->new_2->setEnabled(true);
-    ui->open->setEnabled(true);
-    ui->save->setEnabled(true);
-    ui->save_as->setEnabled(true);
-    ui->cut->setEnabled(true);
-    ui->copy->setEnabled(true);
-    ui->delete_2->setEnabled(true);
-    ui->start->setEnabled(true);
-    ui->step->setEnabled(true);
-    ui->run_until_cursor->setEnabled(true);
-    ui->pause->setEnabled(false);
+    enableControlElements();
 }
 
 void MainWindow::startExecution()
 {
     computer->executeUntil(-1);
-    ui->stateTreeView->setEnabled(false);
-    ui->cmdTreeView->setEnabled(false);
-    ui->microcodeView->setEnabled(false);
-    ui->new_2->setEnabled(false);
-    ui->open->setEnabled(false);
-    ui->save->setEnabled(false);
-    ui->save_as->setEnabled(false);
-    ui->cut->setEnabled(false);
-    ui->copy->setEnabled(false);
-    ui->delete_2->setEnabled(false);
-    ui->start->setEnabled(false);
-    ui->step->setEnabled(false);
-    ui->run_until_cursor->setEnabled(false);
-    ui->pause->setEnabled(true);
+    enableControlElements(false);
 }
 
 void MainWindow::runUntilCursor()
@@ -178,21 +160,7 @@ void MainWindow::resetComputer()
 
 void MainWindow::onExecutionTerminated()
 {
-    ui->stateTreeView->setEnabled(true);
-    ui->cmdTreeView->setEnabled(true);
-    ui->microcodeView->setEnabled(true);
-    ui->new_2->setEnabled(true);
-    ui->open->setEnabled(true);
-    ui->save->setEnabled(true);
-    ui->save_as->setEnabled(true);
-    ui->cut->setEnabled(true);
-    ui->copy->setEnabled(true);
-    ui->delete_2->setEnabled(true);
-    ui->start->setEnabled(true);
-    ui->step->setEnabled(true);
-    ui->run_until_cursor->setEnabled(true);
-    ui->pause->setEnabled(false);
-
+    enableControlElements();
     ui->microcodeView->scrollTo(rom->index(computer->address(), 0, QModelIndex()));
 }
 
