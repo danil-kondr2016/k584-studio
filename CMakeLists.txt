@@ -54,6 +54,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         inputdialog.h inputdialog.cpp inputdialog.ui
         invalidformaterror.h
         version.h
+        aboutdialog.h aboutdialog.cpp aboutdialog.ui
 
 
     )

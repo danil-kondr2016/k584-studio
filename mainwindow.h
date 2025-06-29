@@ -11,6 +11,7 @@
 #include "computer.h"
 #include "computercodeitemdelegate.h"
 #include "inputdialog.h"
+#include "aboutdialog.h"
 
 #include <QFuture>
 #include <QClipboard>
@@ -43,6 +44,7 @@ private:
     DeviceCommandTreeModel *deviceCommands;
     QItemSelectionModel *microcodeSelectionModel;
     InputDialog *inputDialog;
+    AboutDialog *aboutDialog;
     QMenu *contextMenu;
 
     QString currentFile;

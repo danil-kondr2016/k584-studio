@@ -28,6 +28,7 @@ MainWindow::MainWindow(QWidget *parent)
     , microcodeSelectionModel(new QItemSelectionModel(rom))
     , inputDialog(new InputDialog(this))
     , contextMenu(new QMenu(this))
+    , aboutDialog(new AboutDialog(this))
 {
     ui->setupUi(this);
 
@@ -71,6 +72,8 @@ MainWindow::MainWindow(QWidget *parent)
     contextMenu->addAction(ui->copy);
     contextMenu->addAction(ui->paste);
     contextMenu->addAction(ui->delete_2);
+
+    aboutDialog->setVersionString(K584StudioVersionString);
 }
 
 MainWindow::~MainWindow()
@@ -438,11 +441,7 @@ void MainWindow::enablePasteButton(QClipboard::Mode mode)
 
 void MainWindow::about()
 {
-    QMessageBox::information(this,
-                             "О программе",
-                             QString("Программа K584 Studio %1\n"
-                                     "Разработана студентом группы ИВТ-221 ОмГТУ Данилой А. Кондратенко в 2025 году")
-                                 .arg(K584StudioVersionString));
+    aboutDialog->exec();
 }
 
 void MainWindow::microcodeViewContextMenu(QPoint position)
