@@ -401,7 +401,7 @@ void Computer::loadFile(QString path)
     if (!taggedPackingDescriptors.taggedValue().isMap())
         throw InvalidFormatError("invalid format");
 
-    QCborMap packingDescriptors = taggedPackingDescriptors.toMap();
+    QCborMap packingDescriptors = taggedPackingDescriptors.taggedValue().toMap();
     // Валидация
     for (auto iter = packingDescriptors.constBegin(); iter != packingDescriptors.constEnd(); iter++) {
         if (!iter.key().isInteger())
