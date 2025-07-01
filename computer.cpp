@@ -349,6 +349,23 @@ void Computer::terminateExecution()
 const QCborTag TAG_K584_HEAD = QCborTag(0x6b35383468656164ULL);
 const QCborTag TAG_K584_DEC = QCborTag(0x6b35383464656320ULL);
 const QCborTag TAG_K584_CODE = QCborTag(0x6b353834636f6465ULL);
+const QCborTag TAG_UINT64LE_ARRAY = QCborTag(71ULL);
+
+/*
+ * ; CDDL scheme for K584 file format
+ * FILE = #6.55799(k584-data)
+ *
+ * ta-uint64le = #6.71(bstr)
+ * address = 0..1023
+ * k584-data = [k584-header, k584-packing, k584-code]
+ * k584-header = #6.7725142533564883300({version: uint .gt 1})   ; 'k584head' tag
+ * k584-packing = #6.7725142533497774880({uint => [uint, uint]}) ; 'k584dec ' tag
+ * k584-code = #6.7725142533481653349({                          ; 'k584code' tag
+ *   code: (ta-uint64le / bytes) .size 0..8192,
+ *   ? comments: {* address => text},
+ *   ? breakpoints: [* address]
+ * })
+ */
 
 void Computer::loadFile(QString path)
 {
@@ -435,9 +452,16 @@ void Computer::loadFile(QString path)
         throw InvalidFormatError("invalid format");
 
     QCborValue cvCode = microcode[QString("code")];
-    if (!cvCode.isByteArray())
-        throw InvalidFormatError("invalid format");
-    QByteArray code = cvCode.toByteArray();
+    QByteArray code;
+
+    if (!cvCode.isByteArray()) {
+        if (cvCode.isTag() && cvCode.tag() == TAG_UINT64LE_ARRAY && cvCode.taggedValue().isByteArray())
+            code = cvCode.taggedValue().toByteArray();
+        else
+            throw InvalidFormatError("invalid format");
+    }
+    else
+        code = cvCode.toByteArray();
 
     // Загрузка микрокода
     for (int i = 0; i < N_INSTRUCTIONS; i++) {

@@ -77,7 +77,7 @@ QCborValue ReadOnlyMemory::serialize(bool hasDefaultValue, quint64 defaultValue)
             breakpoints.append(i);
     }
 
-    result.insert(QString("code"), code);
+    result.insert(QString("code"), QCborValue(QCborTag(71), code));
     result.insert(QString("comments"), comments);
     if (breakpoints.size() > 0)
         result.insert(QString("breakpoints"), breakpoints);
