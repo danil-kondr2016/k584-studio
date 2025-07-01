@@ -12,15 +12,10 @@ int main(int argc, char *argv[])
     if (currentVersion.type() == QOperatingSystemVersion::Windows) {
         QStyle *style = nullptr;
 
-        qDebug() << QStyleFactory::keys();
-
         if (currentVersion >= QOperatingSystemVersion::Windows7)
             style = QStyleFactory::create("windowsvista");
         if (!style)
             style = QStyleFactory::create("windows");
-        if (style)
-            qDebug() << style->name();
-
         if (style)
             QApplication::setStyle(style);
     }

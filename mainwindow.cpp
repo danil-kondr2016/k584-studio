@@ -170,7 +170,6 @@ void MainWindow::onExecutionTerminated()
 void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
                                const QList<int> &roles)
 {
-    qDebug() << roles;
     if (!roles.isEmpty() && roles.contains(ComputerCode::CursorState))
         return;
 
