@@ -10,16 +10,16 @@ class Register: public NamedValue
 {
 private:
     int m_width;
-    std::uint64_t m_mask;
-    std::uint64_t m_defaultValue;
-    std::uint64_t m_value;
+    BaseValue m_mask;
+    BaseValue m_defaultValue;
+    BaseValue m_value;
 public:
-    Register(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value)
+    Register(std::string name, int width, BaseValue defaultValue, std::uint64_t value)
         : NamedValue(name), m_width(width), m_mask((1 << width) - 1),
         m_defaultValue(defaultValue & m_mask), m_value(value & m_mask)
     {}
 
-    Register(std::string name, int width, std::uint64_t defaultValue=0)
+    Register(std::string name, int width, BaseValue defaultValue=0)
         : Register(name, width, defaultValue, defaultValue)
     {}
 
@@ -31,11 +31,11 @@ public:
         return m_width;
     }
 
-    std::uint64_t value() const override {
+    BaseValue value() const override {
         return m_value;
     }
 
-    void setValue(std::uint64_t newValue) override {
+    void setValue(BaseValue newValue) override {
         m_value = newValue & m_mask;
     }
 

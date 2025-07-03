@@ -31,7 +31,7 @@ public:
         m_value = m_defaultValue;
     }
 
-    virtual std::uint64_t value() const override {
+    virtual BaseValue value() const override {
         return m_value ? 1 : 0;
     }
 
@@ -47,7 +47,7 @@ public:
         throw std::runtime_error("you cannot add a pin to single pin");
     }
 
-    virtual void setValue(std::uint64_t newValue) override {
+    virtual void setValue(BaseValue newValue) override {
         m_value = newValue != 0;
     }
 };
@@ -72,17 +72,17 @@ class PinGroup : public SinglePin
 {
     std::vector<std::shared_ptr<SinglePin>> m_pins;
 public:
-    PinGroup(std::string name, int width, std::uint64_t defaultValue, std::uint64_t value)
+    PinGroup(std::string name, int width, std::uint64_t defaultValue, BaseValue value)
         : SinglePin(name, false)
     {
         if (width < 1)
             return;
 
-        if (width > 64)
+        if (width > MAX_NAMED_VALUE_WIDTH)
             throw std::out_of_range("pin group cannot be wider than 64 bits");
 
         for (int i = 0; i < width; i++) {
-            std::uint64_t mask = (std::uint64_t(1) << width);
+            BaseValue mask = (BaseValue(1) << width);
             std::shared_ptr<SinglePin> pin(new SinglePin("", defaultValue&mask, value&mask));
             m_pins.push_back(pin);
         }
@@ -103,7 +103,7 @@ public:
             pin->reset();
     }
 
-    virtual std::uint64_t value() const override {
+    virtual BaseValue value() const override {
         std::uint64_t result = 0;
 
         int lastWidth = 0;
@@ -125,19 +125,19 @@ public:
         return width;
     }
 
-    virtual void addPin(std::shared_ptr<SinglePin> pin) {
+    virtual void addPin(std::shared_ptr<SinglePin> pin) override {
         if (width() + pin->width() > 64)
             throw std::runtime_error("width of pin group should not exceed 64");
 
         m_pins.push_back(pin);
     }
 
-    virtual void setValue(std::uint64_t newValue) {
-        std::uint64_t mask = 0;
+    virtual void setValue(BaseValue newValue) override {
+        BaseValue mask = 0;
 
         for (auto iter = m_pins.rbegin(); iter != m_pins.rend(); iter++) {
             auto pin = *iter;
-            mask = (std::uint64_t(1) << pin->width()) - 1;
+            mask = (BaseValue(1) << pin->width()) - 1;
             pin->setValue(newValue & mask);
             newValue >>= pin->width();
         }

@@ -4,6 +4,9 @@
 #include <cstdint>
 #include <string>
 
+typedef unsigned long long BaseValue;
+const int MAX_NAMED_VALUE_WIDTH = 64;
+
 class NamedValue
 {
 private:
@@ -22,8 +25,8 @@ public:
 
     virtual Type type() const = 0;
     virtual int width() const = 0;
-    virtual std::uint64_t value() const = 0;
-    virtual void setValue(std::uint64_t newValue) = 0;
+    virtual BaseValue value() const = 0;
+    virtual void setValue(BaseValue newValue) = 0;
     virtual void reset() = 0;
 };
 
