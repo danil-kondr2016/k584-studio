@@ -261,13 +261,13 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
         QByteArray cmd = data->data("application/vnd.k584-studio.command");
         QDataStream cmdStream(cmd);
 
-        quint64 objectId;
+        ObjectID::ObjectID objectId;
         quint64 opcode;
 
         cmdStream >> objectId;
         cmdStream >> opcode;
 
-        if (!objectId)
+        if (objectId == ObjectID::NullObject)
             return false;
 
         setOpcode(address, objectId, opcode);
