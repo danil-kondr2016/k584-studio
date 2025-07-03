@@ -57,15 +57,15 @@ public:
             return m_nodes.size();
         }
 
-        virtual Node *child(int index) const {
+        virtual Node *child(int index) const override {
             return index >= 0 && index < childrenCount() ? m_nodes[index].get() : nullptr;
         }
 
-        virtual void addChild(std::unique_ptr<Node> &&node) {
+        virtual void addChild(std::unique_ptr<Node> &&node) override {
             m_nodes.push_back(std::move(node));
         }
 
-        virtual Node *parent() const {
+        virtual Node *parent() const override {
             return m_parent;
         }
     };
@@ -101,7 +101,7 @@ public:
             throw std::runtime_error("you cannot add child into leaf node");
         }
 
-        virtual Node *parent() const {
+        virtual Node *parent() const override {
             return m_parent;
         }
     };

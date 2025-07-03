@@ -4,8 +4,6 @@
 #include "device.h"
 #include "singlepin.h"
 
-#include "objectid.h"
-
 namespace ObjectID {
 const int Device_LM = 3;
 }
@@ -90,7 +88,7 @@ public:
     }
 
     bool execute() override;
-    void reset() {
+    void reset() override {
         m_MI->reset();
         m_CO3->reset();
         m_CO2->reset();

@@ -182,15 +182,15 @@ public:
         return 9;
     }
 
-    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const {
+    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const override {
         return fieldValues[0] & 0x1FF;
     }
 
-    virtual std::uint64_t defaultValue() const {
+    virtual std::uint64_t defaultValue() const override {
         return 136;
     }
 
-    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const {
+    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const override {
         return {value & 0x1FF};
     }
 

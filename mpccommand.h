@@ -57,7 +57,7 @@ public:
 
     static const std::array<Nanoinstruction, 32> lookup_table;
 
-    virtual int width() const {
+    virtual int width() const override {
         return 14;
     }
 
