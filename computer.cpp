@@ -195,7 +195,7 @@ bool Computer::executeSingleInstruction()
     int IP = address();
     quint64 codeWord = m_ROM->microcodeWord(IP);
 
-    std::map<ObjectID::ObjectID, std::uint64_t> values = m_Decoder->decodeValues(codeWord);
+    std::map<ObjectID::ObjectID, CodeWord> values = m_Decoder->decodeValues(codeWord);
     // Получаем:
     // 0 - МИ БМПП
     // 1 - МИ БМП

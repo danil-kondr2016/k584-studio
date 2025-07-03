@@ -434,7 +434,7 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
     return result;
 }
 
-std::string CPUCommand::fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const
+std::string CPUCommand::fieldRepresentation(int index, CodeWord value, RepresentationType type) const
 {
     if (index > 1 || index < 0)
         throw std::out_of_range("field index is out of range");

@@ -13,6 +13,7 @@
 #include "fullmicrocodeworddecoder.h"
 #include "readonlymemory.h"
 #include "objectid.h"
+#include "codeword.h"
 
 #include <QList>
 
@@ -48,7 +49,7 @@ public:
     bool canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const override;
     bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
 
-    void setOpcode(int address, ObjectID::ObjectID objectId, std::uint64_t opcode);
+    void setOpcode(int address, ObjectID::ObjectID objectId, CodeWord opcode);
     void setInsertMode(bool mode) {
         m_insertMode = mode;
     }

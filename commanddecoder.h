@@ -10,6 +10,8 @@
 #include "commandtree.h"
 #include "objectid.h"
 
+#include "codeword.h"
+
 class CommandDecoder
 {
 private:
@@ -38,11 +40,11 @@ public:
         Default, Decimal, Binary, Hexadecimal, Mnemonic
     };
 
-    virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type=RepresentationType::Default) const = 0;
-    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const = 0;
-    virtual std::uint64_t defaultValue() const = 0;
+    virtual std::string fieldRepresentation(int index, CodeWord value, RepresentationType type=RepresentationType::Default) const = 0;
+    virtual CodeWord value(const std::vector<CodeWord> &fieldValues) const = 0;
+    virtual CodeWord defaultValue() const = 0;
 
-    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const = 0;
+    virtual std::vector<CodeWord> fieldValues(CodeWord value) const = 0;
     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
 };
 
@@ -76,7 +78,7 @@ public:
 
     virtual int mainField() const override {return 0;}
 
-    virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const override {
+    virtual std::string fieldRepresentation(int index, CodeWord value, RepresentationType type) const override {
         if (index > 1 && index < 0)
             throw std::out_of_range("field index out of bounds");
 
@@ -89,15 +91,15 @@ public:
         }
     }
 
-    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const override {
+    virtual CodeWord value(const std::vector<CodeWord> &fieldValues) const override {
         return fieldValues[0]&1;
     }
 
-    virtual std::uint64_t defaultValue() const override {
+    virtual CodeWord defaultValue() const override {
         return false;
     };
 
-    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const override {
+    virtual std::vector<CodeWord> fieldValues(CodeWord value) const override {
         return {value&1};
     };
     virtual std::shared_ptr<CommandTree> commandTree() const override {

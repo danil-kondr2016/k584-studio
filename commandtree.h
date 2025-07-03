@@ -8,6 +8,7 @@
 #include <stdexcept>
 
 #include "objectid.h"
+#include "codeword.h"
 
 class CommandTree
 {
@@ -27,7 +28,7 @@ public:
         }
 
         virtual std::string name() const = 0;
-        virtual std::uint64_t opcode() const = 0;
+        virtual CodeWord opcode() const = 0;
         virtual int childrenCount() const = 0;
         virtual Node *child(int index) const = 0;
         virtual void addChild(std::unique_ptr<Node> &&node) = 0;
@@ -49,7 +50,7 @@ public:
             return m_name;
         }
 
-        virtual std::uint64_t opcode() const override {
+        virtual CodeWord opcode() const override {
             return -1;
         }
 
@@ -74,10 +75,10 @@ public:
     {
     private:
         std::string m_name;
-        std::uint64_t m_opcode;
+        CodeWord m_opcode;
         Node *m_parent;
     public:
-        Leaf(std::string name, std::uint64_t opcode, ObjID objectId, Node *parent=nullptr)
+        Leaf(std::string name, CodeWord opcode, ObjID objectId, Node *parent=nullptr)
             : Node(objectId), m_name(name), m_opcode(opcode), m_parent(parent)
         {}
 
@@ -85,7 +86,7 @@ public:
             return m_name;
         }
 
-        virtual std::uint64_t opcode() const override {
+        virtual CodeWord opcode() const override {
             return m_opcode;
         }
 

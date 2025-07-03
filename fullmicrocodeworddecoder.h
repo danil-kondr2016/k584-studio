@@ -11,13 +11,15 @@
 #include "commanddecoder.h"
 #include "objectid.h"
 
+#include "codeword.h"
+
 class FullMicrocodeWordDecoder : public QObject
 {
     Q_OBJECT
 
     using ObjID = ObjectID::ObjectID;
     struct PackingDescriptor {
-        std::uint64_t mask;
+        CodeWord mask;
         int shift;
     };
 
@@ -54,7 +56,7 @@ public:
         return m_commandDecoderIds[index];
     }
 
-    std::uint64_t fieldMask(ObjID objectId) const {
+    CodeWord fieldMask(ObjID objectId) const {
         return m_packingDescriptors.at(objectId).mask;
     }
 
@@ -67,7 +69,7 @@ public:
     }
 
     void addField(std::shared_ptr<CommandDecoder> field) {
-        if (width() + field->width() > 64)
+        if (width() + field->width() > CODEWORD_WIDTH)
             throw std::runtime_error("command word width will exceed 64 bits");
         
         int fieldWidth = field->width();
@@ -89,7 +91,7 @@ public:
         for (std::shared_ptr<CommandDecoder> field : fields)
             totalWidth += field->width();
 
-        if (totalWidth > 64)
+        if (totalWidth > CODEWORD_WIDTH)
             throw std::runtime_error("command word width will exceed 64 bits");
 
         for (std::shared_ptr<CommandDecoder> field : fields) {
@@ -97,11 +99,11 @@ public:
         }
     }
     
-    std::uint64_t value(const std::map<ObjID, std::uint64_t> &deviceCommandValues) const
+    std::uint64_t value(const std::map<ObjID, CodeWord> &deviceCommandValues) const
     {
         std::uint64_t result = 0;
         
-        for (std::pair<ObjID, std::uint64_t> value : deviceCommandValues) {
+        for (std::pair<ObjID, CodeWord> value : deviceCommandValues) {
             PackingDescriptor packing = m_packingDescriptors.at(value.first);
             result |= (value.second & packing.mask) << packing.shift;
         }
@@ -109,9 +111,9 @@ public:
         return result;
     }
     
-    std::uint64_t defaultValue() const
+    CodeWord defaultValue() const
     {
-        std::uint64_t result = 0;
+        CodeWord result = 0;
 
         for (std::pair<ObjID, std::shared_ptr<CommandDecoder>> decoder : m_deviceCommandDecoders) {
             PackingDescriptor packing = m_packingDescriptors.at(decoder.first);
@@ -121,12 +123,11 @@ public:
         return result;
     }
     
-    std::map<ObjID, std::uint64_t> decodeValues(std::uint64_t codeword) const
+    std::map<ObjID, CodeWord> decodeValues(CodeWord codeword) const
     {
         int i = 0;
         
-        int totalWidth = width();
-        std::map<ObjID, std::uint64_t> result;
+        std::map<ObjID, CodeWord> result;
         for (std::pair<ObjID, PackingDescriptor> packing : m_packingDescriptors) {
             result[packing.first] = (codeword >> packing.second.shift) & packing.second.mask;
         }

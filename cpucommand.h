@@ -176,21 +176,21 @@ public:
 
     virtual int mainField() const override {return 0;}
 
-    virtual std::string fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const override;
+    virtual std::string fieldRepresentation(int index, CodeWord value, RepresentationType type) const override;
 
     virtual int width() const override {
         return 9;
     }
 
-    virtual std::uint64_t value(const std::vector<std::uint64_t> &fieldValues) const override {
+    virtual CodeWord value(const std::vector<CodeWord> &fieldValues) const override {
         return fieldValues[0] & 0x1FF;
     }
 
-    virtual std::uint64_t defaultValue() const override {
+    virtual CodeWord defaultValue() const override {
         return 136;
     }
 
-    virtual std::vector<std::uint64_t> fieldValues(std::uint64_t value) const override {
+    virtual std::vector<CodeWord> fieldValues(CodeWord value) const override {
         return {value & 0x1FF};
     }
 

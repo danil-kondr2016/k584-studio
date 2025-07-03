@@ -107,14 +107,14 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
     }
 
     quint64 codeWord = m_ROM->microcodeWord(index.row());
-    std::map<ObjectID::ObjectID, std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
+    std::map<ObjectID::ObjectID, CodeWord> codeValues = m_Decoder->decodeValues(codeWord);
     int pos = index.column() - 2;
 
     ObjectID::ObjectID device = m_microcodeFields[pos].field;
     int subDevice = m_microcodeFields[pos].subField;
 
     std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
-    std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[device]);
+    std::vector<CodeWord> fieldValues = dec->fieldValues(codeValues[device]);
     if (role == Qt::CheckStateRole) {
         if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
             return fieldValues[subDevice] ? Qt::Checked : Qt::Unchecked;
@@ -214,9 +214,9 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
     int subDevice = m_microcodeFields[pos].subField;
 
     quint64 codeWord = m_ROM->microcodeWord(index.row());
-    std::map<ObjectID::ObjectID, std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
+    std::map<ObjectID::ObjectID, CodeWord> codeValues = m_Decoder->decodeValues(codeWord);
     std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
-    std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[device]);
+    std::vector<CodeWord> fieldValues = dec->fieldValues(codeValues[device]);
 
     if (role == Qt::CheckStateRole && dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean) {
         fieldValues[subDevice] = (value == Qt::Checked) ? 1 : 0;
@@ -316,13 +316,13 @@ void ComputerCodeModel::onExecutionTerminated()
     emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()), {ComputerCode::CursorState});
 }
 
-void ComputerCodeModel::setOpcode(int address, ObjectID::ObjectID objectId, std::uint64_t opcode)
+void ComputerCodeModel::setOpcode(int address, ObjectID::ObjectID objectId, CodeWord opcode)
 {
     quint64 codeWord = m_ROM->microcodeWord(address);
     std::shared_ptr<CommandDecoder> dec = m_Decoder->field(objectId).lock();
-    std::map<ObjectID::ObjectID, std::uint64_t> codeValues = m_Decoder->decodeValues(codeWord);
+    std::map<ObjectID::ObjectID, CodeWord> codeValues = m_Decoder->decodeValues(codeWord);
 
-    std::vector<std::uint64_t> fieldValues = dec->fieldValues(codeValues[objectId]);
+    std::vector<CodeWord> fieldValues = dec->fieldValues(codeValues[objectId]);
     fieldValues[dec->mainField()] = opcode;
     codeValues[objectId] = dec->value(fieldValues);
     codeWord = m_Decoder->value(codeValues);

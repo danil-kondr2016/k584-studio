@@ -46,7 +46,7 @@ const std::array<Nanoinstruction, 32> MPCCommand::lookup_table {
     Nanoinstruction{OP::IN,  0,    0x33E3, false}, // 11111
 };
 
-std::uint64_t MPCCommand::value(const std::vector<std::uint64_t> &fieldValues) const
+CodeWord MPCCommand::value(const std::vector<CodeWord> &fieldValues) const
 {
     std::uint64_t result;
     int F, A;
@@ -80,7 +80,7 @@ std::uint64_t MPCCommand::value(const std::vector<std::uint64_t> &fieldValues) c
     return result;
 }
 
-std::vector<std::uint64_t> MPCCommand::fieldValues(std::uint64_t value) const
+std::vector<CodeWord> MPCCommand::fieldValues(CodeWord value) const
 {
     int F, A;
 
@@ -90,7 +90,7 @@ std::vector<std::uint64_t> MPCCommand::fieldValues(std::uint64_t value) const
     int op = (value >> 5) & 31;
     Nanoinstruction instr = lookup_table[op];
 
-    std::vector<std::uint64_t> result;
+    std::vector<CodeWord> result;
     switch (F) {
     case 0: // режим РКС
     case 3: // режим РКМ
@@ -146,7 +146,7 @@ std::string MPCCommand::mnemonics(unsigned int value)
     return result;
 }
 
-std::string MPCCommand::fieldRepresentation(int index, std::uint64_t value, RepresentationType type) const
+std::string MPCCommand::fieldRepresentation(int index, CodeWord value, RepresentationType type) const
 {
     if (index > fieldCount() || index < 0)
         throw std::out_of_range("field index is out of range");
