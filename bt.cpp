@@ -37,12 +37,14 @@ bool BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
     case BUS::M3: value = m_M3->value(); break;
     case BUS::R1: value = m_R1->value(); break;
     case BUS::R2: value = m_R2->value(); break;
+    default: throw std::logic_error("invalid value of source");
     }
 
     if (instr.temp != BUS::NONE) {
         switch (instr.temp) {
         case BUS::R1: m_R1->setValue(value); break;
         case BUS::R2: m_R2->setValue(value); break;
+        default: throw std::logic_error("invalid value of temp");
         }
     }
 
@@ -57,6 +59,7 @@ bool BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
     case BUS::M3: m_M3->setValue(value); break;
     case BUS::R1: m_R1->setValue(value); break;
     case BUS::R2: m_R2->setValue(value); break;
+    default: throw std::logic_error("invalid value of destination");
     }
 
     return true;

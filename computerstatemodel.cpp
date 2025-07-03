@@ -243,6 +243,8 @@ bool ComputerStateModel::setData(const QModelIndex &index, const QVariant &value
         deviceState->setValue(newValueBool);
         emit dataChanged(index, index);
         break;
+    default:
+        return false;
     }
 
     return true;

@@ -359,6 +359,8 @@ void MicroprocessorUnit::shift(
             m_INV_WRLFT->setValue(!sign);
         }
         break;
+    default:
+        throw std::logic_error("shift is called for non-shift operation");
     }
 
     setOutput(VAR::WR, A);

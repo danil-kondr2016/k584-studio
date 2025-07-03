@@ -137,6 +137,7 @@ void CPUCommand::NanoinstructionTable::generateNanoinstruction(InstructionDescri
     case Operation::ASR: op = Nanoinstruction::Operation::ASR; break;
     case Operation::RSL: op = Nanoinstruction::Operation::RSL; break;
     case Operation::RSR: op = Nanoinstruction::Operation::RSR; break;
+    default:;
     }
 
     for (int r = 0; r < (reg?8:1); r++) {
@@ -317,6 +318,7 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
     case OP::SET_NC:
         alu = true;
         break;
+    default:;
     }
 
     std::string result;
@@ -338,6 +340,7 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
     case OP::RSL: result += "СЦЛ("; break;
     case OP::RSR: result += "СЦП("; break;
     case OP::NXOR: result += "!("; break;
+    default:;
     }
 
     if (instruction.arg1 != ARG::NONE) {
@@ -357,6 +360,7 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
                 case OP::OR: result += " or "; break;
                 case OP::XOR: case OP::NXOR:
                     result += " xor "; break;
+                default:;
                 }
 
                 if (instruction.inv_arg2) {
@@ -377,6 +381,7 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
                     case OP::ASL: case OP::ASR:
                     case OP::RSL: case OP::RSR:
                         result += " + "; break;
+                    default:;
                     }
                 }
             }
@@ -392,6 +397,7 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
                     if (instruction.inv_arg2)
                         result += " - 1";
                     break;
+                default:;
                 }
             }
         }
@@ -404,6 +410,7 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
             case OP::RSL: case OP::RSR:
                 result += " + " + carry_str;
                 break;
+            default:;
             }
         }
     }
@@ -420,6 +427,7 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
                 result += ", РРР";
         case OP::NXOR: result += ")"; break;
         case OP::SET_NC: result += "!П"; break;
+        default:;
         }
     }
 

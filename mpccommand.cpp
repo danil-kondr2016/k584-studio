@@ -175,6 +175,7 @@ std::string MPCCommand::fieldRepresentation(int index, std::uint64_t value, Repr
         case 0: return QString("%1").arg(value, 4, 16, '0').toStdString();
         case 1: return QString("%1").arg(value, 3, 16, '0').toStdString();
         }
+    default:;
     }
 
     return "";
