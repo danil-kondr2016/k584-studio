@@ -9,8 +9,8 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg LinguistTools)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg LinguistTools)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 
 set(PROJECT_SOURCES
         main.cpp
@@ -41,13 +41,10 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         lm.h lm.cpp
         btcommand.h btcommand.cpp
         bt.h bt.cpp
-
         fullmicrocodeworddecoder.h
         readonlymemory.h readonlymemory.cpp
         computer.h computer.cpp
         objectid.h
-
-
         computercodeitemdelegate.h computercodeitemdelegate.cpp
         resources.qrc
         fullmicrocodeworddecoder.cpp
@@ -56,7 +53,6 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         version.h
         aboutdialog.h aboutdialog.cpp aboutdialog.ui
         codeword.h
-
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET K584Studio APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
@@ -98,15 +94,7 @@ install(TARGETS K584Studio
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
-qt_generate_deploy_script(
-  TARGET K584Studio
-  OUTPUT_SCRIPT deploy_script
-  CONTENT "
-  qt_deploy_runtime_dependencies(EXECUTABLE $<TARGET_FILE:K584Studio> GENERATE_QT_CONF)
-  qt_deploy_translations(CATALOGS qt qtbase LOCALES ru)
-"
-)
-install(SCRIPT ${deploy_script})
+
 
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(K584Studio)
