@@ -2,13 +2,15 @@
 #define CPUCOMMAND_H
 
 #include "commanddecoder.h"
+#include "objectid.h"
 
 #include <map>
 
 class CPUCommand : public CommandDecoder
 {
+    using ObjID = ObjectID::ObjectID;
 public:
-    CPUCommand(std::uint64_t deviceId) : CommandDecoder(deviceId)
+    CPUCommand(ObjID deviceId) : CommandDecoder(deviceId)
     {}
 
     struct Nanoinstruction {

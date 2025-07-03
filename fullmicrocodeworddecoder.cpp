@@ -7,7 +7,7 @@ QCborValue FullMicrocodeWordDecoder::serialize() const
 {
     QCborMap result;
 
-    for (std::uint64_t id: m_commandDecoderIds) {
+    for (ObjectID::ObjectID id: m_commandDecoderIds) {
         QCborArray parameters;
         parameters.append(QCborValue(qint64(m_packingDescriptors.at(id).mask)));
         parameters.append(QCborValue(qint64(m_packingDescriptors.at(id).shift)));

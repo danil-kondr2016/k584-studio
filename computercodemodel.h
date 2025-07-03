@@ -9,11 +9,10 @@
 
 #include <utility>
 
-#include "device.h"
 #include "computer.h"
-#include "commanddecoder.h"
 #include "fullmicrocodeworddecoder.h"
 #include "readonlymemory.h"
+#include "objectid.h"
 
 #include <QList>
 
@@ -22,7 +21,7 @@ class ComputerCodeModel : public QAbstractItemModel
     Q_OBJECT
 
     struct MicrocodeField {
-        std::uint64_t field;
+        ObjectID::ObjectID field;
         int subField;
     };
 
@@ -49,7 +48,7 @@ public:
     bool canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const override;
     bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
 
-    void setOpcode(int address, std::uint64_t objectId, std::uint64_t opcode);
+    void setOpcode(int address, ObjectID::ObjectID objectId, std::uint64_t opcode);
     void setInsertMode(bool mode) {
         m_insertMode = mode;
     }

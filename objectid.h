@@ -5,7 +5,9 @@
 
 namespace ObjectID {
 
-const std::uint64_t NullObject = 0;
+enum class ObjectID : std::uint32_t {};
+
+const ObjectID NullObject = ObjectID(0);
 
 enum class Type
 {
@@ -18,26 +20,26 @@ enum class Type
     CommandInput
 };
 
-static inline std::uint64_t Create(int device, Type type, int subDevice)
+static inline ObjectID Create(int device, Type type, int subDevice)
 {
-    return ((device & 0xFFFF) << 16)
+    return static_cast<ObjectID>(((device & 0xFFFF) << 16)
     | ((static_cast<int>(type) & 0xF) << 12)
-        | (subDevice & 0xFFF);
+        | (subDevice & 0xFFF));
 }
 
-static inline int GetDevice(std::uint64_t objectId)
+static inline int GetDevice(ObjectID objectId)
 {
-    return (objectId >> 16) & 0xFFFF;
+    return (static_cast<std::uint32_t>(objectId) >> 16) & 0xFFFF;
 }
 
-static inline Type GetObjectType(std::uint64_t objectId)
+static inline Type GetObjectType(ObjectID objectId)
 {
-    return static_cast<Type>((objectId >> 12) & 0xF);
+    return static_cast<Type>((static_cast<std::uint32_t>(objectId) >> 12) & 0xF);
 }
 
-static inline int GetSubdevice(std::uint64_t objectId)
+static inline int GetSubdevice(ObjectID objectId)
 {
-    return (objectId & 0xFFF);
+    return (static_cast<std::uint32_t>(objectId) & 0xFFF);
 }
 
 };

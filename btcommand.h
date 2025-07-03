@@ -2,14 +2,16 @@
 #define BTCOMMAND_H
 
 #include "commanddecoder.h"
+#include "objectid.h"
 
 #include <QString>
 #include <map>
 
 class BTCommand : public CommandDecoder
 {
+    using ObjID = ObjectID::ObjectID;
 public:
-    BTCommand(std::uint64_t deviceId) : CommandDecoder(deviceId)
+    BTCommand(ObjID deviceId) : CommandDecoder(deviceId)
     {}
 
     static const std::uint64_t FORBIDDEN_OPCODE = 0x66;

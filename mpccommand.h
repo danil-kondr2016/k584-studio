@@ -10,6 +10,7 @@
 
 class MPCCommand : public CommandDecoder
 {
+    using ObjID = ObjectID::ObjectID;
 public:
     static const int R_FIELD_MASK = 3;
 
@@ -19,7 +20,7 @@ public:
     static const int F_FIELD_SHIFT = 12;
     static const int F_FIELD_MASK = 3;
 
-    MPCCommand(std::uint64_t deviceId) : CommandDecoder(deviceId)
+    MPCCommand(ObjID deviceId) : CommandDecoder(deviceId)
     {}
 
     struct Nanoinstruction {

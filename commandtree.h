@@ -7,19 +7,22 @@
 #include <memory>
 #include <stdexcept>
 
+#include "objectid.h"
+
 class CommandTree
 {
+    using ObjID = ObjectID::ObjectID;
 public:
     class Node
     {
     private:
-        std::uint64_t m_objectId;
+        ObjID m_objectId;
     public:
-        Node(std::uint64_t objectId)
+        Node(ObjID objectId)
             : m_objectId(objectId)
         {}
 
-        std::uint64_t objectId() const {
+        ObjID objectId() const {
             return m_objectId;
         }
 
@@ -38,7 +41,7 @@ public:
         std::string m_name;
         Node *m_parent;
     public:
-        Group(std::string name, std::uint64_t objectId, Node *parent=nullptr)
+        Group(std::string name, ObjID objectId, Node *parent=nullptr)
             : Node(objectId), m_name(name), m_parent(parent)
         {}
 
@@ -74,7 +77,7 @@ public:
         std::uint64_t m_opcode;
         Node *m_parent;
     public:
-        Leaf(std::string name, std::uint64_t opcode, std::uint64_t objectId, Node *parent=nullptr)
+        Leaf(std::string name, std::uint64_t opcode, ObjID objectId, Node *parent=nullptr)
             : Node(objectId), m_name(name), m_opcode(opcode), m_parent(parent)
         {}
 
@@ -103,10 +106,10 @@ public:
         }
     };
 private:
-    std::uint64_t m_objectId;
+    ObjID m_objectId;
     std::unique_ptr<Node> m_root;
 public:
-    CommandTree(std::string name, std::uint64_t objectId)
+    CommandTree(std::string name, ObjID objectId)
         : m_root(new Group(name, objectId)), m_objectId(objectId)
     {}
 

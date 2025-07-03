@@ -8,21 +8,22 @@
 #include <memory>
 
 #include "commandtree.h"
-#include "namedvalue.h"
+#include "objectid.h"
 
 class CommandDecoder
 {
 private:
-    std::uint64_t m_objectId;
+    using ObjID = ObjectID::ObjectID;
+    ObjID m_objectId;
 public:
-    CommandDecoder(std::uint64_t objectId) : m_objectId(objectId)
+    CommandDecoder(ObjID objectId) : m_objectId(objectId)
     {}
 
     enum class FieldType {
         Numeric, Boolean, Mnemonic
     };
 
-    std::uint64_t objectId() const {
+    ObjID objectId() const {
         return m_objectId;
     }
 
@@ -48,9 +49,10 @@ public:
 class BooleanCommandDecoder : public CommandDecoder
 {
 private:
+    using ObjID = ObjectID::ObjectID;
     std::string m_name;
 public:
-    BooleanCommandDecoder(std::uint64_t deviceId, std::string name="")
+    BooleanCommandDecoder(ObjID deviceId, std::string name="")
         : CommandDecoder(deviceId), m_name(name)
     {}
 

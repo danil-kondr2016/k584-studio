@@ -195,18 +195,18 @@ bool Computer::executeSingleInstruction()
     int IP = address();
     quint64 codeWord = m_ROM->microcodeWord(IP);
 
-    std::map<std::uint64_t, std::uint64_t> values = m_Decoder->decodeValues(codeWord);
+    std::map<ObjectID::ObjectID, std::uint64_t> values = m_Decoder->decodeValues(codeWord);
     // Получаем:
     // 0 - МИ БМПП
     // 1 - МИ БМП
     // 2 - ВхПАЛУ
     // 3 - МИ МЛУ
     // 4 - МИ БМУ
-    std::uint64_t bt_cmd_id = m_BT->command()->objectId();
-    std::uint64_t mpc_cmd_id = m_MPC->command()->objectId();
-    std::uint64_t cpu_cmd_id = m_CPU->command()->objectId();
-    std::uint64_t cpu_ci_id = m_CPU->carryInputDecoder()->objectId();
-    std::uint64_t lm_cmd_id = m_LM->command()->objectId();
+    ObjectID::ObjectID bt_cmd_id = m_BT->command()->objectId();
+    ObjectID::ObjectID mpc_cmd_id = m_MPC->command()->objectId();
+    ObjectID::ObjectID cpu_cmd_id = m_CPU->command()->objectId();
+    ObjectID::ObjectID cpu_ci_id = m_CPU->carryInputDecoder()->objectId();
+    ObjectID::ObjectID lm_cmd_id = m_LM->command()->objectId();
 
     // 1. Исполняем команду для БМПП (мы так будем постоянно делать)
     // Если команда предполагает ввод из М3, то:
@@ -471,7 +471,7 @@ void Computer::loadFile(QString path)
     }
 
     QDataStream codeStream(code);
-    std::map<quint64, quint64> unpackedCodeWord;
+    std::map<ObjectID::ObjectID, quint64> unpackedCodeWord;
 
     codeStream.setByteOrder(QDataStream::LittleEndian);
     int address = 0;
@@ -483,7 +483,7 @@ void Computer::loadFile(QString path)
 
         unpackedCodeWord.clear();
         for (auto iter = packingDescriptors.constBegin(); iter != packingDescriptors.constEnd(); iter++) {
-            quint64 objectId = iter.key().toInteger();
+            ObjectID::ObjectID objectId = static_cast<ObjectID::ObjectID>(iter.key().toInteger());
             QCborArray descriptor = iter.value().toArray();
 
             quint64 mask = descriptor.at(0).toInteger();

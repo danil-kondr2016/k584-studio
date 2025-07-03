@@ -4,11 +4,13 @@
 #include <QString>
 
 #include "commanddecoder.h"
+#include "objectid.h"
 
 class LMCommand : public CommandDecoder
 {
+    using ObjID = ObjectID::ObjectID;
 public:
-    LMCommand(std::uint64_t deviceId)
+    LMCommand(ObjID deviceId)
         : CommandDecoder(deviceId)
     {}
 

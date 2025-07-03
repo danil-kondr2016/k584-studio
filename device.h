@@ -10,16 +10,18 @@
 #include "singlepin.h"
 #include "register.h"
 #include "commanddecoder.h"
+#include "objectid.h"
 
 class Device
 {
 private:
-    std::uint64_t m_objectId;
+    using ObjID = ObjectID::ObjectID;
+    ObjID m_objectId;
 public:
-    Device(std::uint64_t objectId) : m_objectId(objectId)
+    Device(ObjID objectId) : m_objectId(objectId)
     {}
 
-    std::uint64_t objectId() const {
+    ObjID objectId() const {
         return m_objectId;
     }
 

@@ -4,6 +4,8 @@
 #include <QDataStream>
 #include <QIODevice>
 
+#include "objectid.h"
+
 DeviceCommandTreeModel::DeviceCommandTreeModel(QObject *parent)
     : QAbstractItemModel(parent)
 {}
@@ -131,14 +133,14 @@ QMimeData *DeviceCommandTreeModel::mimeData(const QModelIndexList &indexes) cons
         return nullptr;
 
     // найти индекс корня
-    quint64 device = node->objectId();
+    ObjectID::ObjectID device = node->objectId();
 
     // записать устройство и опкод
     QMimeData *result = new QMimeData();
     QByteArray mimeData;
     QDataStream cmd(&mimeData, QIODevice::WriteOnly);
 
-    cmd << device;
+    cmd << static_cast<std::uint32_t>(device);
     cmd << node->opcode();
 
     result->setData("application/vnd.k584-studio.command", mimeData);
