@@ -36,17 +36,17 @@ void InputDialog::updateVisual()
     }
 
     QString newBinary = QString("%1 %2 %3 %4")
-                            .arg((m_value >> 12) & 15, 4, 2, '0')
-                            .arg((m_value >> 8)  & 15, 4, 2, '0')
-                            .arg((m_value >> 4)  & 15, 4, 2, '0')
-                            .arg(m_value         & 15, 4, 2, '0');
+                            .arg((m_value >> 12) & 15, 4, 2, QChar('0'))
+                            .arg((m_value >> 8)  & 15, 4, 2, QChar('0'))
+                            .arg((m_value >> 4)  & 15, 4, 2, QChar('0'))
+                            .arg(m_value         & 15, 4, 2, QChar('0'));
 
     int cursorPos = ui->binaryLineEdit->cursorPosition();
     ui->binaryLineEdit->setText(newBinary);
     ui->binaryLineEdit->setCursorPosition(cursorPos);
 
     cursorPos = ui->decimalLineEdit->cursorPosition();
-    ui->decimalLineEdit->setText(QString("%1").arg(m_value, 5, 10, '0'));
+    ui->decimalLineEdit->setText(QString("%1").arg(m_value, 5, 10, QChar('0')));
     ui->decimalLineEdit->setCursorPosition(cursorPos);
 }
 

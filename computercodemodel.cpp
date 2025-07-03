@@ -90,7 +90,7 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
     if (role != Qt::CheckStateRole) {
         switch (index.column()) {
         case 0: return QString("%1").arg(index.row()==m_Computer->address()?"A":" ");
-        case 1: return QString("%1").arg(index.row(), 3, 10, '0');
+        case 1: return QString("%1").arg(index.row(), 3, 10, QChar('0'));
         }
 
         if (index.column() == columnCount(QModelIndex())-1)

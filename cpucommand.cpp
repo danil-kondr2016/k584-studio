@@ -446,9 +446,9 @@ std::string CPUCommand::fieldRepresentation(int index, CodeWord value, Represent
     case RepresentationType::Decimal:
         return std::to_string(value);
     case RepresentationType::Hexadecimal:
-        return QString("%1").arg(value, (width()+3)/4, 16, '0').toStdString();
+        return QString("%1").arg(value, (width()+3)/4, 16, QChar('0')).toStdString();
     case RepresentationType::Binary:
-        return QString("%1").arg(value, width(), 2, '0').toStdString();
+        return QString("%1").arg(value, width(), 2, QChar('0')).toStdString();
     }
 
     throw std::logic_error("invalid type");

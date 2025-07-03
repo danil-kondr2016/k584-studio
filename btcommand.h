@@ -89,9 +89,9 @@ public:
         case RepresentationType::Decimal:
             return std::to_string(value);
         case RepresentationType::Hexadecimal:
-            return QString("%1").arg(value, 2, 16, '0').toStdString();
+            return QString("%1").arg(value, 2, 16, QChar('0')).toStdString();
         case RepresentationType::Binary:
-            return QString("%1").arg(value, 8, 2, '0').toStdString();
+            return QString("%1").arg(value, 8, 2, QChar('0')).toStdString();
         }
 
         throw std::logic_error("invalid type");

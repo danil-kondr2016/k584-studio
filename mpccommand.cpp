@@ -165,15 +165,15 @@ std::string MPCCommand::fieldRepresentation(int index, CodeWord value, Represent
         break;
     case RepresentationType::Binary:
         switch (index) {
-        case 0: return QString("%1").arg(value, width(), 2, '0').toStdString();
-        case 1: return QString("%1").arg(value, 10, 2, '0').toStdString();
+        case 0: return QString("%1").arg(value, width(), 2, QChar('0')).toStdString();
+        case 1: return QString("%1").arg(value, 10, 2, QChar('0')).toStdString();
         }
     case RepresentationType::Decimal:
         return std::to_string(value);
     case RepresentationType::Hexadecimal:
         switch (index) {
-        case 0: return QString("%1").arg(value, 4, 16, '0').toStdString();
-        case 1: return QString("%1").arg(value, 3, 16, '0').toStdString();
+        case 0: return QString("%1").arg(value, 4, 16, QChar('0')).toStdString();
+        case 1: return QString("%1").arg(value, 3, 16, QChar('0')).toStdString();
         }
     default:;
     }
