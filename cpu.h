@@ -95,6 +95,7 @@ private:
         case VAR::WR:  m_WR->setValue(value); break;
         case VAR::XWR: m_XWR->setValue(value); break;
         case VAR::DO:  m_DO->setValue(value); break;
+        default:;
         }
     }
 public:

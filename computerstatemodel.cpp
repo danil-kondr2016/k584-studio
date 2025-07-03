@@ -121,6 +121,7 @@ QModelIndex ComputerStateModel::parent(const QModelIndex &child) const
         return QModelIndex();
     case id_type::T_STATE:
         return createIndex(device, 0, itemId(device, id_type::T_DEVICE, 0));
+    default:;
     }
 
     return QModelIndex();

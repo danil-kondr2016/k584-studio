@@ -140,6 +140,7 @@ bool MicroprogramController::execute()
             m_useRMA2 = !m_useRMA2;
             NewA = (A & 0x300) | 0x40 | (A & 0x7);
             break;
+        default: return false;
         }
 
         A = NewA;
