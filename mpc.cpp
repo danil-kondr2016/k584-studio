@@ -1,4 +1,5 @@
 #include "mpc.h"
+#include "mpccommand.h"
 
 using ObjectID::Device_MPC;
 using ObjType = ObjectID::Type;
@@ -114,24 +115,24 @@ bool MicroprogramController::execute()
             break;
         case OP::MPS:
             NewA = (A & 0x300);
-            if (ri_value & 0x80 == 0x00) {
+            if ((ri_value & 0x80) == 0x00) {
                 NewA |= 0x78 | (ri_value & 0x7);
             }
-            else if (ri_value & 0xC0 == 0x80) {
+            else if ((ri_value & 0xC0) == 0x80) {
                 NewA |= 0x80 | (ri_value & 0x3F);
             }
-            else if (ri_value & 0xF0 == 0xC0) {
+            else if ((ri_value & 0xF0) == 0xC0) {
                 // 11000xxx -> 11000bbb
                 // 11001xxx -> 11001bbb
                 NewA |= ri_value;
             }
-            else if (ri_value & 0xF0 == 0xD0) {
+            else if ((ri_value & 0xF0) == 0xD0) {
                 NewA |= 0x70 | (ri_value & 0x7);
             }
-            else if (ri_value & 0xF0 == 0xE0) {
+            else if ((ri_value & 0xF0) == 0xE0) {
                 NewA |= 0x70 | (ri_value & 0x7);
             }
-            else if (ri_value & 0xF0 == 0xF0) {
+            else if ((ri_value & 0xF0) == 0xF0) {
                 NewA |= 0x70 | (ri_value & 0x7);
             }
             break;
