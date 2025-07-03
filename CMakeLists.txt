@@ -14,45 +14,57 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 
 set(PROJECT_SOURCES
         main.cpp
+        # Types
+        codeword.h
+        namedvalue.h
+        objectid.h
+        # Devices
+        device.h
+        cpu.h cpu.cpp # Microprocessor unit
+        mpc.h mpc.cpp # Microprogram controller
+        lm.h  lm.cpp  # Logical muxer
+        bt.h  bt.cpp  # Bus transceiver
+        register.h
+        singlepin.h
+        computer.h computer.cpp
+        readonlymemory.h readonlymemory.cpp
+        # Command decoder classes
+        commanddecoder.h
+        cpucommand.h cpucommand.cpp
+        mpccommand.h mpccommand.cpp
+        lmcommand.h  lmcommand.cpp
+        btcommand.h  btcommand.cpp
+        fullmicrocodeworddecoder.h fullmicrocodeworddecoder.cpp
+        commandtree.h
+        # Data models
+        computerstatemodel.h computerstatemodel.cpp
+        devicecommandtreemodel.h devicecommandtreemodel.cpp
+        computercodemodel.h computercodemodel.cpp
+        computercodeitemdelegate.h computercodeitemdelegate.cpp
+        # Main window form
         mainwindow.cpp
         mainwindow.h
         mainwindow.ui
+        # Input dialog
+        inputdialog.h
+        inputdialog.cpp
+        inputdialog.ui
+        # About dialog
+        aboutdialog.h
+        aboutdialog.cpp
+        aboutdialog.ui
+        # Resources
+        resources.qrc
+        # Version
+        version.h
+        # Exceptions
+        invalidformaterror.h
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(K584Studio
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
-        singlepin.h
-        commanddecoder.h
-        register.h
-        device.h
-        cpu.h cpu.cpp
-        cpucommand.h
-        cpucommand.cpp
-        computerstatemodel.h computerstatemodel.cpp
-        mpc.h mpc.cpp
-        commandtree.h
-        devicecommandtreemodel.h devicecommandtreemodel.cpp
-        namedvalue.h
-        mpccommand.h mpccommand.cpp
-        computercodemodel.h computercodemodel.cpp
-        lmcommand.h lmcommand.cpp
-        lm.h lm.cpp
-        btcommand.h btcommand.cpp
-        bt.h bt.cpp
-        fullmicrocodeworddecoder.h
-        readonlymemory.h readonlymemory.cpp
-        computer.h computer.cpp
-        objectid.h
-        computercodeitemdelegate.h computercodeitemdelegate.cpp
-        resources.qrc
-        fullmicrocodeworddecoder.cpp
-        inputdialog.h inputdialog.cpp inputdialog.ui
-        invalidformaterror.h
-        version.h
-        aboutdialog.h aboutdialog.cpp aboutdialog.ui
-        codeword.h
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET K584Studio APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
