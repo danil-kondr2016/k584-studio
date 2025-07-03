@@ -52,6 +52,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(computer, &Computer::codeLoaded, this, &MainWindow::onCodeLoaded);
     connect(computer, &Computer::fileLoaded, this, &MainWindow::onFileLoaded);
     connect(rom, &ComputerCodeModel::linesPasted, this, &MainWindow::selectCodeRows);
+    connect(ui->about_qt, &QAction::triggered, &QApplication::aboutQt);
 
     QClipboard *clipboard = QGuiApplication::clipboard();
     connect(clipboard, &QClipboard::changed, this, &MainWindow::enablePasteButton);
