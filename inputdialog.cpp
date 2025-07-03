@@ -28,9 +28,8 @@ void InputDialog::updateVisual()
 {
     for (int i = 0; i < 16; i++) {
         QString name = QString("checkBox_%1").arg(i+1);
-        QAnyStringView svName(name);
 
-        QCheckBox *checkBox = findChild<QCheckBox *>(svName);
+        QCheckBox *checkBox = findChild<QCheckBox *>(name);
         int bit = m_value & (1 << (15-i));
         checkBox->setChecked(bit);
     }
@@ -56,9 +55,9 @@ void InputDialog::updateBinaryLineEdit(QString newText)
     QString text = "";
 
     for (int i = 0; i < 19; i++) {
-        if (displayText[i] == " " && (i%5)!=4)
+        if (displayText[i] == ' ' && (i%5)!=4)
             text += "0";
-        else if (displayText[i] != " ")
+        else if (displayText[i] != ' ')
             text += displayText[i];
 
         if ((i+1) % 5 == 0) {
@@ -87,9 +86,9 @@ void InputDialog::updateDecimalLineEdit(QString newText)
     QString text = "";
 
     for (int i = 0; i < 5; i++) {
-        if (displayText[i] == " ")
+        if (displayText[i] == ' ')
             text += "0";
-        else if (displayText[i] != " ")
+        else if (displayText[i] != ' ')
             text += displayText[i];
     }
 
@@ -112,9 +111,8 @@ void InputDialog::updateCheckboxes(bool)
     int newValue = 0;
     for (int i = 0; i < 16; i++) {
         QString name = QString("checkBox_%1").arg(i+1);
-        QAnyStringView svName(name);
 
-        QCheckBox *checkBox = findChild<QCheckBox *>(svName);
+        QCheckBox *checkBox = findChild<QCheckBox *>(name);
         newValue <<= 1;
         newValue |= checkBox->isChecked() ? 1 : 0;
     }
