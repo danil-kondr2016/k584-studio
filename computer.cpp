@@ -189,8 +189,12 @@ bool Computer::executeSingleInstruction()
     m_hasInput = false;
     m_inputValue = 0;
 
+    // Получение адреса из БМУ. Пользователь, когда изменяет состояние
+    // РАМК1 или РАМК2, хочет, чтобы изменился текущий адрес.
+    int IP = m_MPC->currentRMA()->value();
+    m_Address->setValue(IP);
+
     // Считывание микрокоманды
-    int IP = address();
     quint64 codeWord = m_ROM->microcodeWord(IP);
 
     std::map<ObjectID::ObjectID, CodeWord> values = m_Decoder->decodeValues(codeWord);

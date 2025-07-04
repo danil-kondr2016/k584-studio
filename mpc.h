@@ -78,6 +78,10 @@ public:
         return m_MI;
     }
 
+    std::shared_ptr<Register> currentRMA() const {
+        return m_useRMA2 ? m_RMA2 : m_RMA1;
+    }
+
     virtual bool execute() override;
     virtual void reset() override {
         m_RMA1->reset();
