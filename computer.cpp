@@ -257,12 +257,10 @@ bool Computer::executeSingleInstruction()
 
 void Computer::singleStep()
 {
-    QtConcurrent::run([this] {
-        bool result = true;
-        result = executeSingleInstruction();
+    QThreadPool::globalInstance()->start([this] {
+        executeSingleInstruction();
         emit executionTerminated();
         emit stateChanged();
-        return result;
     });
 }
 
