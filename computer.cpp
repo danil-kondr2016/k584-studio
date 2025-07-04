@@ -84,7 +84,6 @@ bool Computer::executeBT(unsigned opcode, bool takeInput)
         m_inputMutex.lock();
         m_waitInput.wait(&m_inputMutex);
         if (!m_hasInput) {
-            m_state = ExecutionState::Break;
             m_inputMutex.unlock();
             return false;
         }
@@ -98,7 +97,7 @@ bool Computer::executeBT(unsigned opcode, bool takeInput)
     M3->setValue(m_External->value());
     MI->setValue(opcode);
     if (!m_BT->execute()) {
-        m_state = ExecutionState::InvalidInstruction;
+        emit invalidInstruction(address());
         return false;
     }
     m_Input->setValue(M1->value());
@@ -134,7 +133,7 @@ bool Computer::executeCPU(unsigned opcode, bool carry)
     m_CPU->carryInput()->setValue(carry);
 
     if (!m_CPU->execute()) {
-        m_state = ExecutionState::InvalidInstruction;
+        emit invalidInstruction(address());
         return false;
     }
 
@@ -159,7 +158,7 @@ bool Computer::executeLM(unsigned int opcode)
 
     m_LM->MI()->setValue(opcode);
     if (!m_LM->execute()) {
-        m_state = ExecutionState::InvalidInstruction;
+        emit invalidInstruction(address());
         return false;
     }
 
@@ -174,7 +173,7 @@ bool Computer::executeMPC(unsigned int opcode)
     m_MPC->MI()->setValue(opcode);
 
     if (!m_MPC->execute()) {
-        m_state = ExecutionState::InvalidInstruction;
+        emit invalidInstruction(address());
         return false;
     }
     m_Address->setValue(m_MPC->addressBus()->value());
@@ -189,7 +188,6 @@ bool Computer::executeSingleInstruction()
     // если программа вдруг зациклилась.
     m_hasInput = false;
     m_inputValue = 0;
-    m_state = ExecutionState::Success;
 
     // Считывание микрокоманды
     int IP = address();
@@ -217,8 +215,6 @@ bool Computer::executeSingleInstruction()
     // в отдельной переменной
 
     if (!executeBT(values[bt_cmd_id])) {
-        if (m_state != ExecutionState::InvalidInstruction)
-            emit invalidInstruction(IP);
         return false;
     }
 
@@ -231,20 +227,17 @@ bool Computer::executeSingleInstruction()
 
     // 2. Исполняем команду для БМП (входы 1 и 2). Потом - БМПП
     if (!executeCPU(values[cpu_cmd_id], values[cpu_ci_id])) {
-        emit invalidInstruction(IP);
         return false;
     }
     executeBT(values[bt_cmd_id], false);
 
     // 3. Исполняем команду для МЛУ. БМП отдал значения своих выходов
     if (!executeLM(values[lm_cmd_id])) {
-        emit invalidInstruction(IP);
         return false;
     }
 
     // 4. Исполняем команду для БМУ. Потом - БМПП
     if (!executeMPC(values[mpc_cmd_id]))  {
-        emit invalidInstruction(IP);
         return false;
     }
     executeBT(values[bt_cmd_id], false);
@@ -308,7 +301,6 @@ void Computer::resetComputer()
     m_Address->reset();
     m_hasInput = false;
     m_inputValue = 0;
-    m_state = ExecutionState::Success;
 
     emit executionTerminated();
     emit stateChanged();

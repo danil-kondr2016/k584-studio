@@ -86,5 +86,7 @@ private slots:
     void selectCodeRows(int start, int count);
 
     void about();
+
+    void invalidInstruction(int IP);
 };
 #endif // MAINWINDOW_H

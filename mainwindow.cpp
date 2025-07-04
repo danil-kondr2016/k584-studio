@@ -53,6 +53,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(computer, &Computer::fileLoaded, this, &MainWindow::onFileLoaded);
     connect(rom, &ComputerCodeModel::linesPasted, this, &MainWindow::selectCodeRows);
     connect(ui->about_qt, &QAction::triggered, &QApplication::aboutQt);
+    connect(computer, &Computer::invalidInstruction, this, &MainWindow::invalidInstruction);
 
     QClipboard *clipboard = QGuiApplication::clipboard();
     connect(clipboard, &QClipboard::changed, this, &MainWindow::enablePasteButton);
@@ -460,4 +461,10 @@ void MainWindow::selectCodeRows(int start, int count)
     for (int i = start; i <= last && i < N_INSTRUCTIONS; i++) {
         microcodeSelectionModel->select(rom->index(i, 0, QModelIndex()), QItemSelectionModel::Select | QItemSelectionModel::Rows);
     }
+}
+
+void MainWindow::invalidInstruction(int IP)
+{
+    QString message = QString("Неправильная инструкция по адресу %1").arg(IP);
+    QMessageBox::critical(this, QString("Ошибка"), message);
 }

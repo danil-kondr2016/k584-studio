@@ -47,20 +47,9 @@ class Computer : public QObject
     bool executeLM(unsigned opcode);
 
     bool executeSingleInstruction();
-public:
-    enum class ExecutionState {
-        Success,
-        Break,
-        InvalidInstruction
-    };
-private:
-    ExecutionState m_state;
+
 public:
     explicit Computer(QObject *parent = nullptr);
-
-    ExecutionState state() const {
-        return m_state;
-    }
 
     std::weak_ptr<MicroprocessorUnit> processor() const {
         return m_CPU;
