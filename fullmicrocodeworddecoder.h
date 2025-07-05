@@ -21,7 +21,6 @@
 #define FULLMICROCODEWORDDECODER_H
 
 #include <QObject>
-#include <QCborValue>
 
 #include <vector>
 #include <map>
@@ -153,8 +152,6 @@ public:
         
         return result;
     }
-
-    QCborValue serialize() const;
 };
 
 #endif // FULLMICROCODEWORDDECODER_H

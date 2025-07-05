@@ -34,7 +34,7 @@ set(PROJECT_SOURCES
         mpccommand.h mpccommand.cpp
         lmcommand.h  lmcommand.cpp
         btcommand.h  btcommand.cpp
-        fullmicrocodeworddecoder.h fullmicrocodeworddecoder.cpp
+        fullmicrocodeworddecoder.h
         commandtree.h
         # Data models
         computerstatemodel.h computerstatemodel.cpp
