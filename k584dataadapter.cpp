@@ -314,38 +314,33 @@ void K584DataAdapter::savePackingDescriptors(QCborStreamWriter &writer)
     writer.endMap();
 }
 
-void K584DataAdapter::saveCodeSection(QCborStreamWriter &writer)
+void K584DataAdapter::saveMicrocode(QCborStreamWriter &writer)
 {
-    int breakpoints_count = 0;
-    int comments_count = 0;
     int code_size = 0;
-
     CodeWord default_code_word = m_Decoder->defaultValue();
     code_size = N_INSTRUCTIONS;
     for (; code_size > 0; code_size--)
         if (m_ROM->microcodeWord(code_size - 1) != default_code_word)
             break;
-    for (int i = 0; i < N_INSTRUCTIONS; i++)
-        if (!m_ROM->comment(i).isEmpty())
-            comments_count++;
-    for (int i = 0; i < N_INSTRUCTIONS; i++)
-        if (m_ROM->breakpoint(i))
-            breakpoints_count++;
 
-    writer.append(TAG_K584_CODE);
-    writer.startMap(3);
     writer.append(QString("code"));
     writer.append(TAG_UINT64LE_ARRAY);
 
-    {
-        QByteArray code;
-        QDataStream codeStream(&code, QIODeviceBase::WriteOnly);
-        codeStream.setByteOrder(QDataStream::LittleEndian);
-        for (int i = 0; i < code_size; i++) {
-            codeStream << m_ROM->microcodeWord(i);
-        }
-        writer.append(code);
+    QByteArray code;
+    QDataStream codeStream(&code, QIODeviceBase::WriteOnly);
+    codeStream.setByteOrder(QDataStream::LittleEndian);
+    for (int i = 0; i < code_size; i++) {
+        codeStream << m_ROM->microcodeWord(i);
     }
+    writer.append(code);
+}
+
+void K584DataAdapter::saveComments(QCborStreamWriter &writer)
+{
+    int comments_count = 0;
+    for (int i = 0; i < N_INSTRUCTIONS; i++)
+        if (!m_ROM->comment(i).isEmpty())
+            comments_count++;
 
     if (comments_count > 0) {
         writer.append(QString("comments"));
@@ -359,6 +354,15 @@ void K584DataAdapter::saveCodeSection(QCborStreamWriter &writer)
         }
         writer.endMap();
     }
+}
+
+void K584DataAdapter::saveBreakpoints(QCborStreamWriter &writer)
+{
+    int breakpoints_count = 0;
+
+    for (int i = 0; i < N_INSTRUCTIONS; i++)
+        if (m_ROM->breakpoint(i))
+            breakpoints_count++;
 
     if (breakpoints_count > 0) {
         writer.append(QString("breakpoints"));
@@ -369,6 +373,15 @@ void K584DataAdapter::saveCodeSection(QCborStreamWriter &writer)
         }
         writer.endArray();
     }
+}
+
+void K584DataAdapter::saveCodeSection(QCborStreamWriter &writer)
+{
+    writer.append(TAG_K584_CODE);
+    writer.startMap(3);
+    saveMicrocode(writer);
+    saveComments(writer);
+    saveBreakpoints(writer);
     writer.endMap();
 }
 

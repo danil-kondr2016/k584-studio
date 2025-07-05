@@ -40,6 +40,10 @@ class K584DataAdapter : public QObject
     void savePackingDescriptors(QCborStreamWriter &writer);
     void saveCodeSection(QCborStreamWriter &writer);
 
+    void saveMicrocode(QCborStreamWriter &writer);
+    void saveComments(QCborStreamWriter &writer);
+    void saveBreakpoints(QCborStreamWriter &writer);
+
 public:
     K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent=nullptr);
 
