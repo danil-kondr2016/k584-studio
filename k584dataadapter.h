@@ -12,9 +12,11 @@
 
 #include <map>
 
-class K584DataAdapter
+#include <QObject>
+
+class K584DataAdapter : public QObject
 {
-private:
+    Q_OBJECT
     using ObjID = ObjectID::ObjectID;
     struct PackingDescriptor {
         CodeWord mask;
@@ -39,7 +41,7 @@ private:
     void saveCodeSection(QCborStreamWriter &writer);
 
 public:
-    K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder);
+    K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent=nullptr);
 
     void loadData(QCborStreamReader &reader);
     void saveData(QCborStreamWriter &writer);

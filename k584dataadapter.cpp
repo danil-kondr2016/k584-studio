@@ -25,8 +25,8 @@ constexpr QCborTag TAG_UINT64LE_ARRAY = QCborTag(71ULL);
  * })
  */
 
-K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder)
-    : m_ROM(rom), m_Decoder(decoder)
+K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent)
+    : m_ROM(rom), m_Decoder(decoder), QObject(parent)
 {}
 
 void K584DataAdapter::loadHeader(QCborStreamReader &reader)
