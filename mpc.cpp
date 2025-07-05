@@ -44,7 +44,7 @@ MicroprogramController::MicroprogramController()
 
 bool MicroprogramController::execute()
 {
-    std::uint64_t command = m_MI->value();
+    BaseValue command = m_MI->value();
     int F, A, R;
 
     F = (command >> 12) & 3;

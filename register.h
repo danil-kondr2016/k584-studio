@@ -33,7 +33,7 @@ private:
     BaseValue m_defaultValue;
     BaseValue m_value;
 public:
-    Register(std::string name, int width, BaseValue defaultValue, std::uint64_t value)
+    Register(std::string name, int width, BaseValue defaultValue, BaseValue value)
         : NamedValue(name), m_width(width), m_mask((1 << width) - 1),
         m_defaultValue(defaultValue & m_mask), m_value(value & m_mask)
     {}

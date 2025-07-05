@@ -46,7 +46,7 @@ class Computer : public QObject
     QMutex m_inputMutex;
     QWaitCondition m_waitInput;
     bool m_hasInput;
-    std::uint64_t m_inputValue;
+    BaseValue m_inputValue;
 
     QFutureWatcher<bool> m_watcher;
 

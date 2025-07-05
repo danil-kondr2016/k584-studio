@@ -35,7 +35,7 @@ public:
     BTCommand(ObjID deviceId) : CommandDecoder(deviceId)
     {}
 
-    static const std::uint64_t FORBIDDEN_OPCODE = 0x66;
+    static const CodeWord FORBIDDEN_OPCODE = 0x66;
 
     struct Nanoinstruction {
         enum class Bus : std::uint8_t {

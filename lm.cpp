@@ -78,7 +78,7 @@ bool LogicalMuxer::value(int channelCode, bool *ok) const
 
 bool LogicalMuxer::execute()
 {
-    std::uint64_t opcode = m_MI->value();
+    BaseValue opcode = m_MI->value();
     int m0 = (opcode >> 5) & 0x1F;
     int m1 = (opcode) & 0x1F;
 

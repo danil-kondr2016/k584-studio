@@ -77,7 +77,7 @@ private:
                CPUCommand::Nanoinstruction::Variable var,
                bool old_sign=false);
 
-    std::uint64_t getArgument(CPUCommand::Nanoinstruction::Argument arg)
+    BaseValue getArgument(CPUCommand::Nanoinstruction::Argument arg)
     {
         using ARG = CPUCommand::Nanoinstruction::Argument;
         switch(arg) {
@@ -99,7 +99,7 @@ private:
         return 0;
     }
 
-    void setOutput(CPUCommand::Nanoinstruction::Variable var, std::uint64_t value)
+    void setOutput(CPUCommand::Nanoinstruction::Variable var, BaseValue value)
     {
         using VAR = CPUCommand::Nanoinstruction::Variable;
         switch (var) {

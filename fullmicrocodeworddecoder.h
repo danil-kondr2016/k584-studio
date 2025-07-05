@@ -98,7 +98,7 @@ public:
 
         int count = m_deviceCommandDecoders.size();
         m_packingDescriptors[field->objectId()] = PackingDescriptor{
-            (std::uint64_t(1) << fieldWidth) - 1, 0
+            (CodeWord(1) << fieldWidth) - 1, 0
         };
         m_commandDecoderPositions[field->objectId()] = count;
         m_commandDecoderIds.push_back(field->objectId());
@@ -118,9 +118,9 @@ public:
         }
     }
     
-    std::uint64_t value(const std::map<ObjID, CodeWord> &deviceCommandValues) const
+    CodeWord value(const std::map<ObjID, CodeWord> &deviceCommandValues) const
     {
-        std::uint64_t result = 0;
+        CodeWord result = 0;
         
         for (std::pair<ObjID, CodeWord> value : deviceCommandValues) {
             PackingDescriptor packing = m_packingDescriptors.at(value.first);

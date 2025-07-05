@@ -43,7 +43,7 @@ bool BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
     if (instr.source == BUS::NONE)
         return true;
 
-    std::uint64_t value;
+    BaseValue value;
     // имитация работы внешней системы - в роли внешней системы
     // выступает пользователь, который вводит число
     if (instr.source == BUS::M3) {

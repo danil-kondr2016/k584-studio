@@ -91,7 +91,7 @@ class PinGroup : public SinglePin
 {
     std::vector<std::shared_ptr<SinglePin>> m_pins;
 public:
-    PinGroup(std::string name, int width, std::uint64_t defaultValue, BaseValue value)
+    PinGroup(std::string name, int width, BaseValue defaultValue, BaseValue value)
         : SinglePin(name, false)
     {
         if (width < 1)
@@ -107,7 +107,7 @@ public:
         }
     }
 
-    PinGroup(std::string name, int width=0, std::uint64_t defaultValue=0)
+    PinGroup(std::string name, int width=0, BaseValue defaultValue=0)
         : PinGroup(name, width, defaultValue, defaultValue)
     {
 
@@ -123,7 +123,7 @@ public:
     }
 
     virtual BaseValue value() const override {
-        std::uint64_t result = 0;
+        BaseValue result = 0;
 
         int lastWidth = 0;
         for (std::shared_ptr<SinglePin> pin : m_pins) {

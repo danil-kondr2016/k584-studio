@@ -67,10 +67,10 @@ const std::array<Nanoinstruction, 32> MPCCommand::lookup_table {
 
 CodeWord MPCCommand::value(const std::vector<CodeWord> &fieldValues) const
 {
-    std::uint64_t result;
+    CodeWord result;
     int F, A;
 
-    std::uint64_t opcode = 0, arg = 0;
+    CodeWord opcode = 0, arg = 0;
     if (fieldValues.size() >= 1)
         opcode = fieldValues[0];
     if (fieldValues.size() >= 2)

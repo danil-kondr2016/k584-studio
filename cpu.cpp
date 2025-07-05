@@ -80,7 +80,7 @@ bool MicroprocessorUnit::execute()
     const Command &cmd = CPUCommand::lookup_table[opcode];
 
     m_OutFlags->reset();
-    std::uint64_t old_wr = m_WR->value();
+    BaseValue old_wr = m_WR->value();
     // выполняем операцию в зависимости от типа
     switch (cmd.operation) {
     case OP::ADD:
@@ -123,7 +123,7 @@ bool MicroprocessorUnit::execute()
 
     // изменяем регистр R7 в зависимости от вывода
     if (!m_INVPCI->value()) {
-        std::uint64_t r7 = m_registers[7]->value();
+        BaseValue r7 = m_registers[7]->value();
         if (m_INC->value()) r7 += 2;
         else r7++;
         m_registers[7]->setValue(r7);
@@ -139,7 +139,7 @@ bool MicroprocessorUnit::execute()
     // шины A и B суть шины АЛУ К584ВМ1 и указывают на старшие биты
     // аргументов (очень удобно, ничего не надо сдвигать, чтоб
     // проверить)
-    std::uint64_t A_bus, B_bus;
+    BaseValue A_bus, B_bus;
     A_bus = getArgument(cmd.arg1);
     B_bus = getArgument(cmd.arg2);
 
@@ -164,7 +164,7 @@ void MicroprocessorUnit::adc(
     bool inverseArg1,
     bool inverseArg2)
 {
-    std::uint64_t A, B, V;
+    BaseValue A, B, V;
     bool carry = m_CarryIn->value();
     bool ci = carry;
 
