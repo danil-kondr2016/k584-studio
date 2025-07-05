@@ -59,6 +59,8 @@ set(PROJECT_SOURCES
         version.h
         # Exceptions
         invalidformaterror.h
+        # K584 serializer
+        k584dataadapter.h k584dataadapter.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
