@@ -242,17 +242,7 @@ void MainWindow::openFile()
     if (filePath.isEmpty())
         return;
 
-    try {
-        computer->loadFile(filePath);
-    }
-    catch (InvalidFormatError &error) {
-        computer->cleanCode();
-        QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1: неверный формат").arg(filePath));
-    }
-    catch (std::exception &error) {
-        computer->cleanCode();
-        QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1").arg(filePath));
-    }
+    loadFile(filePath);
 }
 
 bool MainWindow::trySaveChanges()
