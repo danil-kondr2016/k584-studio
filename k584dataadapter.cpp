@@ -285,3 +285,97 @@ void K584DataAdapter::loadData(QCborStreamReader &reader)
     }
     else throw InvalidFormatError("invalid format");
 }
+
+void K584DataAdapter::saveHeader(QCborStreamWriter &writer)
+{
+    writer.append(TAG_K584_HEAD);
+    writer.startMap(1);
+    writer.append(QString("version"));
+    writer.append(1);
+    writer.endMap();
+}
+
+void K584DataAdapter::savePackingDescriptors(QCborStreamWriter &writer)
+{
+    writer.append(TAG_K584_HEAD);
+
+    int count = m_Decoder->fieldCount();
+    writer.startMap(count);
+    for (int i = 0; i < count; i++) {
+        ObjID objectId = m_Decoder->fieldIdAt(count);
+        writer.append(static_cast<quint32>(objectId));
+        writer.startArray(2);
+        writer.append(m_Decoder->fieldMask(objectId));
+        writer.append(m_Decoder->fieldShift(objectId));
+        writer.endArray();
+    }
+    writer.endMap();
+}
+
+void K584DataAdapter::saveCodeSection(QCborStreamWriter &writer)
+{
+    int breakpoints_count = 0;
+    int comments_count = 0;
+    int code_size = 0;
+
+    CodeWord default_code_word = m_Decoder->defaultValue();
+    code_size = N_INSTRUCTIONS;
+    for (; code_size > 0; code_size--)
+        if (m_ROM->microcodeWord(code_size - 1) != default_code_word)
+            break;
+    for (int i = 0; i < N_INSTRUCTIONS; i++)
+        if (!m_ROM->comment(i).isEmpty())
+            comments_count++;
+    for (int i = 0; i < N_INSTRUCTIONS; i++)
+        if (m_ROM->breakpoint(i))
+            breakpoints_count++;
+
+    writer.append(TAG_K584_CODE);
+    writer.startMap(3);
+    writer.append(QString("code"));
+    writer.append(TAG_UINT64LE_ARRAY);
+
+    {
+        QByteArray code;
+        QDataStream codeStream(&code, QIODeviceBase::WriteOnly);
+        codeStream.setByteOrder(QDataStream::LittleEndian);
+        for (int i = 0; i < code_size; i++) {
+            codeStream << m_ROM->microcodeWord(i);
+        }
+        writer.append(code);
+    }
+
+    if (comments_count > 0) {
+        writer.append(QString("comments"));
+        writer.startMap(comments_count);
+        for (int i = 0; i < N_INSTRUCTIONS; i++) {
+            QString comment = m_ROM->comment(i);
+            if (!comment.isEmpty()) {
+                writer.append(i);
+                writer.append(comment);
+            }
+        }
+        writer.endMap();
+    }
+
+    if (breakpoints_count > 0) {
+        writer.append(QString("breakpoints"));
+        writer.startArray(breakpoints_count);
+        for (int i = 0; i < N_INSTRUCTIONS; i++) {
+            if (m_ROM->breakpoint(i))
+                writer.append(i);
+        }
+        writer.endArray();
+    }
+    writer.endMap();
+}
+
+void K584DataAdapter::saveData(QCborStreamWriter &writer)
+{
+    writer.append(QCborKnownTags::Signature);
+    writer.startArray(3);
+    saveHeader(writer);
+    savePackingDescriptors(writer);
+    saveCodeSection(writer);
+    writer.endArray();
+}

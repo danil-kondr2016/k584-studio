@@ -8,6 +8,7 @@
 #include <QCborMap>
 #include <QCborValue>
 #include <QCborStreamReader>
+#include <QCborStreamWriter>
 
 #include <map>
 
@@ -32,6 +33,11 @@ private:
     void loadMicrocode(QCborStreamReader &reader);
     void loadComments(QCborStreamReader &reader);
     void loadBreakpoints(QCborStreamReader &reader);
+
+    void saveHeader(QCborStreamWriter &writer);
+    void savePackingDescriptors(QCborStreamWriter &writer);
+    void saveCodeSection(QCborStreamWriter &writer);
+
 public:
     K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder);
 
