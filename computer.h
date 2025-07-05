@@ -35,6 +35,7 @@
 
 #include "readonlymemory.h"
 #include "fullmicrocodeworddecoder.h"
+#include "k584dataadapter.h"
 
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
@@ -58,6 +59,7 @@ class Computer : public QObject
     std::shared_ptr<PinGroup> m_Input, m_Output, m_External, m_Address;
     ReadOnlyMemory *m_ROM;
     FullMicrocodeWordDecoder *m_Decoder;
+    K584DataAdapter *m_DataAdapter;
 
     bool executeBT(unsigned opcode, bool takeInput=true);
     bool takeDataFromMPC(unsigned opcode);
