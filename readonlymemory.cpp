@@ -60,3 +60,13 @@ void ReadOnlyMemory::setBreakpoint(int address, bool breakpoint)
     m_breakPoints.setBit(address, breakpoint);
     emit breakpointSet(address, breakpoint);
 }
+
+void ReadOnlyMemory::clearCode(quint64 defaultCodeWord)
+{
+    m_breakPoints.fill(false);
+
+    for (int i = 0; i < N_INSTRUCTIONS; i++) {
+        m_comments[i].clear();
+        m_microcode[i] = defaultCodeWord;
+    }
+}

@@ -239,8 +239,7 @@ void K584DataAdapter::loadCodeSection(QCborStreamReader &reader)
 
 void K584DataAdapter::loadData(QCborStreamReader &reader)
 {
-    if (reader.lastError() != QCborError::NoError)
-        throw InvalidFormatError("invalid format");
+    m_ROM->clearCode(m_Decoder->defaultValue());
 
     if (reader.isTag() && reader.toTag() == QCborKnownTags::Signature) {
         reader.next();

@@ -45,6 +45,7 @@ public slots:
     void setMicrocodeWord(int address, quint64 word);
     void setComment(int address, QString comment);
     void setBreakpoint(int address, bool breakpoint=true);
+    void clearCode(quint64 defaultCodeWord);
 signals:
     void microcodeWordChanged(int address, quint64 word);
     void commentChanged(int address, QString newComment);
