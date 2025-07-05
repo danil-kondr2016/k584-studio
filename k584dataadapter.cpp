@@ -66,6 +66,7 @@ void K584DataAdapter::loadHeader(QCborStreamReader &reader)
 
 void K584DataAdapter::loadPackingDescriptors(QCborStreamReader &reader)
 {
+    m_packingDescriptors.clear();
     if (reader.lastError() == QCborError::NoError && reader.isMap()) {
         reader.enterContainer();
 
