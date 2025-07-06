@@ -51,7 +51,6 @@ class ComputerCodeModel : public QAbstractItemModel
 
     FullMicrocodeWordDecoder m_command;
     QVector<MicrocodeField> m_microcodeFields;
-    QMap<quint64, int> m_deviceFields;
 
     bool m_insertMode;
 public:
