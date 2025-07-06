@@ -159,7 +159,7 @@ QMimeData *DeviceCommandTreeModel::mimeData(const QModelIndexList &indexes) cons
     QByteArray mimeData;
     QDataStream cmd(&mimeData, QIODevice::WriteOnly);
 
-    cmd << static_cast<std::uint32_t>(device);
+    cmd << static_cast<std::underlying_type<ObjectID::ObjectID>::type>(device);
     cmd << node->opcode();
 
     result->setData("application/vnd.k584-studio.command", mimeData);

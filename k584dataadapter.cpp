@@ -97,7 +97,7 @@ void K584DataAdapter::loadPackingDescriptors(QCborStreamReader &reader)
             // key
             if (reader.isUnsignedInteger()) {
                 quint64 number = reader.toUnsignedInteger();
-                if (number >= std::numeric_limits<quint32>::max())
+                if (number >= std::numeric_limits<std::underlying_type<ObjID>::type>::max())
                     throw InvalidFormatError("invalid format");
                 object = ObjID(reader.toUnsignedInteger());
             }
@@ -324,7 +324,7 @@ void K584DataAdapter::savePackingDescriptors(QCborStreamWriter &writer)
     writer.startMap(count);
     for (int i = 0; i < count; i++) {
         ObjID objectId = m_Decoder->fieldIdAt(i);
-        writer.append(static_cast<quint32>(objectId));
+        writer.append(static_cast<std::underlying_type<ObjID>::type>(objectId));
         writer.startArray(2);
         writer.append(m_Decoder->fieldMask(objectId));
         writer.append(m_Decoder->fieldShift(objectId));
