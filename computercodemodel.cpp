@@ -125,7 +125,7 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
             return QVariant();
     }
 
-    quint64 codeWord = m_ROM->microcodeWord(index.row());
+    CodeWord codeWord = m_ROM->microcodeWord(index.row());
     std::map<ObjectID::ObjectID, CodeWord> codeValues = m_Decoder->decodeValues(codeWord);
     int pos = index.column() - 2;
 
@@ -232,7 +232,7 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
     ObjectID::ObjectID device = m_microcodeFields[pos].field;
     int subDevice = m_microcodeFields[pos].subField;
 
-    quint64 codeWord = m_ROM->microcodeWord(index.row());
+    CodeWord codeWord = m_ROM->microcodeWord(index.row());
     std::map<ObjectID::ObjectID, CodeWord> codeValues = m_Decoder->decodeValues(codeWord);
     std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
     std::vector<CodeWord> fieldValues = dec->fieldValues(codeValues[device]);
@@ -281,7 +281,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
         QDataStream cmdStream(cmd);
 
         ObjectID::ObjectID objectId;
-        quint64 opcode;
+        CodeWord opcode;
 
         cmdStream >> objectId;
         cmdStream >> opcode;
@@ -301,7 +301,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
 
         if (m_insertMode) {
             for (int i = N_INSTRUCTIONS - 1; i >= row + count; i--) {
-                quint64 codeWord = m_ROM->microcodeWord(i - count);
+                CodeWord codeWord = m_ROM->microcodeWord(i - count);
                 QString comment = m_ROM->comment(i - count);
                 bool breakpoint = m_ROM->breakpoint(i - count);
 
@@ -312,7 +312,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
         }
 
         for (int i = 0; i < count; i++) {
-            quint64 codeWord;
+            CodeWord codeWord;
             QString comment;
             bool breakpoint;
 
@@ -337,7 +337,7 @@ void ComputerCodeModel::onExecutionTerminated()
 
 void ComputerCodeModel::setOpcode(int address, ObjectID::ObjectID objectId, CodeWord opcode)
 {
-    quint64 codeWord = m_ROM->microcodeWord(address);
+    CodeWord codeWord = m_ROM->microcodeWord(address);
     std::shared_ptr<CommandDecoder> dec = m_Decoder->field(objectId).lock();
     std::map<ObjectID::ObjectID, CodeWord> codeValues = m_Decoder->decodeValues(codeWord);
 
@@ -357,7 +357,7 @@ void ComputerCodeModel::deleteItems(QSet<int> items)
 
         for (oldIndex = 0, newIndex = 0; oldIndex < N_INSTRUCTIONS; oldIndex++) {
             if (!items.contains(oldIndex)) {
-                quint64 codeWord = m_ROM->microcodeWord(oldIndex);
+                CodeWord codeWord = m_ROM->microcodeWord(oldIndex);
                 QString comment = m_ROM->comment(oldIndex);
                 bool breakPoint = m_ROM->breakpoint(oldIndex);
 

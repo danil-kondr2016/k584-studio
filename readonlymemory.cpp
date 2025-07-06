@@ -25,7 +25,7 @@ ReadOnlyMemory::ReadOnlyMemory(QObject *parent)
     : QObject{parent}, m_breakPoints(N_INSTRUCTIONS, false)
 {}
 
-quint64 ReadOnlyMemory::microcodeWord(int address) const
+CodeWord ReadOnlyMemory::microcodeWord(int address) const
 {
     return m_microcode[address];
 }
@@ -43,7 +43,7 @@ bool ReadOnlyMemory::breakpoint(int address) const
     return m_breakPoints.testBit(address);
 }
 
-void ReadOnlyMemory::setMicrocodeWord(int address, quint64 word)
+void ReadOnlyMemory::setMicrocodeWord(int address, CodeWord word)
 {
     m_microcode[address] = word;
     emit microcodeWordChanged(address, word);
@@ -61,7 +61,7 @@ void ReadOnlyMemory::setBreakpoint(int address, bool breakpoint)
     emit breakpointSet(address, breakpoint);
 }
 
-void ReadOnlyMemory::clearCode(quint64 defaultCodeWord)
+void ReadOnlyMemory::clearCode(CodeWord defaultCodeWord)
 {
     m_breakPoints.fill(false);
 

@@ -26,18 +26,20 @@
 
 #include <array>
 
+#include "codeword.h"
+
 const int N_INSTRUCTIONS = 1024;
 
 class ReadOnlyMemory : public QObject
 {
     Q_OBJECT
-    std::array<quint64, N_INSTRUCTIONS> m_microcode;
+    std::array<CodeWord, N_INSTRUCTIONS> m_microcode;
     std::array<QString, N_INSTRUCTIONS> m_comments;
     QBitArray m_breakPoints;
 public:
     explicit ReadOnlyMemory(QObject *parent = nullptr);
 
-    quint64 microcodeWord(int address) const;
+    CodeWord microcodeWord(int address) const;
     QString comment(int address) const;
     bool breakpoint(int address) const;
 
@@ -45,12 +47,12 @@ public:
     int breakpointsCount() const;
 
 public slots:
-    void setMicrocodeWord(int address, quint64 word);
+    void setMicrocodeWord(int address, CodeWord word);
     void setComment(int address, QString comment);
     void setBreakpoint(int address, bool breakpoint=true);
     void clearCode(quint64 defaultCodeWord);
 signals:
-    void microcodeWordChanged(int address, quint64 word);
+    void microcodeWordChanged(int address, CodeWord word);
     void commentChanged(int address, QString newComment);
     void breakpointSet(int address, bool breakpoint);
 };
