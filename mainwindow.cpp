@@ -233,16 +233,30 @@ void MainWindow::newFile()
     computer->cleanCode();
 }
 
+QString MainWindow::defaultPath()
+{
+    QString result = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    return result;
+}
+
 void MainWindow::openFile()
 {
     if (!trySaveChanges())
         return;
 
-    QString filePath = QFileDialog::getOpenFileName(this, "Открыть файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
+    QString filePath = QFileDialog::getOpenFileName(this, "Открыть файл", defaultPath(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
     if (filePath.isEmpty())
         return;
 
     loadFile(filePath);
+}
+
+QString MainWindow::getSaveFileName()
+{
+    QString filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", defaultPath(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
+    if (!filePath.endsWith(".k584"))
+        filePath += ".k584";
+    return filePath;
 }
 
 bool MainWindow::trySaveChanges()
@@ -264,22 +278,14 @@ bool MainWindow::trySaveChanges()
             return true;
 
         // answer == QMessageBox::Yes
-        QString filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
-        try {
-            computer->saveIntoFile(filePath);
-            currentFile = filePath;
-        }
-        catch (QException &exception) {
-            qDebug() << exception.what();
-            QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
-            return false;
-        }
+        QString filePath = getSaveFileName();
+        return saveIntoFile(filePath);
     }
 
     return true;
 }
 
-void MainWindow::saveIntoFile(QString filePath)
+bool MainWindow::saveIntoFile(QString filePath)
 {
     try {
         computer->saveIntoFile(filePath);
@@ -288,7 +294,10 @@ void MainWindow::saveIntoFile(QString filePath)
     catch (QException &exception) {
         qDebug() << exception.what();
         QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
+        return false;
     }
+
+    return true;
 }
 
 void MainWindow::save()
@@ -296,9 +305,7 @@ void MainWindow::save()
     QString filePath;
 
     if (currentFile.isEmpty()) {
-        filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
-        if (!filePath.endsWith(".k584"))
-            filePath += ".k584";
+        filePath = getSaveFileName();
     }
     else {
         filePath = currentFile;
@@ -309,11 +316,7 @@ void MainWindow::save()
 
 void MainWindow::saveAs()
 {
-    QString filePath;
-    filePath = QFileDialog::getSaveFileName(this, "Сохранить файл", QString(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
-    if (!filePath.endsWith(".k584"))
-        filePath += ".k584";
-
+    QString filePath = getSaveFileName();
     saveIntoFile(filePath);
 }
 

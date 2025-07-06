@@ -71,6 +71,10 @@ private:
     QString displayCurrentFileName();
     void enableControlElements(bool enabled=true);
 
+    bool saveIntoFile(QString filePath);
+    QString defaultPath();
+    QString getSaveFileName();
+
 private slots:
     void singleStep();
     void startExecution();
@@ -89,7 +93,6 @@ private slots:
     void save();
     void saveAs();
 
-    void saveIntoFile(QString filePath);
 
     void onFileLoaded(QString filePath);
 
