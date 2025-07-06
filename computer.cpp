@@ -215,7 +215,7 @@ bool Computer::executeSingleInstruction()
     m_Address->setValue(IP);
 
     // Считывание микрокоманды
-    quint64 codeWord = m_ROM->microcodeWord(IP);
+    CodeWord codeWord = m_ROM->microcodeWord(IP);
 
     std::map<ObjectID::ObjectID, CodeWord> values = m_Decoder->decodeValues(codeWord);
     // Получаем:
