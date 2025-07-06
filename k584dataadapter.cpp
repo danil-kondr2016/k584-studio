@@ -337,51 +337,47 @@ void K584DataAdapter::saveMicrocode(QCborStreamWriter &writer)
 
 void K584DataAdapter::saveComments(QCborStreamWriter &writer)
 {
-    int comments_count = 0;
-    for (int i = 0; i < N_INSTRUCTIONS; i++)
-        if (!m_ROM->comment(i).isEmpty())
-            comments_count++;
-
-    if (comments_count > 0) {
-        writer.append(QString("comments"));
-        writer.startMap(comments_count);
-        for (int i = 0; i < N_INSTRUCTIONS; i++) {
-            QString comment = m_ROM->comment(i);
-            if (!comment.isEmpty()) {
-                writer.append(i);
-                writer.append(comment);
-            }
+    writer.append(QString("comments"));
+    writer.startMap(m_ROM->commentedWordsCount());
+    for (int i = 0; i < N_INSTRUCTIONS; i++) {
+        QString comment = m_ROM->comment(i);
+        if (!comment.isEmpty()) {
+            writer.append(i);
+            writer.append(comment);
         }
-        writer.endMap();
     }
+    writer.endMap();
 }
 
 void K584DataAdapter::saveBreakpoints(QCborStreamWriter &writer)
 {
-    int breakpoints_count = 0;
-
-    for (int i = 0; i < N_INSTRUCTIONS; i++)
+    writer.append(QString("breakpoints"));
+    writer.startArray(m_ROM->breakpointsCount());
+    for (int i = 0; i < N_INSTRUCTIONS; i++) {
         if (m_ROM->breakpoint(i))
-            breakpoints_count++;
-
-    if (breakpoints_count > 0) {
-        writer.append(QString("breakpoints"));
-        writer.startArray(breakpoints_count);
-        for (int i = 0; i < N_INSTRUCTIONS; i++) {
-            if (m_ROM->breakpoint(i))
-                writer.append(i);
-        }
-        writer.endArray();
+            writer.append(i);
     }
+    writer.endArray();
 }
 
 void K584DataAdapter::saveCodeSection(QCborStreamWriter &writer)
 {
+    int map_entries_count = 1;
+    bool has_comments = (m_ROM->commentedWordsCount() > 0);
+    bool has_breakpoints = (m_ROM->breakpointsCount() > 0);
+
+    if (has_comments)
+        map_entries_count++;
+    if (has_breakpoints)
+        map_entries_count++;
+
     writer.append(TAG_K584_CODE);
-    writer.startMap(3);
+    writer.startMap(map_entries_count);
     saveMicrocode(writer);
-    saveComments(writer);
-    saveBreakpoints(writer);
+    if (has_comments)
+        saveComments(writer);
+    if (has_breakpoints)
+        saveBreakpoints(writer);
     writer.endMap();
 }
 

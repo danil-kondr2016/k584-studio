@@ -70,3 +70,19 @@ void ReadOnlyMemory::clearCode(quint64 defaultCodeWord)
         m_microcode[i] = defaultCodeWord;
     }
 }
+
+int ReadOnlyMemory::commentedWordsCount() const
+{
+    int count = 0;
+
+    for (int i = 0; i < N_INSTRUCTIONS; i++)
+        if (!m_comments[i].isEmpty())
+            count++;
+
+    return count;
+}
+
+int ReadOnlyMemory::breakpointsCount() const
+{
+    return m_breakPoints.count(true);
+}
