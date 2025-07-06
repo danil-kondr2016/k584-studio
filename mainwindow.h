@@ -89,6 +89,8 @@ private slots:
     void save();
     void saveAs();
 
+    void saveIntoFile(QString filePath);
+
     void onFileLoaded(QString filePath);
 
     void commandTreeItemActivated(const QModelIndex &index);
