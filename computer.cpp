@@ -35,8 +35,6 @@ using ObjType = ObjectID::Type;
 
 #include <stdexcept>
 
-#include "invalidformaterror.h"
-
 Computer::Computer(QObject *parent)
     : QObject{parent}
     , m_ROM(new ReadOnlyMemory(this))
@@ -315,7 +313,6 @@ void Computer::resetComputer()
     m_watcher.cancel();
     m_watcher.waitForFinished();
 
-    int oldAddress = address();
     m_CPU->reset();
     m_BT->reset();
     m_MPC->reset();
