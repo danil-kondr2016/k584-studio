@@ -31,7 +31,7 @@
 
 #include <QMenu>
 
-#include "invalidformaterror.h"
+#include "data/invalidformaterror.h"
 #include "version.h"
 
 static const QString UNNAMED("Безымянный.k584");

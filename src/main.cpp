@@ -17,7 +17,7 @@
  * along with K584 Studio. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "mainwindow.h"
+#include "ui/mainwindow.h"
 
 #include <QApplication>
 #include <QCommandLineParser>

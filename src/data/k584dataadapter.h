@@ -20,8 +20,8 @@
 #ifndef K584DATAADAPTER_H
 #define K584DATAADAPTER_H
 
-#include "readonlymemory.h"
-#include "fullmicrocodeworddecoder.h"
+#include "devices/readonlymemory.h"
+#include "devices/fullmicrocodeworddecoder.h"
 
 #include <QCborArray>
 #include <QCborMap>

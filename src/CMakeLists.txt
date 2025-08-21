@@ -1,0 +1,88 @@
+set(PROJECT_SOURCES
+        main.cpp
+        # Types
+        devices/codeword.h
+        devices/namedvalue.h
+        devices/objectid.h
+        # Devices
+        devices/device.h
+        devices/cpu.h devices/cpu.cpp # Microprocessor unit
+        devices/mpc.h devices/mpc.cpp # Microprogram controller
+        devices/lm.h  devices/lm.cpp  # Logical muxer
+        devices/bt.h  devices/bt.cpp  # Bus transceiver
+        devices/register.h
+        devices/singlepin.h
+        devices/computer.h devices/computer.cpp
+        devices/readonlymemory.h devices/readonlymemory.cpp
+        # Command decoder classes
+        devices/commanddecoder.h
+        devices/cpucommand.h devices/cpucommand.cpp
+        devices/mpccommand.h devices/mpccommand.cpp
+        devices/lmcommand.h  devices/lmcommand.cpp
+        devices/btcommand.h  devices/btcommand.cpp
+        devices/fullmicrocodeworddecoder.h
+        devices/commandtree.h
+        # Data models
+        ui/computerstatemodel.h ui/computerstatemodel.cpp
+        ui/devicecommandtreemodel.h ui/devicecommandtreemodel.cpp
+        ui/computercodemodel.h ui/computercodemodel.cpp
+        ui/computercodeitemdelegate.h ui/computercodeitemdelegate.cpp
+        # Main window form
+        ui/mainwindow.cpp
+        ui/mainwindow.h
+        ui/mainwindow.ui
+        # Input dialog
+        ui/inputdialog.h
+        ui/inputdialog.cpp
+        ui/inputdialog.ui
+        # About dialog
+        ui/aboutdialog.h
+        ui/aboutdialog.cpp
+        ui/aboutdialog.ui
+        # Resources
+        resources.qrc
+        # Version
+        version.h
+        # Exceptions
+        data/invalidformaterror.h
+        # K584 serializer
+        data/k584dataadapter.h data/k584dataadapter.cpp
+)
+
+qt_add_executable(K584Studio
+    MANUAL_FINALIZATION
+    ${PROJECT_SOURCES}
+)
+
+target_link_libraries(K584Studio PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)
+target_include_directories(K584Studio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
+# If you are developing for iOS or macOS you should consider setting an
+# explicit, fixed bundle identifier manually though.
+if(${QT_VERSION} VERSION_LESS 6.1.0)
+  set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER ru.danilakondr.K584Studio)
+endif()
+set_target_properties(K584Studio PROPERTIES
+    ${BUNDLE_ID_OPTION}
+    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+    MACOSX_BUNDLE TRUE
+    WIN32_EXECUTABLE TRUE
+)
+
+include(GNUInstallDirs)
+install(TARGETS K584Studio
+    BUNDLE DESTINATION .
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+
+qt_generate_deploy_app_script(
+    TARGET K584Studio
+    OUTPUT_SCRIPT deploy_script
+    NO_UNSUPPORTED_PLATFORM_ERROR
+)
+install(SCRIPT ${deploy_script})
+
+qt_finalize_executable(K584Studio)

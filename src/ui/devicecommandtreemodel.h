@@ -25,8 +25,8 @@
 #include <string>
 #include <vector>
 
-#include "device.h"
-#include "commandtree.h"
+#include "devices/device.h"
+#include "devices/commandtree.h"
 
 class DeviceCommandTreeModel : public QAbstractItemModel
 {

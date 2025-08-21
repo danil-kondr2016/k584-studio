@@ -22,10 +22,10 @@
 
 #include <QAbstractItemModel>
 
-#include "namedvalue.h"
-#include "singlepin.h"
-#include "commanddecoder.h"
-#include "device.h"
+#include "devices/namedvalue.h"
+#include "devices/singlepin.h"
+#include "devices/commanddecoder.h"
+#include "devices/device.h"
 
 class ComputerStateModel : public QAbstractItemModel
 {

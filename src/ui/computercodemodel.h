@@ -28,11 +28,11 @@
 
 #include <utility>
 
-#include "computer.h"
-#include "fullmicrocodeworddecoder.h"
-#include "readonlymemory.h"
-#include "objectid.h"
-#include "codeword.h"
+#include "devices/computer.h"
+#include "devices/fullmicrocodeworddecoder.h"
+#include "devices/readonlymemory.h"
+#include "devices/objectid.h"
+#include "devices/codeword.h"
 
 #include <QList>
 

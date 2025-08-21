@@ -27,7 +27,7 @@
 #include "devicecommandtreemodel.h"
 #include "computercodemodel.h"
 #include "computerstatemodel.h"
-#include "computer.h"
+#include "devices/computer.h"
 #include "computercodeitemdelegate.h"
 #include "inputdialog.h"
 #include "aboutdialog.h"

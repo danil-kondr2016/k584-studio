@@ -23,7 +23,7 @@
 #include <QDataStream>
 #include <QIODevice>
 
-#include "objectid.h"
+#include "devices/objectid.h"
 
 DeviceCommandTreeModel::DeviceCommandTreeModel(QObject *parent)
     : QAbstractItemModel(parent)

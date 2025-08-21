@@ -35,7 +35,7 @@
 
 #include "readonlymemory.h"
 #include "fullmicrocodeworddecoder.h"
-#include "k584dataadapter.h"
+#include "data/k584dataadapter.h"
 
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
