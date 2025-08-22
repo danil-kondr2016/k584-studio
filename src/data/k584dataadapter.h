@@ -23,6 +23,8 @@
 #include "devices/readonlymemory.h"
 #include "devices/fullmicrocodeworddecoder.h"
 
+#include <cbor.h>
+
 #include <QCborArray>
 #include <QCborMap>
 #include <QCborValue>
@@ -47,13 +49,15 @@ class K584DataAdapter : public QObject
     quint64 m_version;
     std::map<ObjID, PackingDescriptor> m_packingDescriptors;
 
-    void loadHeader(QCborStreamReader &reader);
-    void loadPackingDescriptors(QCborStreamReader &reader);
-    void loadCodeSection(QCborStreamReader &reader);
+    void loadAllSections(cbor_item_t *item);
 
-    void loadMicrocode(QCborStreamReader &reader);
-    void loadComments(QCborStreamReader &reader);
-    void loadBreakpoints(QCborStreamReader &reader);
+    void loadHeader(cbor_item_t *item);
+    void loadPackingDescriptors(cbor_item_t *item);
+    void loadCodeSection(cbor_item_t *item);
+
+    void loadMicrocode(cbor_item_t *item);
+    void loadComments(cbor_item_t *item);
+    void loadBreakpoints(cbor_item_t *item);
 
     void saveHeader(QCborStreamWriter &writer);
     void savePackingDescriptors(QCborStreamWriter &writer);

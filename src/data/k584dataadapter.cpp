@@ -20,8 +20,14 @@
 #include "k584dataadapter.h"
 
 #include "invalidformaterror.h"
+#include "toobigfileerror.h"
+
 #include <limits>
+
 #include <QtEndian>
+#include <QIODevice>
+
+#include <cbor.h>
 
 constexpr QCborTag TAG_K584_HEAD = QCborTag(0x6B35383468656164ULL);
 constexpr QCborTag TAG_K584_DEC = QCborTag(0x6B35383464656320ULL);
@@ -34,8 +40,8 @@ constexpr QCborTag TAG_UINT64LE_ARRAY = QCborTag(71ULL);
  *
  * ta-uint64le = #6.71(bstr)
  * address = 0..1023
- * k584-data = [k584-header, k584-packing, k584-code]
- * k584-header = #6.7725142533564883300({version: uint .gt 1})   ; 'k584head' tag
+ * k584-data = [k584-header, * any, k584-packing, * any, k584-code, * any]
+ * k584-header = #6.7725142533564883300({version: uint .ge 1})   ; 'k584head' tag
  * k584-packing = #6.7725142533497774880({uint => [uint, uint]}) ; 'k584dec ' tag
  * k584-code = #6.7725142533481653349({                          ; 'k584code' tag
  *   code: (ta-uint64le / bytes) .size 0..8192,
@@ -48,265 +54,410 @@ K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *
     : m_ROM(rom), m_Decoder(decoder), QObject(parent)
 {}
 
-void K584DataAdapter::loadHeader(QCborStreamReader &reader)
+static QString get_qstring_from_item(cbor_item_t *item)
 {
-    if (reader.lastError() == QCborError::NoError && reader.isMap()) {
-        reader.enterContainer();
-        while (reader.lastError() == QCborError::NoError && reader.hasNext()) {
-            if (reader.isString()) {
-                QCborStreamReader::StringResult<QString> result = reader.readString();
-                if (result.status != QCborStreamReader::Ok)
-                    throw InvalidFormatError("invalid format");
+    QByteArray stringData;
 
-                reader.next();
-                if (result.data == "version") {
-                    if (reader.lastError() == QCborError::NoError && reader.isUnsignedInteger())
-                        m_version = reader.toInteger();
-                    else
-                        throw InvalidFormatError("invalid format");
-                }
-                else if (reader.lastError() != QCborError::NoError)
-                    throw InvalidFormatError("invalid format");
+    if (cbor_string_is_indefinite(item)) {
+        size_t chunksCount = cbor_string_chunk_count(item);
+        cbor_item_t **chunks = cbor_string_chunks_handle(item);
 
-                reader.next();
-            }
-            else {
-                reader.next();
-                reader.next();
-            }
+        for (size_t i = 0; i < chunksCount; i++) {
+            size_t handleSize = cbor_bytestring_length(chunks[i]);
+            auto handle = cbor_bytestring_handle(chunks[i]);
+            stringData.append(QByteArrayView(handle, handleSize));
         }
-        if (reader.lastError() != QCborError::NoError)
-            throw InvalidFormatError("invalid format");
-
-        reader.leaveContainer();
     }
-    else throw InvalidFormatError("invalid format");
+    else {
+        size_t handleSize = cbor_bytestring_length(item);
+        auto handle = cbor_bytestring_handle(item);
+        stringData.append(QByteArrayView(handle, handleSize));
+    }
+
+    QUtf8StringView stringView(stringData);
+    return stringView.toString();
 }
 
-void K584DataAdapter::loadPackingDescriptors(QCborStreamReader &reader)
+void K584DataAdapter::loadAllSections(cbor_item_t *item)
+{
+    try {
+        if (!cbor_isa_array(item))
+            throw InvalidFormatError("tagged item is not an array");
+
+        size_t arraySize = cbor_array_size(item);
+        if (arraySize < 3)
+            throw InvalidFormatError("not enough elements inside the array");
+
+        int mandatoryRead = 0;
+        bool valid = true;
+
+        for (size_t i = 0; i < arraySize; i++) {
+            cbor_item_t *element = cbor_array_get(item, i);
+
+            switch (mandatoryRead) {
+            case 0:
+                if (cbor_isa_tag(element) && cbor_tag_value(element) == uint64_t(TAG_K584_HEAD)) {
+                    loadHeader(cbor_tag_item(element));
+                    mandatoryRead = 1;
+                }
+                else {
+                    valid = false;
+                }
+                break;
+            case 1:
+                if (cbor_isa_tag(element) && cbor_tag_value(element) == uint64_t(TAG_K584_DEC)) {
+                    loadPackingDescriptors(cbor_tag_item(element));
+                    mandatoryRead = 2;
+                }
+                break;
+            case 2:
+                if (cbor_isa_tag(element) && cbor_tag_value(element) == uint64_t(TAG_K584_CODE)) {
+                    loadCodeSection(cbor_tag_item(element));
+                    mandatoryRead = 3;
+                }
+                break;
+            default:
+                break;
+            }
+            cbor_decref(&element);
+
+            if (!valid)
+                break;
+        }
+
+        if (!valid)
+            throw InvalidFormatError("invalid format");
+    }
+    catch (...) {
+        if (item)
+            cbor_decref(&item);
+        throw;
+    }
+
+    if (item)
+        cbor_decref(&item);
+}
+
+void K584DataAdapter::loadHeader(cbor_item_t *item)
+{
+    try {
+        if (!cbor_isa_map(item))
+            throw InvalidFormatError("header is not map");
+
+        bool valid = false;
+
+        size_t mapSize = cbor_map_size(item);
+        auto mapElements = cbor_map_handle(item);
+
+        for (size_t i = 0; i < mapSize; i++) {
+            auto pair = mapElements[i];
+            auto key = pair.key;
+
+            if (cbor_isa_string(key)) {
+                QString key_str = get_qstring_from_item(key);
+                if (key_str == "version") {
+                    auto value = pair.value;
+                    if (cbor_isa_uint(value)) {
+                        m_version = cbor_get_uint64(value);
+                        valid = true;
+                    }
+                }
+            }
+        }
+
+        if (!valid)
+            throw InvalidFormatError("invalid format");
+    }
+    catch (...) {
+        if (item)
+            cbor_decref(&item);
+        throw;
+    }
+
+    if (item)
+        cbor_decref(&item);
+}
+
+void K584DataAdapter::loadPackingDescriptors(cbor_item_t *item)
 {
     m_packingDescriptors.clear();
-    if (reader.lastError() == QCborError::NoError && reader.isMap()) {
-        reader.enterContainer();
 
-        while (reader.lastError() == QCborError::NoError && reader.hasNext()) {
+    try {
+        if (!cbor_isa_map(item))
+            throw InvalidFormatError("packing descriptor list is not a map");
+
+        bool valid = true;
+
+        size_t mapSize = cbor_map_size(item);
+        auto mapElements = cbor_map_handle(item);
+
+        for (size_t i = 0; i < mapSize; i++) {
+            auto pair = mapElements[i];
+            auto key = pair.key;
+            auto value = pair.value;
+
             ObjID object;
             CodeWord mask;
             int shift;
 
-            // key
-            if (reader.isUnsignedInteger()) {
-                quint64 number = reader.toUnsignedInteger();
-                if (number >= std::numeric_limits<std::underlying_type<ObjID>::type>::max())
-                    throw InvalidFormatError("invalid format");
-                object = ObjID(reader.toUnsignedInteger());
-            }
-            else throw InvalidFormatError("invalid format");
-
-            reader.next();
-            // value
-            if (reader.isArray() && reader.isLengthKnown() && reader.length() == 2) {
-                reader.enterContainer();
-                if (reader.isUnsignedInteger()) {
-                    mask = reader.toUnsignedInteger();
-                    reader.next();
+            if (cbor_isa_uint(key)) {
+                uint64_t number = cbor_get_uint64(key);
+                if (number >= std::numeric_limits<std::underlying_type<ObjID>::type>::max()) {
+                    valid = false;
+                    break;
                 }
-                else throw InvalidFormatError("invalid format");
 
-                if (reader.isUnsignedInteger()) {
-                    shift = reader.toUnsignedInteger();
-                    reader.next();
+                object = ObjID(number);
+            }
+            else {
+                valid = false;
+                break;
+            }
+
+            if (cbor_isa_array(value) && cbor_array_size(value) == 2) {
+                cbor_item_t **mask_shift = cbor_array_handle(value);
+
+                if (cbor_isa_uint(mask_shift[0])) {
+                    mask = cbor_get_uint64(mask_shift[0]);
+                }
+                else {
+                    valid = false;
+                    break;
+                }
+
+                if (cbor_isa_uint(mask_shift[1])) {
+                    shift = cbor_get_uint32(mask_shift[1]);
+                }
+                else {
+                    valid = false;
+                    break;
                 }
 
                 m_packingDescriptors[object].mask = mask;
                 m_packingDescriptors[object].shift = shift;
-
-                reader.leaveContainer();
             }
         }
-        if (reader.lastError() != QCborError::NoError)
-            throw InvalidFormatError("invalid format");
 
-        reader.leaveContainer();
+        if (!valid)
+            throw InvalidFormatError("invalid format");
     }
-    else throw InvalidFormatError("invalid format");
+    catch (...) {
+        m_packingDescriptors.clear();
+        if (item)
+            cbor_decref(&item);
+        throw;
+    }
+
+    if (item)
+        cbor_decref(&item);
 }
 
-void K584DataAdapter::loadMicrocode(QCborStreamReader &reader)
+void K584DataAdapter::loadMicrocode(cbor_item_t *item)
 {
-    if (reader.lastError() == QCborError::NoError) {
-        bool isTagged = (reader.isTag() && reader.toTag() == TAG_UINT64LE_ARRAY);
-        bool isArray = (reader.isByteArray());
-        if (isTagged) {
-            reader.next();
-            isArray = reader.isByteArray();
-        }
+    cbor_item_t *item1 = cbor_incref(item);
 
-        if (isArray) {
-            QCborStreamReader::StringResult<qsizetype> result;
-            int address = 0;
-            do {
-                quint64 item, instruction, codeWord;
-                std::map<ObjID, CodeWord> unpacked;
-
-                result = reader.readStringChunk(reinterpret_cast<char *>(&item), sizeof(quint64));
-                if (result.status == QCborStreamReader::Ok && result.data == 8) {
-                    instruction = qFromLittleEndian(item);
-
-                    for (auto iter = m_packingDescriptors.cbegin(); iter != m_packingDescriptors.cend(); iter++) {
-                        ObjID objectId = iter->first;
-                        PackingDescriptor descriptor = iter->second;
-                        unpacked[objectId] = (instruction >> descriptor.shift) & descriptor.mask;
-                    }
-
-                    codeWord = m_Decoder->value(unpacked);
-                    m_ROM->setMicrocodeWord(address, codeWord);
-                    address++;
-                }
+    try {
+        if (cbor_isa_tag(item)) {
+            if (cbor_tag_value(item) == uint64_t(TAG_UINT64LE_ARRAY)) {
+                cbor_decref(&item1);
+                item1 = cbor_tag_item(item);
             }
-            while (result.status == QCborStreamReader::Ok && address < N_INSTRUCTIONS);
         }
-        else throw InvalidFormatError("invalid format");
-    }
-    else throw InvalidFormatError("invalid format");
-}
 
-void K584DataAdapter::loadComments(QCborStreamReader &reader)
-{
-    if (reader.lastError() == QCborError::NoError && reader.isMap()) {
-        reader.enterContainer();
-        while (reader.lastError() == QCborError::NoError && reader.hasNext()) {
-            if (reader.isUnsignedInteger()) {
-                quint64 address = reader.toUnsignedInteger();
-                if (address >= N_INSTRUCTIONS)
-                    throw InvalidFormatError("invalid format");
+        if (!cbor_isa_bytestring(item1)) {
+            throw InvalidFormatError("invalid format");
+        }
 
-                reader.next();
-                if (!reader.isString())
-                    throw InvalidFormatError("invalid format");
-                QCborStreamReader::StringResult<QString> comment = reader.readString();
-                if (comment.status != QCborStreamReader::Ok)
-                    throw InvalidFormatError("invalid format");
+        QByteArray code;
+        if (cbor_bytestring_is_indefinite(item1)) {
+            size_t chunksCount = cbor_bytestring_chunk_count(item1);
+            cbor_item_t **chunks = cbor_bytestring_chunks_handle(item1);
 
-                m_ROM->setComment(address, comment.data);
-                reader.next();
+            for (size_t i = 0; i < chunksCount; i++) {
+                size_t handleSize = cbor_bytestring_length(chunks[i]);
+                auto handle = cbor_bytestring_handle(chunks[i]);
+                code.append(QByteArrayView(handle, handleSize));
             }
-            else throw InvalidFormatError("invalid format");
         }
-        if (reader.lastError() != QCborError::NoError)
-            throw InvalidFormatError("invalid format");
-        reader.leaveContainer();
+        else {
+            size_t handleSize = cbor_bytestring_length(item1);
+            auto handle = cbor_bytestring_handle(item1);
+            code.append(QByteArrayView(handle, handleSize));
+        }
+
+        QDataStream stream(&code, QIODeviceBase::ReadOnly);
+        stream.setByteOrder(QDataStream::LittleEndian);
+        int address = 0;
+
+        do {
+            quint64 instruction, codeWord;
+            std::map<ObjID, CodeWord> unpacked;
+
+            stream >> instruction;
+            for (auto iter = m_packingDescriptors.cbegin(); iter != m_packingDescriptors.cend(); iter++) {
+                ObjID objectId = iter->first;
+                PackingDescriptor descriptor = iter->second;
+                unpacked[objectId] = (instruction >> descriptor.shift) & descriptor.mask;
+            }
+
+            codeWord = m_Decoder->value(unpacked);
+            m_ROM->setMicrocodeWord(address, codeWord);
+            address++;
+        }
+        while (!stream.atEnd() && address < N_INSTRUCTIONS);
     }
-    else throw InvalidFormatError("invalid format");
+    catch (...) {
+        if (item1)
+            cbor_decref(&item1);
+
+        throw;
+    }
+
+    if (item1)
+        cbor_decref(&item1);
 }
 
-void K584DataAdapter::loadBreakpoints(QCborStreamReader &reader)
+void K584DataAdapter::loadComments(cbor_item_t *item)
 {
-    if (reader.lastError() == QCborError::NoError && reader.isArray()) {
-        reader.enterContainer();
-        while (reader.lastError() == QCborError::NoError && reader.hasNext()) {
-            if (!reader.isUnsignedInteger())
-                throw InvalidFormatError("invalid format");
+    if (!cbor_isa_map(item))
+        throw InvalidFormatError("comments item is not a map");
 
-            quint64 address = reader.toUnsignedInteger();
-            m_ROM->setBreakpoint(address);
-            reader.next();
-        }
-        if (reader.lastError() != QCborError::NoError)
-            throw InvalidFormatError("invalid format");
-        reader.leaveContainer();
-    }
-}
+    bool valid = true;
 
-void K584DataAdapter::loadCodeSection(QCborStreamReader &reader)
-{
-    if (reader.lastError() == QCborError::NoError && reader.isMap()) {
-        reader.enterContainer();
+    size_t mapSize = cbor_map_size(item);
+    auto mapElements = cbor_map_handle(item);
 
-        while (reader.lastError() == QCborError::NoError && reader.hasNext()) {
-            if (reader.isString()) {
-                QCborStreamReader::StringResult<QString> result = reader.readString();
-                if (result.status != QCborStreamReader::Ok)
-                    throw InvalidFormatError("invalid format");
+    for (size_t i = 0; i < mapSize; i++) {
+        auto pair = mapElements[i];
+        auto key = pair.key;
+        auto value = pair.value;
 
-                reader.next();
-
-                if (result.data == "code") {
-                    loadMicrocode(reader);
-                }
-                else if (result.data == "comments") {
-                    loadComments(reader);
-                }
-                else if (result.data == "breakpoints") {
-                    loadBreakpoints(reader);
-                }
-                else if (reader.lastError() != QCborError::NoError)
-                    throw InvalidFormatError("invalid format");
+        int address;
+        if (cbor_isa_uint(key)) {
+            auto value = cbor_get_uint64(key);
+            if (value >= N_INSTRUCTIONS) {
+                valid = false;
+                break;
             }
             else {
-                reader.next();
-                reader.next();
+                address = value;
             }
         }
-        if (reader.lastError() != QCborError::NoError)
+        else {
+            valid = false;
+            break;
+        }
+
+        if (cbor_isa_string(value)) {
+            QString comment = get_qstring_from_item(value);
+            m_ROM->setComment(address, comment);
+        }
+        else {
+            valid = false;
+            break;
+        }
+    }
+
+    if (!valid)
+        throw InvalidFormatError("invalid format");
+}
+
+void K584DataAdapter::loadBreakpoints(cbor_item_t *item)
+{
+    if (!cbor_isa_array(item))
+        throw InvalidFormatError("invalid format");
+
+    size_t arraySize = cbor_array_size(item);
+    cbor_item_t **arrayItems = cbor_array_handle(item);
+
+    for (size_t i = 0; i < arraySize; i++) {
+        if (!cbor_isa_uint(arrayItems[i]))
             throw InvalidFormatError("invalid format");
 
-        reader.leaveContainer();
+        uint64_t address = cbor_get_uint64(arrayItems[i]);
+        if (address >= N_INSTRUCTIONS)
+            throw InvalidFormatError("invalid format");
+
+        m_ROM->setBreakpoint(address);
     }
-    else throw InvalidFormatError("invalid format");
+}
+
+void K584DataAdapter::loadCodeSection(cbor_item_t *item)
+{
+    try {
+        if (!cbor_isa_map(item))
+            throw InvalidFormatError("invalid format");
+
+        size_t mapSize = cbor_map_size(item);
+        auto mapElements = cbor_map_handle(item);
+
+        for (size_t i = 0; i < mapSize; i++) {
+            auto pair = mapElements[i];
+            auto key = pair.key;
+            auto value = pair.value;
+
+            if (cbor_isa_string(key)) {
+                QString key_str = get_qstring_from_item(key);
+                if (key_str == "code") {
+                    loadMicrocode(value);
+                }
+                else if (key_str == "comments") {
+                    loadComments(value);
+                }
+                else if (key_str == "breakpoints") {
+                    loadBreakpoints(value);
+                }
+            }
+        }
+    }
+    catch (...) {
+        if (item)
+            cbor_decref(&item);
+        throw;
+    }
+
+    if (item)
+        cbor_decref(&item);
 }
 
 void K584DataAdapter::loadData(QIODevice *input)
 {
-    QCborStreamReader reader(input);
-
-    m_ROM->clearCode(m_Decoder->defaultValue());
-
-    if (reader.isTag() && reader.toTag() == QCborKnownTags::Signature) {
-        reader.next();
-
-        if (reader.isArray()) {
-            reader.enterContainer();
-
-            int mandatoryRead = 0;
-            while (reader.lastError() == QCborError::NoError && reader.hasNext()) {
-                if (!reader.isTag()) {
-                    reader.next();
-                    continue;
-                }
-
-                QCborTag tag = reader.toTag();
-                reader.next();
-                switch (mandatoryRead) {
-                case 0:
-                    if (tag == TAG_K584_HEAD) {
-                        loadHeader(reader);
-                        mandatoryRead = 1;
-                    }
-                    else throw InvalidFormatError("invalid format");
-                    break;
-                case 1:
-                    if (tag == TAG_K584_DEC) {
-                        loadPackingDescriptors(reader);
-                        mandatoryRead = 2;
-                    }
-                    break;
-                case 2:
-                    if (tag == TAG_K584_CODE) {
-                        loadCodeSection(reader);
-                        mandatoryRead = 3;
-                    }
-                    break;
-                default:;
-                }
-            }
-            if (reader.lastError() != QCborError::NoError)
-                throw InvalidFormatError("invalid format");
-            reader.leaveContainer();
-        }
-        else throw InvalidFormatError("invalid format");
+    if (input->isSequential()) {
+        throw InvalidFormatError("sequential file");
     }
-    else throw InvalidFormatError("invalid format");
+
+    if (input->size() > 100LL*1024*1024) {
+        throw TooBigFileError("Too big file: size of input is more than 100 MB");
+    }
+
+    cbor_item_t *cbor = nullptr;
+
+    try {
+        {
+            QByteArray data = input->readAll();
+
+            struct cbor_load_result result = {0};
+            cbor = cbor_load(reinterpret_cast<cbor_data>(data.data()), data.size(), &result);
+            if (result.error.code != CBOR_ERR_NONE)
+                throw InvalidFormatError("failed to read CBOR file");
+        }
+
+        if (!cbor_isa_tag(cbor))
+            throw InvalidFormatError("item is not a tag");
+        if (cbor_tag_value(cbor) != 55799ULL)
+            throw InvalidFormatError("item is not a self-described CBOR item");
+
+        loadAllSections(cbor_tag_item(cbor));
+        cbor_decref(&cbor);
+    }
+    catch (...) {
+        if (cbor)
+            cbor_decref(&cbor);
+        throw;
+    }
+
+    if (cbor)
+        cbor_decref(&cbor);
 }
 
 void K584DataAdapter::saveHeader(QCborStreamWriter &writer)
