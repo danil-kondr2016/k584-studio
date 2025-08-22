@@ -256,8 +256,10 @@ void K584DataAdapter::loadCodeSection(QCborStreamReader &reader)
     else throw InvalidFormatError("invalid format");
 }
 
-void K584DataAdapter::loadData(QCborStreamReader &reader)
+void K584DataAdapter::loadData(QIODevice *input)
 {
+    QCborStreamReader reader(input);
+
     m_ROM->clearCode(m_Decoder->defaultValue());
 
     if (reader.isTag() && reader.toTag() == QCborKnownTags::Signature) {
@@ -400,8 +402,10 @@ void K584DataAdapter::saveCodeSection(QCborStreamWriter &writer)
     writer.endMap();
 }
 
-void K584DataAdapter::saveData(QCborStreamWriter &writer)
+void K584DataAdapter::saveData(QIODevice *output)
 {
+    QCborStreamWriter writer(output);
+
     writer.append(QCborKnownTags::Signature);
     writer.startArray(3);
     saveHeader(writer);

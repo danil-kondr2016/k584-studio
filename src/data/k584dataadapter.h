@@ -66,8 +66,8 @@ class K584DataAdapter : public QObject
 public:
     K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent=nullptr);
 
-    void loadData(QCborStreamReader &reader);
-    void saveData(QCborStreamWriter &writer);
+    void loadData(QIODevice *input);
+    void saveData(QIODevice *output);
 };
 
 #endif // K584DATAADAPTER_H

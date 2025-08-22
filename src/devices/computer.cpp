@@ -369,8 +369,7 @@ void Computer::loadFile(QString path)
     if (!file.open(QIODeviceBase::ReadOnly))
         throw std::runtime_error("failed to open file to read");
 
-    QCborStreamReader reader(&file);
-    m_DataAdapter->loadData(reader);
+    m_DataAdapter->loadData(&file);
 
     emit stateChanged();
     emit codeLoaded();
@@ -383,8 +382,7 @@ void Computer::saveIntoFile(QString path)
     if (!file.open(QIODeviceBase::WriteOnly))
         throw std::runtime_error("failed to open file to write");
 
-    QCborStreamWriter writer(&file);
-    m_DataAdapter->saveData(writer);
+    m_DataAdapter->saveData(&file);
     file.commit();
 
     emit codeLoaded();
