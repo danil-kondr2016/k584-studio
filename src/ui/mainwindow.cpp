@@ -211,6 +211,8 @@ void MainWindow::loadFile(QString filePath)
         computer->cleanCode();
     }
     else {
+        computer->cleanCode();
+
         try {
             computer->loadFile(filePath);
         }
