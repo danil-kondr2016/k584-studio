@@ -37,7 +37,7 @@ QString ReadOnlyMemory::comment(int address) const
 
 bool ReadOnlyMemory::breakpoint(int address) const
 {
-    if (address >= N_INSTRUCTIONS && address < 0)
+    if (address >= N_INSTRUCTIONS || address < 0)
         throw std::out_of_range("address is out of range [0;1023]");
 
     return m_breakPoints.testBit(address);
