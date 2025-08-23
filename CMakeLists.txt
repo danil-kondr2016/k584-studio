@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.16)
 
 project(K584Studio VERSION 1.0 LANGUAGES CXX)
 
+add_compile_options ("-Wall" "-Wextra")
+
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
