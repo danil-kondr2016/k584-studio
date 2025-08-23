@@ -39,15 +39,15 @@ static const QString UNNAMED("Безымянный.k584");
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
-    , deviceStates(new ComputerStateModel(this))
-    , deviceCommands(new DeviceCommandTreeModel(this))
+    , codeDelegate(new ComputerCodeItemDelegate(this))
     , computer(new Computer(this))
     , rom(new ComputerCodeModel(computer, this))
-    , codeDelegate(new ComputerCodeItemDelegate(this))
+    , deviceStates(new ComputerStateModel(this))
+    , deviceCommands(new DeviceCommandTreeModel(this))
     , microcodeSelectionModel(new QItemSelectionModel(rom))
     , inputDialog(new InputDialog(this))
-    , contextMenu(new QMenu(this))
     , aboutDialog(new AboutDialog(this))
+    , contextMenu(new QMenu(this))
 {
     ui->setupUi(this);
 

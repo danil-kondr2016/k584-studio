@@ -24,14 +24,14 @@ using ObjType = ObjectID::Type;
 
 BusTransceiver::BusTransceiver()
     : Device(ObjectID::Create(Device_BT, ObjType::Device, 0))
+    , m_R1(new Register("РР1", 16))
+    , m_R2(new Register("РР2", 16))
     , m_M1(new PinGroup("М1", 16))
     , m_M2(new PinGroup("М2", 16))
     , m_M3(new PinGroup("М3", 16))
-    , m_R1(new Register("РР1", 16))
-    , m_R2(new Register("РР2", 16))
+    , m_MI(new PinGroup("МИ", 8, 0x10))
     , m_DTM(new SinglePin("СД"))
     , m_DRA(new SinglePin("ППД"))
-    , m_MI(new PinGroup("МИ", 8, 0x10))
     , m_CommandDecoder(new BTCommand(ObjectID::Create(Device_BT, ObjType::CommandFieldDecoder, 0)))
 {
 

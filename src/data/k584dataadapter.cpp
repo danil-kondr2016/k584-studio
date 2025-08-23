@@ -52,7 +52,9 @@ constexpr uint64_t TAG_UINT64LE_ARRAY = 71ULL;
  */
 
 K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent)
-    : m_ROM(rom), m_Decoder(decoder), QObject(parent)
+    : QObject(parent)
+    , m_ROM(rom)
+    , m_Decoder(decoder)
 {}
 
 static QString get_qstring_from_item(cbor_item_t *item)

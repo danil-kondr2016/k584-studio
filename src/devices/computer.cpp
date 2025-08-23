@@ -37,8 +37,6 @@ using ObjType = ObjectID::Type;
 
 Computer::Computer(QObject *parent)
     : QObject{parent}
-    , m_ROM(new ReadOnlyMemory(this))
-    , m_Decoder(new FullMicrocodeWordDecoder(this))
     , m_CPU(new MicroprocessorUnit)
     , m_MPC(new MicroprogramController)
     , m_LM(new LogicalMuxer)
@@ -47,6 +45,8 @@ Computer::Computer(QObject *parent)
     , m_Output(new PinGroup("МВ", 16))
     , m_External(new PinGroup("ВнМ", 16))
     , m_Address(new PinGroup("МА", 10))
+    , m_ROM(new ReadOnlyMemory(this))
+    , m_Decoder(new FullMicrocodeWordDecoder(this))
     , m_DataAdapter(new K584DataAdapter(m_ROM, m_Decoder, this))
 {
     std::shared_ptr<BooleanCommandDecoder> signal_ready(
