@@ -62,7 +62,7 @@ public:
         return Type::Boolean;
     }
 
-    virtual void addPin(std::shared_ptr<SinglePin> pin) {
+    virtual void addPin(std::shared_ptr<SinglePin>) {
         throw std::runtime_error("you cannot add a pin to single pin");
     }
 

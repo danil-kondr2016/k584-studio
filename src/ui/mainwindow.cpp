@@ -188,7 +188,7 @@ void MainWindow::onExecutionTerminated()
     ui->microcodeView->scrollTo(rom->index(computer->address(), 0, QModelIndex()));
 }
 
-void MainWindow::onCodeChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
+void MainWindow::onCodeChanged(const QModelIndex &, const QModelIndex &,
                                const QList<int> &roles)
 {
     if (!roles.isEmpty() && roles.contains(ComputerCode::CursorState))

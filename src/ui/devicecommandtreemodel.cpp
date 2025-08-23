@@ -46,7 +46,7 @@ int DeviceCommandTreeModel::rowCount(const QModelIndex &parent) const
     return 0;
 }
 
-int DeviceCommandTreeModel::columnCount(const QModelIndex &parent) const
+int DeviceCommandTreeModel::columnCount(const QModelIndex &) const
 {
     return 1;
 }

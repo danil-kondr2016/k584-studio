@@ -113,11 +113,11 @@ public:
             return 0;
         }
 
-        virtual Node *child(int index) const override {
+        virtual Node *child(int) const override {
             throw std::runtime_error("you cannot access children into leaf node");
         }
 
-        virtual void addChild(std::unique_ptr<Node> &&node) override {
+        virtual void addChild(std::unique_ptr<Node> &&) override {
             throw std::runtime_error("you cannot add child into leaf node");
         }
 

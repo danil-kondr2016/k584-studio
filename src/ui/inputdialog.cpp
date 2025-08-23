@@ -68,7 +68,7 @@ void InputDialog::updateVisual()
     ui->decimalLineEdit->setCursorPosition(cursorPos);
 }
 
-void InputDialog::updateBinaryLineEdit(QString newText)
+void InputDialog::updateBinaryLineEdit(QString)
 {
     QString displayText = ui->binaryLineEdit->displayText();
     QString text = "";
@@ -99,7 +99,7 @@ void InputDialog::updateBinaryLineEdit(QString newText)
     updateVisual();
 }
 
-void InputDialog::updateDecimalLineEdit(QString newText)
+void InputDialog::updateDecimalLineEdit(QString)
 {
     QString displayText = ui->decimalLineEdit->displayText();
     QString text = "";

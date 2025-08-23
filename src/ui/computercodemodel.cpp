@@ -45,12 +45,12 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
     }
 }
 
-QModelIndex ComputerCodeModel::index(int row, int column, const QModelIndex &parent) const
+QModelIndex ComputerCodeModel::index(int row, int column, const QModelIndex &) const
 {
     return createIndex(row, column, nullptr);
 }
 
-QModelIndex ComputerCodeModel::parent(const QModelIndex &child) const
+QModelIndex ComputerCodeModel::parent(const QModelIndex &) const
 {
     return QModelIndex();
 }
@@ -252,7 +252,7 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
     return true;
 }
 
-bool ComputerCodeModel::canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const
+bool ComputerCodeModel::canDropMimeData(const QMimeData *data, Qt::DropAction action, int, int, const QModelIndex &) const
 {
     if (action == Qt::IgnoreAction)
         return false;
@@ -269,7 +269,7 @@ bool ComputerCodeModel::canDropMimeData(const QMimeData *data, Qt::DropAction ac
     return false;
 }
 
-bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent)
+bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int, const QModelIndex &parent)
 {
     if (action != Qt::CopyAction)
         return false;
