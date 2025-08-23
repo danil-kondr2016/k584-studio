@@ -21,10 +21,6 @@
 
 #include <stdexcept>
 
-ReadOnlyMemory::ReadOnlyMemory(QObject *parent)
-    : QObject{parent}
-{}
-
 CodeWord ReadOnlyMemory::microcodeWord(int address) const
 {
     return m_microcode[address];
@@ -46,19 +42,16 @@ bool ReadOnlyMemory::breakpoint(int address) const
 void ReadOnlyMemory::setMicrocodeWord(int address, CodeWord word)
 {
     m_microcode[address] = word;
-    emit microcodeWordChanged(address, word);
 }
 
 void ReadOnlyMemory::setComment(int address, QString comment)
 {
     m_comments[address] = comment;
-    emit commentChanged(address, comment);
 }
 
 void ReadOnlyMemory::setBreakpoint(int address, bool breakpoint)
 {
     m_breakPoints.set(address, breakpoint);
-    emit breakpointSet(address, breakpoint);
 }
 
 void ReadOnlyMemory::clearCode(CodeWord defaultCodeWord)

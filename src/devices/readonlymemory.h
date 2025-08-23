@@ -20,7 +20,6 @@
 #ifndef READONLYMEMORY_H
 #define READONLYMEMORY_H
 
-#include <QObject>
 #include <QString>
 
 #include <array>
@@ -30,15 +29,12 @@
 
 const int N_INSTRUCTIONS = 1024;
 
-class ReadOnlyMemory : public QObject
+class ReadOnlyMemory
 {
-    Q_OBJECT
     std::array<CodeWord, N_INSTRUCTIONS> m_microcode;
     std::array<QString, N_INSTRUCTIONS> m_comments;
     std::bitset<N_INSTRUCTIONS> m_breakPoints;
 public:
-    explicit ReadOnlyMemory(QObject *parent = nullptr);
-
     CodeWord microcodeWord(int address) const;
     QString comment(int address) const;
     bool breakpoint(int address) const;
@@ -46,15 +42,10 @@ public:
     int commentedWordsCount() const;
     int breakpointsCount() const;
 
-public slots:
     void setMicrocodeWord(int address, CodeWord word);
     void setComment(int address, QString comment);
     void setBreakpoint(int address, bool breakpoint=true);
     void clearCode(CodeWord defaultCodeWord);
-signals:
-    void microcodeWordChanged(int address, CodeWord word);
-    void commentChanged(int address, QString newComment);
-    void breakpointSet(int address, bool breakpoint);
 };
 
 #endif // READONLYMEMORY_H

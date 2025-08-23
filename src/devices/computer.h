@@ -40,6 +40,8 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
+#include <memory>
+
 class Computer : public QObject
 {
     Q_OBJECT
@@ -57,7 +59,7 @@ class Computer : public QObject
     std::shared_ptr<BusTransceiver> m_BT;
 
     std::shared_ptr<PinGroup> m_Input, m_Output, m_External, m_Address;
-    ReadOnlyMemory *m_ROM;
+    std::unique_ptr<ReadOnlyMemory> m_ROM;
     FullMicrocodeWordDecoder *m_Decoder;
     K584DataAdapter *m_DataAdapter;
 
@@ -105,7 +107,7 @@ public:
     }
 
     ReadOnlyMemory *rom() const {
-        return m_ROM;
+        return m_ROM.get();
     }
 
     FullMicrocodeWordDecoder *commandDecoder() const {
