@@ -48,14 +48,14 @@ public:
     virtual int fieldCount() const override {return 1;}
 
     virtual std::string fieldName(int index) const override {
-        if (index > 1 && index < 0)
+        if (index > 1 || index < 0)
             throw std::out_of_range("field index out of bounds");
 
         return "МИ МЛУ";
     }
 
     virtual FieldType fieldType(int index) const override {
-        if (index > 1 && index < 0)
+        if (index > 1 || index < 0)
             throw std::out_of_range("field index out of bounds");
 
         return FieldType::Mnemonic;
@@ -66,7 +66,7 @@ public:
     static std::string mnemonics(unsigned opcode, bool formatM1=true);
 
     virtual std::string fieldRepresentation(int index, CodeWord value, RepresentationType type) const override {
-        if (index > 1 && index < 0)
+        if (index > 1 || index < 0)
             throw std::out_of_range("field index out of bounds");
 
         switch (type) {
