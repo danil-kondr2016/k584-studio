@@ -59,13 +59,13 @@ class K584DataAdapter : public QObject
     void loadComments(cbor_item_t *item);
     void loadBreakpoints(cbor_item_t *item);
 
-    void saveHeader(QCborStreamWriter &writer);
-    void savePackingDescriptors(QCborStreamWriter &writer);
-    void saveCodeSection(QCborStreamWriter &writer);
+    void saveHeader(QIODevice *output);
+    void savePackingDescriptors(QIODevice *output);
+    void saveCodeSection(QIODevice *output);
 
-    void saveMicrocode(QCborStreamWriter &writer);
-    void saveComments(QCborStreamWriter &writer);
-    void saveBreakpoints(QCborStreamWriter &writer);
+    void saveMicrocode(QIODevice *output);
+    void saveComments(QIODevice *output);
+    void saveBreakpoints(QIODevice *output);
 
 public:
     K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent=nullptr);

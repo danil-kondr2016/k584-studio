@@ -29,10 +29,11 @@
 
 #include <cbor.h>
 
-constexpr QCborTag TAG_K584_HEAD = QCborTag(0x6B35383468656164ULL);
-constexpr QCborTag TAG_K584_DEC = QCborTag(0x6B35383464656320ULL);
-constexpr QCborTag TAG_K584_CODE = QCborTag(0x6B353834636F6465ULL);
-constexpr QCborTag TAG_UINT64LE_ARRAY = QCborTag(71ULL);
+constexpr uint64_t TAG_K584_HEAD = 0x6B35383468656164ULL;
+constexpr uint64_t TAG_K584_DEC = 0x6B35383464656320ULL;
+constexpr uint64_t TAG_K584_CODE = 0x6B353834636F6465ULL;
+constexpr uint64_t TAG_CBOR = 55799ULL;
+constexpr uint64_t TAG_UINT64LE_ARRAY = 71ULL;
 
 /*
  * ; CDDL scheme for K584 file format
@@ -460,33 +461,51 @@ void K584DataAdapter::loadData(QIODevice *input)
         cbor_decref(&cbor);
 }
 
-void K584DataAdapter::saveHeader(QCborStreamWriter &writer)
+void K584DataAdapter::saveHeader(QIODevice *output)
 {
-    writer.append(TAG_K584_HEAD);
-    writer.startMap(1);
-    writer.append(QString("version"));
-    writer.append(1);
-    writer.endMap();
+    static const QLatin1String version_str("version");
+    uint8_t buf[128] = {0};
+    size_t pos = 0, width = 128;
+
+    pos += cbor_encode_tag(TAG_K584_HEAD, &buf[pos], width - pos);
+    pos += cbor_encode_map_start(1, &buf[pos], width - pos);
+    pos += cbor_encode_string_start(version_str.size(), &buf[pos], width - pos);
+    memcpy(&buf[pos], version_str.data(), version_str.size());
+    pos += version_str.size();
+    pos += cbor_encode_uint(1, &buf[pos], width - pos);
+
+    output->write(reinterpret_cast<const char *>(buf), pos);
 }
 
-void K584DataAdapter::savePackingDescriptors(QCborStreamWriter &writer)
+void K584DataAdapter::savePackingDescriptors(QIODevice *output)
 {
-    writer.append(TAG_K584_DEC);
+    uint8_t buf[32] = {0};
+    QByteArray data;
+    size_t width;
+
+    width = cbor_encode_tag(TAG_K584_DEC, buf, 32);
+    data.append(reinterpret_cast<const char *>(buf), width);
 
     int count = m_Decoder->fieldCount();
-    writer.startMap(count);
+    width = cbor_encode_map_start(count, buf, 32);
+    data.append(reinterpret_cast<const char *>(buf), width);
+
     for (int i = 0; i < count; i++) {
         ObjID objectId = m_Decoder->fieldIdAt(i);
-        writer.append(static_cast<std::underlying_type<ObjID>::type>(objectId));
-        writer.startArray(2);
-        writer.append(m_Decoder->fieldMask(objectId));
-        writer.append(m_Decoder->fieldShift(objectId));
-        writer.endArray();
+        size_t pos = 0;
+
+        pos += cbor_encode_uint(static_cast<std::underlying_type<ObjID>::type>(objectId), &buf[pos], 32 - pos);
+        pos += cbor_encode_array_start(2, &buf[pos], 32 - pos);
+        pos += cbor_encode_uint(m_Decoder->fieldMask(objectId), &buf[pos], 32 - pos);
+        pos += cbor_encode_uint(m_Decoder->fieldShift(objectId), &buf[pos], 32 - pos);
+
+        data.append(reinterpret_cast<const char *>(buf), pos);
     }
-    writer.endMap();
+
+    output->write(data);
 }
 
-void K584DataAdapter::saveMicrocode(QCborStreamWriter &writer)
+void K584DataAdapter::saveMicrocode(QIODevice *output)
 {
     int code_size = 0;
     CodeWord default_code_word = m_Decoder->defaultValue();
@@ -495,8 +514,16 @@ void K584DataAdapter::saveMicrocode(QCborStreamWriter &writer)
         if (m_ROM->microcodeWord(code_size - 1) != default_code_word)
             break;
 
-    writer.append(QString("code"));
-    writer.append(TAG_UINT64LE_ARRAY);
+    static const QLatin1String code_str("code");
+    uint8_t buf[32] = {0};
+    size_t width;
+
+    width = cbor_encode_string_start(code_str.size(), buf, 32);
+    output->write(reinterpret_cast<const char *>(buf), width);
+    output->write(code_str.data(), code_str.size());
+
+    width = cbor_encode_tag(TAG_UINT64LE_ARRAY, buf, 32);
+    output->write(reinterpret_cast<const char *>(buf), width);
 
     QByteArray code;
     QDataStream codeStream(&code, QIODeviceBase::WriteOnly);
@@ -504,35 +531,61 @@ void K584DataAdapter::saveMicrocode(QCborStreamWriter &writer)
     for (int i = 0; i < code_size; i++) {
         codeStream << m_ROM->microcodeWord(i);
     }
-    writer.append(code);
+
+    width = cbor_encode_bytestring_start(code.size(), buf, 32);
+    output->write(reinterpret_cast<const char *>(buf), width);
+    output->write(code);
 }
 
-void K584DataAdapter::saveComments(QCborStreamWriter &writer)
+void K584DataAdapter::saveComments(QIODevice *output)
 {
-    writer.append(QString("comments"));
-    writer.startMap(m_ROM->commentedWordsCount());
+    static const QLatin1String comments_str("comments");
+    uint8_t buf[32] = {0};
+    size_t width;
+
+    width = cbor_encode_string_start(comments_str.size(), buf, 32);
+    output->write(reinterpret_cast<const char *>(buf), width);
+    output->write(comments_str.data(), comments_str.size());
+
+    width = cbor_encode_map_start(m_ROM->commentedWordsCount(), buf, 32);
+    output->write(reinterpret_cast<const char *>(buf), width);
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
         QString comment = m_ROM->comment(i);
         if (!comment.isEmpty()) {
-            writer.append(i);
-            writer.append(comment);
+            QByteArray comment_utf8 = comment.toUtf8();
+
+            width = cbor_encode_uint(i, buf, 32);
+            output->write(reinterpret_cast<const char *>(buf), width);
+
+            width = cbor_encode_string_start(comment_utf8.size(), buf, 32);
+            output->write(reinterpret_cast<const char *>(buf), width);
+            output->write(comment_utf8);
         }
     }
-    writer.endMap();
 }
 
-void K584DataAdapter::saveBreakpoints(QCborStreamWriter &writer)
+void K584DataAdapter::saveBreakpoints(QIODevice *output)
 {
-    writer.append(QString("breakpoints"));
-    writer.startArray(m_ROM->breakpointsCount());
+    static const QLatin1String breakpoints_str("breakpoints");
+    uint8_t buf[32] = {0};
+    size_t width;
+
+    width = cbor_encode_string_start(breakpoints_str.size(), buf, 32);
+    output->write(reinterpret_cast<const char *>(buf), width);
+    output->write(breakpoints_str.data(), breakpoints_str.size());
+
+    width = cbor_encode_array_start(m_ROM->breakpointsCount(), buf, 32);
+    output->write(reinterpret_cast<const char *>(buf), width);
+
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
-        if (m_ROM->breakpoint(i))
-            writer.append(i);
+        if (m_ROM->breakpoint(i)) {
+            width = cbor_encode_uint(i, buf, 32);
+            output->write(reinterpret_cast<const char *>(buf), width);
+        }
     }
-    writer.endArray();
 }
 
-void K584DataAdapter::saveCodeSection(QCborStreamWriter &writer)
+void K584DataAdapter::saveCodeSection(QIODevice *output)
 {
     int map_entries_count = 1;
     bool has_comments = (m_ROM->commentedWordsCount() > 0);
@@ -543,24 +596,34 @@ void K584DataAdapter::saveCodeSection(QCborStreamWriter &writer)
     if (has_breakpoints)
         map_entries_count++;
 
-    writer.append(TAG_K584_CODE);
-    writer.startMap(map_entries_count);
-    saveMicrocode(writer);
+    uint8_t buf[32] = {0};
+    size_t width;
+
+    width = cbor_encode_tag(TAG_K584_CODE, buf, 32);
+    output->write(reinterpret_cast<const char *>(buf), width);
+
+    width = cbor_encode_map_start(map_entries_count, buf, 32);
+    output->write(reinterpret_cast<const char *>(buf), width);
+
+    saveMicrocode(output);
     if (has_comments)
-        saveComments(writer);
+        saveComments(output);
     if (has_breakpoints)
-        saveBreakpoints(writer);
-    writer.endMap();
+        saveBreakpoints(output);
 }
 
 void K584DataAdapter::saveData(QIODevice *output)
 {
-    QCborStreamWriter writer(output);
+    uint8_t buf[16] = {0};
+    size_t result;
 
-    writer.append(QCborKnownTags::Signature);
-    writer.startArray(3);
-    saveHeader(writer);
-    savePackingDescriptors(writer);
-    saveCodeSection(writer);
-    writer.endArray();
+    result = cbor_encode_tag(TAG_CBOR, buf, 16);
+    output->write(reinterpret_cast<const char *>(buf), result);
+
+    result = cbor_encode_array_start(3, buf, 16);
+    output->write(reinterpret_cast<const char *>(buf), result);
+
+    saveHeader(output);
+    savePackingDescriptors(output);
+    saveCodeSection(output);
 }
