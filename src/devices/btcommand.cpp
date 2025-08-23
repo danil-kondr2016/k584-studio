@@ -127,7 +127,7 @@ std::shared_ptr<CommandTree> BTCommand::commandTree() const
     std::shared_ptr<CommandTree> result(new CommandTree("БМПП", objectId()));
     CommandTree::Node *root = result->root();
 
-    for (const std::pair<std::uint8_t, std::vector<std::uint8_t>> &tree_entry : tree_gen) {
+    for (const std::pair<const std::uint8_t, std::vector<std::uint8_t>> &tree_entry : tree_gen) {
         if (tree_entry.second.size() == 1) {
             std::string title = mnemonics(tree_entry.second[0]);
             std::unique_ptr<CommandTree::Node> cmd(new CommandTree::Leaf(title, tree_entry.second[0], objectId(), root));
