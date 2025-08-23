@@ -222,7 +222,7 @@ std::shared_ptr<CommandTree> MPCCommand::commandTree() const
         {OP::IN,  0x03E0}
     };
 
-    int F, A, R;
+    int F;
 
     // Группа Сч
     std::unique_ptr<CommandTree::Node> CNT_group(new CommandTree::Group("Сч", objectId(), root));

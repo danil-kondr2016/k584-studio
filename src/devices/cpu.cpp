@@ -261,7 +261,7 @@ void MicroprocessorUnit::shift(
     using VAR = CPUCommand::Nanoinstruction::Variable;
 
     int bit, sign;
-    std::uint64_t A, B, V;
+    std::uint64_t A, B;
 
     A = m_WR->value();
     B = m_XWR->value();

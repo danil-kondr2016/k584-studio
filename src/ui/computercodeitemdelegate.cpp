@@ -115,7 +115,6 @@ bool ComputerCodeItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *mo
                 || (event->type() == QEvent::MouseButtonDblClick))
                 return true;
 
-            QMouseEvent* mouseEvent = reinterpret_cast<QMouseEvent*>(event);
             bool value = index.data(ComputerCode::BreakpointState).toBool();
             value = !value;
             return model->setData(index, value, ComputerCode::BreakpointState);

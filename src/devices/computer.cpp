@@ -72,7 +72,6 @@ Computer::Computer(QObject *parent)
 
 void Computer::setAddress(int newAddress)
 {
-    int oldAddress = address();
     m_Address->setValue(newAddress);
     emit stateChanged();
 }

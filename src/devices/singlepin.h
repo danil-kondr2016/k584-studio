@@ -125,7 +125,6 @@ public:
     virtual BaseValue value() const override {
         BaseValue result = 0;
 
-        int lastWidth = 0;
         for (std::shared_ptr<SinglePin> pin : m_pins) {
             result <<= pin->width();
             result |= pin->value();

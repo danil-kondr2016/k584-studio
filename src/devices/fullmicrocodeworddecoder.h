@@ -143,8 +143,6 @@ public:
     
     std::map<ObjID, CodeWord> decodeValues(CodeWord codeword) const
     {
-        int i = 0;
-        
         std::map<ObjID, CodeWord> result;
         for (std::pair<ObjID, PackingDescriptor> packing : m_packingDescriptors) {
             result[packing.first] = (codeword >> packing.second.shift) & packing.second.mask;
