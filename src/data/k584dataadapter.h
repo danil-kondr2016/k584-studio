@@ -25,12 +25,6 @@
 
 #include <cbor.h>
 
-#include <QCborArray>
-#include <QCborMap>
-#include <QCborValue>
-#include <QCborStreamReader>
-#include <QCborStreamWriter>
-
 #include <map>
 
 #include <QObject>
