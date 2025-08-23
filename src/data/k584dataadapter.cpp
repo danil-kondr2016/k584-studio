@@ -161,7 +161,7 @@ void K584DataAdapter::loadHeader(cbor_item_t *item)
                 if (key_str == "version") {
                     auto value = pair.value;
                     if (cbor_isa_uint(value)) {
-                        m_version = cbor_get_uint64(value);
+                        m_version = cbor_get_int(value);
                         valid = true;
                     }
                 }
@@ -195,16 +195,16 @@ void K584DataAdapter::loadPackingDescriptors(cbor_item_t *item)
         auto mapElements = cbor_map_handle(item);
 
         for (size_t i = 0; i < mapSize; i++) {
-            auto pair = mapElements[i];
-            auto key = pair.key;
-            auto value = pair.value;
+            struct cbor_pair pair = mapElements[i];
+            cbor_item_t *key = pair.key;
+            cbor_item_t *value = pair.value;
 
             ObjID object;
             CodeWord mask;
             int shift;
 
             if (cbor_isa_uint(key)) {
-                uint64_t number = cbor_get_uint64(key);
+                uint64_t number = cbor_get_int(key);
                 if (number >= std::numeric_limits<std::underlying_type<ObjID>::type>::max()) {
                     valid = false;
                     break;
@@ -221,7 +221,7 @@ void K584DataAdapter::loadPackingDescriptors(cbor_item_t *item)
                 cbor_item_t **mask_shift = cbor_array_handle(value);
 
                 if (cbor_isa_uint(mask_shift[0])) {
-                    mask = cbor_get_uint64(mask_shift[0]);
+                    mask = cbor_get_int(mask_shift[0]);
                 }
                 else {
                     valid = false;
@@ -229,7 +229,7 @@ void K584DataAdapter::loadPackingDescriptors(cbor_item_t *item)
                 }
 
                 if (cbor_isa_uint(mask_shift[1])) {
-                    shift = cbor_get_uint32(mask_shift[1]);
+                    shift = cbor_get_int(mask_shift[1]);
                 }
                 else {
                     valid = false;
@@ -337,7 +337,7 @@ void K584DataAdapter::loadComments(cbor_item_t *item)
 
         int address;
         if (cbor_isa_uint(key)) {
-            auto value = cbor_get_uint64(key);
+            auto value = cbor_get_int(key);
             if (value >= N_INSTRUCTIONS) {
                 valid = false;
                 break;
@@ -377,7 +377,7 @@ void K584DataAdapter::loadBreakpoints(cbor_item_t *item)
         if (!cbor_isa_uint(arrayItems[i]))
             throw InvalidFormatError("invalid format");
 
-        uint64_t address = cbor_get_uint64(arrayItems[i]);
+        uint64_t address = cbor_get_int(arrayItems[i]);
         if (address >= N_INSTRUCTIONS)
             throw InvalidFormatError("invalid format");
 
