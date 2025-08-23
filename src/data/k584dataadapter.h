@@ -23,6 +23,8 @@
 #include "devices/readonlymemory.h"
 #include "devices/fullmicrocodeworddecoder.h"
 
+#include <QIODevice>
+
 #include <cbor.h>
 
 #include <map>
