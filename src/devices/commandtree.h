@@ -126,11 +126,10 @@ public:
         }
     };
 private:
-    ObjID m_objectId;
     std::unique_ptr<Node> m_root;
 public:
     CommandTree(std::string name, ObjID objectId)
-        : m_root(new Group(name, objectId)), m_objectId(objectId)
+        : m_root(new Group(name, objectId))
     {}
 
     Node *root() const {
