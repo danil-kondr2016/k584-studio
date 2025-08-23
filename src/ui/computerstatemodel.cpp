@@ -276,7 +276,7 @@ void ComputerStateModel::onExecutionTerminated()
     emit dataChanged(index(m_computerStateValues.size(), 0, QModelIndex()), index(rowCount()-1, 0, QModelIndex()));
 
     int first = m_computerStateValues.size();
-    for (int i = 0; i < m_deviceStates.size(); i++) {
+    for (int i = 0; i < (int)m_deviceStates.size(); i++) {
         QModelIndex deviceIndex = index(first + i, 0, QModelIndex());
         int deviceRowCount = rowCount(deviceIndex);
 
