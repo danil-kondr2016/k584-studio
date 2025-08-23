@@ -78,11 +78,19 @@ install(TARGETS K584Studio
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
+if(${QT_VERSION} VERSION_LESS 6.5.0)
+qt_generate_deploy_app_script(
+    TARGET K584Studio
+    FILENAME_VARIABLE deploy_script
+    NO_UNSUPPORTED_PLATFORM_ERROR
+)
+elseif(${QT_VERSION} VERSION_GREATER_EQUAL 6.3.0})
 qt_generate_deploy_app_script(
     TARGET K584Studio
     OUTPUT_SCRIPT deploy_script
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
+endif()
 install(SCRIPT ${deploy_script})
 
 qt_finalize_executable(K584Studio)
