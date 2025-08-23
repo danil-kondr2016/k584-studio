@@ -20,8 +20,6 @@
 #ifndef FULLMICROCODEWORDDECODER_H
 #define FULLMICROCODEWORDDECODER_H
 
-#include <QObject>
-
 #include <vector>
 #include <map>
 #include <memory>
@@ -31,10 +29,8 @@
 
 #include "codeword.h"
 
-class FullMicrocodeWordDecoder : public QObject
+class FullMicrocodeWordDecoder
 {
-    Q_OBJECT
-
     using ObjID = ObjectID::ObjectID;
     struct PackingDescriptor {
         CodeWord mask;
@@ -46,10 +42,6 @@ class FullMicrocodeWordDecoder : public QObject
     std::map<ObjID, PackingDescriptor> m_packingDescriptors;
     std::map<ObjID, std::shared_ptr<CommandDecoder>> m_deviceCommandDecoders;
 public:
-    FullMicrocodeWordDecoder(QObject *parent=nullptr)
-        : QObject(parent)
-    {}
-    
     int width() const {
         int result = 0;
         for (std::pair<ObjID, std::shared_ptr<CommandDecoder>> field: m_deviceCommandDecoders)

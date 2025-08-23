@@ -60,7 +60,7 @@ class Computer : public QObject
 
     std::shared_ptr<PinGroup> m_Input, m_Output, m_External, m_Address;
     std::unique_ptr<ReadOnlyMemory> m_ROM;
-    FullMicrocodeWordDecoder *m_Decoder;
+    std::unique_ptr<FullMicrocodeWordDecoder> m_Decoder;
     std::unique_ptr<K584DataAdapter> m_DataAdapter;
 
     bool executeBT(unsigned opcode, bool takeInput=true);
@@ -111,7 +111,7 @@ public:
     }
 
     FullMicrocodeWordDecoder *commandDecoder() const {
-        return m_Decoder;
+        return m_Decoder.get();
     }
 
     int address() const {
