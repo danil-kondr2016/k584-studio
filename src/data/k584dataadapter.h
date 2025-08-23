@@ -27,11 +27,8 @@
 
 #include <map>
 
-#include <QObject>
-
-class K584DataAdapter : public QObject
+class K584DataAdapter
 {
-    Q_OBJECT
     using ObjID = ObjectID::ObjectID;
     struct PackingDescriptor {
         CodeWord mask;
@@ -62,7 +59,7 @@ class K584DataAdapter : public QObject
     void saveBreakpoints(QIODevice *output);
 
 public:
-    K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent=nullptr);
+    K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder);
 
     void loadData(QIODevice *input);
     void saveData(QIODevice *output);

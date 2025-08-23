@@ -61,7 +61,7 @@ class Computer : public QObject
     std::shared_ptr<PinGroup> m_Input, m_Output, m_External, m_Address;
     std::unique_ptr<ReadOnlyMemory> m_ROM;
     FullMicrocodeWordDecoder *m_Decoder;
-    K584DataAdapter *m_DataAdapter;
+    std::unique_ptr<K584DataAdapter> m_DataAdapter;
 
     bool executeBT(unsigned opcode, bool takeInput=true);
     bool takeDataFromMPC(unsigned opcode);

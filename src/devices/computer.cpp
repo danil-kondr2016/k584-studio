@@ -47,7 +47,7 @@ Computer::Computer(QObject *parent)
     , m_Address(new PinGroup("МА", 10))
     , m_ROM(new ReadOnlyMemory)
     , m_Decoder(new FullMicrocodeWordDecoder(this))
-    , m_DataAdapter(new K584DataAdapter(m_ROM.get(), m_Decoder, this))
+    , m_DataAdapter(new K584DataAdapter(m_ROM.get(), m_Decoder))
 {
     std::shared_ptr<BooleanCommandDecoder> signal_ready(
         new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 1), "ГТ"));

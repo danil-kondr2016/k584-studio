@@ -51,9 +51,8 @@ constexpr uint64_t TAG_UINT64LE_ARRAY = 71ULL;
  * })
  */
 
-K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent)
-    : QObject(parent)
-    , m_ROM(rom)
+K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder)
+    : m_ROM(rom)
     , m_Decoder(decoder)
 {}
 
