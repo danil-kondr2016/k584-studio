@@ -151,7 +151,7 @@ public:
         wchar_t bit_field[10];
         bool wr_to_da;
         wchar_t help[128];
-        unsigned bit_value, bit_mask;
+        unsigned bit_value = 0, bit_mask = 0;
     };
 
     static const int instruction_kinds = 50;
