@@ -350,7 +350,7 @@ void MainWindow::commandTreeItemActivated(const QModelIndex &index)
     if (!pointer)
         return;
 
-    if (pointer->opcode() == -1)
+    if (!pointer->hasOpcode())
         return;
 
     QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();

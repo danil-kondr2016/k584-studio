@@ -22,7 +22,6 @@
 
 #include <vector>
 #include <string>
-#include <cstdint>
 #include <memory>
 #include <stdexcept>
 
@@ -48,6 +47,7 @@ public:
 
         virtual std::string name() const = 0;
         virtual CodeWord opcode() const = 0;
+        virtual bool hasOpcode() const = 0;
         virtual int childrenCount() const = 0;
         virtual Node *child(int index) const = 0;
         virtual void addChild(std::unique_ptr<Node> &&node) = 0;
@@ -75,6 +75,10 @@ public:
             return -1;
         }
 
+        virtual bool hasOpcode() const override {
+            return false;
+        }
+        
         virtual int childrenCount() const override {
             return m_nodes.size();
         }
@@ -109,6 +113,10 @@ public:
 
         virtual CodeWord opcode() const override {
             return m_opcode;
+        }
+
+        virtual bool hasOpcode() const override {
+            return true;
         }
 
         virtual int childrenCount() const override {

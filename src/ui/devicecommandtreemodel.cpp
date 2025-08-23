@@ -122,9 +122,9 @@ Qt::ItemFlags DeviceCommandTreeModel::flags(const QModelIndex &index) const
     Qt::ItemFlags flags = QAbstractItemModel::flags(index);
 
     CommandTree::Node *cmdNode = reinterpret_cast<CommandTree::Node *>(index.internalPointer());
-    if (cmdNode->opcode() != -1)
+    if (!cmdNode->hasOpcode())
         flags |= Qt::ItemIsDragEnabled;
-    if (cmdNode->opcode() == -1)
+    if (!cmdNode->hasOpcode())
         flags &= ~Qt::ItemIsSelectable;
 
     return flags;
@@ -148,7 +148,7 @@ QMimeData *DeviceCommandTreeModel::mimeData(const QModelIndexList &indexes) cons
     CommandTree::Node *node = reinterpret_cast<CommandTree::Node *>(index.internalPointer());
     if (!node)
         return nullptr;
-    if (node->opcode() == -1)
+    if (!node->hasOpcode())
         return nullptr;
 
     // найти индекс корня
