@@ -439,7 +439,7 @@ void K584DataAdapter::loadData(QIODevice *input)
         {
             QByteArray data = input->readAll();
 
-            struct cbor_load_result result = {0};
+            struct cbor_load_result result;
             cbor = cbor_load(reinterpret_cast<cbor_data>(data.data()), data.size(), &result);
             if (result.error.code != CBOR_ERR_NONE)
                 throw InvalidFormatError("failed to read CBOR file");
