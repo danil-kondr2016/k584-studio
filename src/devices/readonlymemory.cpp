@@ -22,7 +22,7 @@
 #include <stdexcept>
 
 ReadOnlyMemory::ReadOnlyMemory(QObject *parent)
-    : QObject{parent}, m_breakPoints(N_INSTRUCTIONS, false)
+    : QObject{parent}
 {}
 
 CodeWord ReadOnlyMemory::microcodeWord(int address) const
@@ -40,7 +40,7 @@ bool ReadOnlyMemory::breakpoint(int address) const
     if (address >= N_INSTRUCTIONS || address < 0)
         throw std::out_of_range("address is out of range [0;1023]");
 
-    return m_breakPoints.testBit(address);
+    return m_breakPoints.test(address);
 }
 
 void ReadOnlyMemory::setMicrocodeWord(int address, CodeWord word)
@@ -57,13 +57,13 @@ void ReadOnlyMemory::setComment(int address, QString comment)
 
 void ReadOnlyMemory::setBreakpoint(int address, bool breakpoint)
 {
-    m_breakPoints.setBit(address, breakpoint);
+    m_breakPoints.set(address, breakpoint);
     emit breakpointSet(address, breakpoint);
 }
 
 void ReadOnlyMemory::clearCode(CodeWord defaultCodeWord)
 {
-    m_breakPoints.fill(false);
+    m_breakPoints.reset();
 
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
         m_comments[i].clear();
@@ -84,5 +84,5 @@ int ReadOnlyMemory::commentedWordsCount() const
 
 int ReadOnlyMemory::breakpointsCount() const
 {
-    return m_breakPoints.count(true);
+    return m_breakPoints.count();
 }

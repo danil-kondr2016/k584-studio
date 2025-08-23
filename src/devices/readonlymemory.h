@@ -22,9 +22,9 @@
 
 #include <QObject>
 #include <QString>
-#include <QBitArray>
 
 #include <array>
+#include <bitset>
 
 #include "codeword.h"
 
@@ -35,7 +35,7 @@ class ReadOnlyMemory : public QObject
     Q_OBJECT
     std::array<CodeWord, N_INSTRUCTIONS> m_microcode;
     std::array<QString, N_INSTRUCTIONS> m_comments;
-    QBitArray m_breakPoints;
+    std::bitset<N_INSTRUCTIONS> m_breakPoints;
 public:
     explicit ReadOnlyMemory(QObject *parent = nullptr);
 
@@ -50,7 +50,7 @@ public slots:
     void setMicrocodeWord(int address, CodeWord word);
     void setComment(int address, QString comment);
     void setBreakpoint(int address, bool breakpoint=true);
-    void clearCode(quint64 defaultCodeWord);
+    void clearCode(CodeWord defaultCodeWord);
 signals:
     void microcodeWordChanged(int address, CodeWord word);
     void commentChanged(int address, QString newComment);
