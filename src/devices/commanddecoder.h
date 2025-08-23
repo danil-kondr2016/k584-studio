@@ -65,6 +65,8 @@ public:
 
     virtual std::vector<CodeWord> fieldValues(CodeWord value) const = 0;
     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
+
+    virtual ~CommandDecoder() = default;
 };
 
 class BooleanCommandDecoder : public CommandDecoder

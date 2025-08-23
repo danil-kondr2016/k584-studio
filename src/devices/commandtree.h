@@ -52,6 +52,8 @@ public:
         virtual Node *child(int index) const = 0;
         virtual void addChild(std::unique_ptr<Node> &&node) = 0;
         virtual Node *parent() const = 0;
+
+        virtual ~Node() = default;
     };
 
     class Group : public Node

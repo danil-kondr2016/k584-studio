@@ -47,6 +47,7 @@ public:
     virtual BaseValue value() const = 0;
     virtual void setValue(BaseValue newValue) = 0;
     virtual void reset() = 0;
+    virtual ~NamedValue() = default;
 };
 
 #endif // NAMEDVALUE_H
