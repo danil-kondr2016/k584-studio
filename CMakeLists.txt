@@ -14,5 +14,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(QT NAMES Qt6 REQUIRED COMPONENTS Widgets Svg)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CBOR REQUIRED libcbor)
 
 add_subdirectory(src)
