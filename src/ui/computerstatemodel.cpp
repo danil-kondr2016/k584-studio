@@ -54,7 +54,7 @@ int ComputerStateModel::rowCount(const QModelIndex &parent) const
     if (!parent.isValid())
         return m_deviceStates.size() + m_computerStateValues.size();
 
-    if (parent.row() >= m_deviceStates.size() + m_computerStateValues.size())
+    if (parent.row() >= (int)m_deviceStates.size() + (int)m_computerStateValues.size())
         return 0;
     if (!parent.internalId())
         return 0;

@@ -71,7 +71,7 @@ QModelIndex DeviceCommandTreeModel::index(int row, int column, const QModelIndex
         return QModelIndex();
 
     if (!parent.isValid()) {
-        if (row >= m_commands.size())
+        if (row >= (int)m_commands.size())
             return QModelIndex();
 
         CommandTree::Node *cmdTree = reinterpret_cast<CommandTree::Node *>(m_commands[row]->root());
@@ -98,7 +98,7 @@ QModelIndex DeviceCommandTreeModel::parent(const QModelIndex &child) const
 
     CommandTree::Node *cmdParentNode = cmdNode->parent();
     if (!cmdParentNode->parent()) {
-        for (int i = 0; i < m_commands.size(); i++) {
+        for (int i = 0; i < (int)m_commands.size(); i++) {
             if (m_commands[i]->root() == cmdParentNode)
                 return createIndex(i, 0, cmdParentNode);
         }
