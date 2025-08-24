@@ -24,6 +24,8 @@
 
 #include "objectid.h"
 
+#include "data/qtiodevice.h"
+
 using ObjType = ObjectID::Type;
 
 #include <QCborValue>
@@ -368,7 +370,8 @@ void Computer::loadFile(QString path)
     if (!file.open(QIODeviceBase::ReadOnly))
         throw std::runtime_error("failed to open file to read");
 
-    m_DataAdapter->loadData(&file);
+    QtIODeviceImpl device(&file);
+    m_DataAdapter->loadData(&device);
 
     emit stateChanged();
     emit codeLoaded();
@@ -381,7 +384,8 @@ void Computer::saveIntoFile(QString path)
     if (!file.open(QIODeviceBase::WriteOnly))
         throw std::runtime_error("failed to open file to write");
 
-    m_DataAdapter->saveData(&file);
+    QtIODeviceImpl device(&file);
+    m_DataAdapter->saveData(&device);
     file.commit();
 
     emit codeLoaded();

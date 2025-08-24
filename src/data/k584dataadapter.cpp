@@ -327,7 +327,7 @@ void K584DataAdapter::loadMicrocode(cbor_item_t *item)
         int address = 0;
 
         do {
-            quint64 instruction, codeWord;
+            CodeWord instruction, codeWord;
             std::map<ObjID, CodeWord> unpacked;
             std::array<uint8_t, 8> int_buffer;
 
@@ -461,7 +461,7 @@ void K584DataAdapter::loadCodeSection(cbor_item_t *item)
         cbor_decref(&item);
 }
 
-void K584DataAdapter::loadData(QIODevice *input)
+void K584DataAdapter::loadData(IODevice *input)
 {
     if (input->isSequential()) {
         throw InvalidFormatError("sequential file");
@@ -475,7 +475,7 @@ void K584DataAdapter::loadData(QIODevice *input)
 
     try {
         {
-            QByteArray data = input->readAll();
+            auto data = input->readAll();
 
             struct cbor_load_result result;
             cbor = cbor_load(reinterpret_cast<cbor_data>(data.data()), data.size(), &result);
@@ -501,7 +501,7 @@ void K584DataAdapter::loadData(QIODevice *input)
         cbor_decref(&cbor);
 }
 
-void K584DataAdapter::saveHeader(QIODevice *output)
+void K584DataAdapter::saveHeader(IODevice *output)
 {
     static const std::string version_str("version");
     uint8_t buf[128] = {0};
@@ -517,7 +517,7 @@ void K584DataAdapter::saveHeader(QIODevice *output)
     output->write(reinterpret_cast<const char *>(buf), pos);
 }
 
-void K584DataAdapter::savePackingDescriptors(QIODevice *output)
+void K584DataAdapter::savePackingDescriptors(IODevice *output)
 {
     uint8_t buf[32] = {0};
     std::ostringstream sdata;
@@ -546,7 +546,7 @@ void K584DataAdapter::savePackingDescriptors(QIODevice *output)
     output->write(data.data(), data.size());
 }
 
-void K584DataAdapter::saveMicrocode(QIODevice *output)
+void K584DataAdapter::saveMicrocode(IODevice *output)
 {
     int code_size = 0;
     CodeWord default_code_word = m_Decoder->defaultValue();
@@ -581,7 +581,7 @@ void K584DataAdapter::saveMicrocode(QIODevice *output)
     output->write(code.data(), code.size());
 }
 
-void K584DataAdapter::saveComments(QIODevice *output)
+void K584DataAdapter::saveComments(IODevice *output)
 {
     static const std::string comments_str("comments");
     uint8_t buf[32] = {0};
@@ -606,7 +606,7 @@ void K584DataAdapter::saveComments(QIODevice *output)
     }
 }
 
-void K584DataAdapter::saveBreakpoints(QIODevice *output)
+void K584DataAdapter::saveBreakpoints(IODevice *output)
 {
     static const std::string breakpoints_str("breakpoints");
     uint8_t buf[32] = {0};
@@ -627,7 +627,7 @@ void K584DataAdapter::saveBreakpoints(QIODevice *output)
     }
 }
 
-void K584DataAdapter::saveCodeSection(QIODevice *output)
+void K584DataAdapter::saveCodeSection(IODevice *output)
 {
     int map_entries_count = 1;
     bool has_comments = (m_ROM->commentedWordsCount() > 0);
@@ -654,7 +654,7 @@ void K584DataAdapter::saveCodeSection(QIODevice *output)
         saveBreakpoints(output);
 }
 
-void K584DataAdapter::saveData(QIODevice *output)
+void K584DataAdapter::saveData(IODevice *output)
 {
     uint8_t buf[16] = {0};
     size_t result;
