@@ -26,7 +26,7 @@ CodeWord ReadOnlyMemory::microcodeWord(int address) const
     return m_microcode[address];
 }
 
-QString ReadOnlyMemory::comment(int address) const
+std::string ReadOnlyMemory::comment(int address) const
 {
     return m_comments[address];
 }
@@ -44,7 +44,7 @@ void ReadOnlyMemory::setMicrocodeWord(int address, CodeWord word)
     m_microcode[address] = word;
 }
 
-void ReadOnlyMemory::setComment(int address, QString comment)
+void ReadOnlyMemory::setComment(int address, std::string comment)
 {
     m_comments[address] = comment;
 }
@@ -69,7 +69,7 @@ int ReadOnlyMemory::commentedWordsCount() const
     int count = 0;
 
     for (int i = 0; i < N_INSTRUCTIONS; i++)
-        if (!m_comments[i].isEmpty())
+        if (!m_comments[i].empty())
             count++;
 
     return count;

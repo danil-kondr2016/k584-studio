@@ -20,10 +20,9 @@
 #ifndef READONLYMEMORY_H
 #define READONLYMEMORY_H
 
-#include <QString>
-
 #include <array>
 #include <bitset>
+#include <string>
 
 #include "codeword.h"
 
@@ -32,18 +31,18 @@ const int N_INSTRUCTIONS = 1024;
 class ReadOnlyMemory
 {
     std::array<CodeWord, N_INSTRUCTIONS> m_microcode;
-    std::array<QString, N_INSTRUCTIONS> m_comments;
+    std::array<std::string, N_INSTRUCTIONS> m_comments;
     std::bitset<N_INSTRUCTIONS> m_breakPoints;
 public:
     CodeWord microcodeWord(int address) const;
-    QString comment(int address) const;
+    std::string comment(int address) const;
     bool breakpoint(int address) const;
 
     int commentedWordsCount() const;
     int breakpointsCount() const;
 
     void setMicrocodeWord(int address, CodeWord word);
-    void setComment(int address, QString comment);
+    void setComment(int address, std::string comment);
     void setBreakpoint(int address, bool breakpoint=true);
     void clearCode(CodeWord defaultCodeWord);
 };

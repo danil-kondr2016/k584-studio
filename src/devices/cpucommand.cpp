@@ -20,7 +20,7 @@
 
 #include "cpucommand.h"
 
-#include <QString>
+#include <fmt/format.h>
 
 using Operation = CPUCommand::InstructionDescription::Operation;
 using Argument = CPUCommand::InstructionDescription::Argument;
@@ -466,9 +466,9 @@ std::string CPUCommand::fieldRepresentation(int index, CodeWord value, Represent
     case RepresentationType::Decimal:
         return std::to_string(value);
     case RepresentationType::Hexadecimal:
-        return QString("%1").arg(value, (width()+3)/4, 16, QChar('0')).toStdString();
+        return fmt::format("{1:0{0}x}", (width() + 3)/4, value);
     case RepresentationType::Binary:
-        return QString("%1").arg(value, width(), 2, QChar('0')).toStdString();
+        return fmt::format("{1:0{0}b}", width(), value);
     }
 
     throw std::logic_error("invalid type");
