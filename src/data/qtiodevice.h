@@ -35,12 +35,12 @@ public:
 
     std::vector<uint8_t> read(int64_t maxSize) override
     {
-	std::vector<uint8_t> result(maxSize);
+        std::vector<uint8_t> result(maxSize);
 
-	auto x = read(reinterpret_cast<char *>(result.data()), maxSize);
-	result.resize(x);
+        auto x = read(reinterpret_cast<char *>(result.data()), maxSize);
+        result.resize(x);
 
-	return result;
+        return result;
     }
 
     std::vector<uint8_t> readAll() override
