@@ -57,9 +57,9 @@ K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *
     , m_Decoder(decoder)
 {}
 
-static QString get_qstring_from_item(cbor_item_t *item)
+static std::string get_string_from_item(cbor_item_t *item)
 {
-    QByteArray stringData;
+    std::ostringstream stringData;
 
     if (cbor_string_is_indefinite(item)) {
         size_t chunksCount = cbor_string_chunk_count(item);
@@ -68,17 +68,16 @@ static QString get_qstring_from_item(cbor_item_t *item)
         for (size_t i = 0; i < chunksCount; i++) {
             size_t handleSize = cbor_bytestring_length(chunks[i]);
             auto handle = cbor_bytestring_handle(chunks[i]);
-            stringData.append(QByteArrayView(handle, handleSize));
+            stringData.write(reinterpret_cast<const char *>(handle), handleSize);
         }
     }
     else {
         size_t handleSize = cbor_bytestring_length(item);
         auto handle = cbor_bytestring_handle(item);
-        stringData.append(QByteArrayView(handle, handleSize));
+        stringData.write(reinterpret_cast<const char *>(handle), handleSize);
     }
 
-    QUtf8StringView stringView(stringData);
-    return stringView.toString();
+    return stringData.str();
 }
 
 void K584DataAdapter::loadAllSections(cbor_item_t *item)
@@ -157,7 +156,7 @@ void K584DataAdapter::loadHeader(cbor_item_t *item)
             auto key = pair.key;
 
             if (cbor_isa_string(key)) {
-                QString key_str = get_qstring_from_item(key);
+                std::string key_str = get_string_from_item(key);
                 if (key_str == "version") {
                     auto value = pair.value;
                     if (cbor_isa_uint(value)) {
@@ -352,7 +351,7 @@ void K584DataAdapter::loadComments(cbor_item_t *item)
         }
 
         if (cbor_isa_string(value)) {
-            QString comment = get_qstring_from_item(value);
+            std::string comment = get_string_from_item(value);
             m_ROM->setComment(address, comment);
         }
         else {
@@ -400,7 +399,7 @@ void K584DataAdapter::loadCodeSection(cbor_item_t *item)
             auto value = pair.value;
 
             if (cbor_isa_string(key)) {
-                QString key_str = get_qstring_from_item(key);
+                std::string key_str = get_string_from_item(key);
                 if (key_str == "code") {
                     loadMicrocode(value);
                 }
@@ -553,16 +552,14 @@ void K584DataAdapter::saveComments(QIODevice *output)
     width = cbor_encode_map_start(m_ROM->commentedWordsCount(), buf, 32);
     output->write(reinterpret_cast<const char *>(buf), width);
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
-        QString comment = m_ROM->comment(i);
-        if (!comment.isEmpty()) {
-            QByteArray comment_utf8 = comment.toUtf8();
-
+        std::string comment = m_ROM->comment(i);
+        if (!comment.empty()) {
             width = cbor_encode_uint(i, buf, 32);
             output->write(reinterpret_cast<const char *>(buf), width);
 
-            width = cbor_encode_string_start(comment_utf8.size(), buf, 32);
+            width = cbor_encode_string_start(comment.size(), buf, 32);
             output->write(reinterpret_cast<const char *>(buf), width);
-            output->write(comment_utf8);
+            output->write(comment.data(), comment.size());
         }
     }
 }

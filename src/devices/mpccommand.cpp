@@ -19,7 +19,7 @@
 
 #include "mpccommand.h"
 
-#include <QString>
+#include <fmt/format.h>
 
 using Nanoinstruction = MPCCommand::Nanoinstruction;
 using OP = Nanoinstruction::Operation;
@@ -183,15 +183,15 @@ std::string MPCCommand::fieldRepresentation(int index, CodeWord value, Represent
         break;
     case RepresentationType::Binary:
         switch (index) {
-        case 0: return QString("%1").arg(value, width(), 2, QChar('0')).toStdString();
-        case 1: return QString("%1").arg(value, 10, 2, QChar('0')).toStdString();
+        case 0: return fmt::format("{1:0{0}b}", width(), value);
+        case 1: return fmt::format("{1:0{0}b}", 10, value);
         }
     case RepresentationType::Decimal:
         return std::to_string(value);
     case RepresentationType::Hexadecimal:
         switch (index) {
-        case 0: return QString("%1").arg(value, 4, 16, QChar('0')).toStdString();
-        case 1: return QString("%1").arg(value, 3, 16, QChar('0')).toStdString();
+        case 0: return fmt::format("{1:0{0}x}", (width()+3)/4, value);
+        case 1: return fmt::format("{1:0{0}x}", 3, value);
         }
     default:;
     }

@@ -25,8 +25,9 @@
 
 #include "codeword.h"
 
-#include <QString>
 #include <map>
+
+#include <fmt/format.h>
 
 class BTCommand : public CommandDecoder
 {
@@ -108,9 +109,9 @@ public:
         case RepresentationType::Decimal:
             return std::to_string(value);
         case RepresentationType::Hexadecimal:
-            return QString("%1").arg(value, 2, 16, QChar('0')).toStdString();
+            return fmt::format("{1:0{0}x}", 2, value);
         case RepresentationType::Binary:
-            return QString("%1").arg(value, 8, 2, QChar('0')).toStdString();
+            return fmt::format("{1:0{0}b}", 8, value);
         }
 
         throw std::logic_error("invalid type");
