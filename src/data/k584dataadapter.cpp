@@ -27,8 +27,6 @@
 #include <QtEndian>
 #include <QIODevice>
 
-#include <QDebug>
-
 #include <cbor.h>
 
 constexpr uint64_t TAG_K584_HEAD = 0x6B35383468656164ULL;
@@ -439,7 +437,6 @@ void K584DataAdapter::loadData(IODevice *input)
     try {
         {
             auto data = input->readAll();
-            qDebug() << data.size();
 
             struct cbor_load_result result;
             cbor = cbor_load(reinterpret_cast<cbor_data>(data.data()), data.size(), &result);
