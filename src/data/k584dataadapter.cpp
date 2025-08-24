@@ -465,7 +465,7 @@ void K584DataAdapter::loadData(QIODevice *input)
 
 void K584DataAdapter::saveHeader(QIODevice *output)
 {
-    static const QLatin1String version_str("version");
+    static const std::string version_str("version");
     uint8_t buf[128] = {0};
     size_t pos = 0, width = 128;
 
@@ -517,7 +517,7 @@ void K584DataAdapter::saveMicrocode(QIODevice *output)
         if (m_ROM->microcodeWord(code_size - 1) != default_code_word)
             break;
 
-    static const QLatin1String code_str("code");
+    static const std::string code_str("code");
     uint8_t buf[32] = {0};
     size_t width;
 
@@ -542,7 +542,7 @@ void K584DataAdapter::saveMicrocode(QIODevice *output)
 
 void K584DataAdapter::saveComments(QIODevice *output)
 {
-    static const QLatin1String comments_str("comments");
+    static const std::string comments_str("comments");
     uint8_t buf[32] = {0};
     size_t width;
 
@@ -569,7 +569,7 @@ void K584DataAdapter::saveComments(QIODevice *output)
 
 void K584DataAdapter::saveBreakpoints(QIODevice *output)
 {
-    static const QLatin1String breakpoints_str("breakpoints");
+    static const std::string breakpoints_str("breakpoints");
     uint8_t buf[32] = {0};
     size_t width;
 
