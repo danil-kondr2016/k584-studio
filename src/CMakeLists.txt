@@ -58,6 +58,7 @@ qt_add_executable(K584Studio
 
 target_link_libraries(K584Studio PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)
 target_link_libraries(K584Studio PRIVATE cbor)
+target_link_libraries(K584Studio PRIVATE fmt::fmt)
 target_include_directories(K584Studio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

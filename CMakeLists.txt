@@ -16,5 +16,6 @@ find_package(QT NAMES Qt6 REQUIRED COMPONENTS Widgets Svg)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(CBOR REQUIRED libcbor)
+find_package(fmt)
 
 add_subdirectory(src)
