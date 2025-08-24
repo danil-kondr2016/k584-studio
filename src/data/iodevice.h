@@ -2,7 +2,6 @@
 #define IODEVICE_H
 
 #include <QIODevice>
-#include <QDebug>
 
 #include <vector>
 
@@ -40,7 +39,6 @@ public:
 
 	auto x = read(reinterpret_cast<char *>(result.data()), maxSize);
 	result.resize(x);
-	qDebug() << x;
 
 	return result;
     }
