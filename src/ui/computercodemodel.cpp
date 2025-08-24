@@ -113,7 +113,7 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
         }
 
         if (index.column() == columnCount(QModelIndex())-1)
-            return m_ROM->comment(index.row());
+            return QString::fromStdString(m_ROM->comment(index.row()));
     }
     else {
         switch (index.column()) {
@@ -220,7 +220,7 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
         return false;
 
     if (index.column() == columnCount(QModelIndex())-1) {
-        m_ROM->setComment(index.row(), value.toString());
+        m_ROM->setComment(index.row(), value.toString().toStdString());
         emit dataChanged(index, index);
         return true;
     }
@@ -302,7 +302,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
         if (m_insertMode) {
             for (int i = N_INSTRUCTIONS - 1; i >= row + count; i--) {
                 CodeWord codeWord = m_ROM->microcodeWord(i - count);
-                QString comment = m_ROM->comment(i - count);
+                std::string comment = m_ROM->comment(i - count);
                 bool breakpoint = m_ROM->breakpoint(i - count);
 
                 m_ROM->setMicrocodeWord(i, codeWord);
@@ -318,7 +318,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
 
             stream >> codeWord >> comment >> breakpoint;
             m_ROM->setMicrocodeWord(row + i, codeWord);
-            m_ROM->setComment(row + i, comment);
+            m_ROM->setComment(row + i, comment.toStdString());
             m_ROM->setBreakpoint(row + i, breakpoint);
         }
 
@@ -358,7 +358,7 @@ void ComputerCodeModel::deleteItems(QSet<int> items)
         for (oldIndex = 0, newIndex = 0; oldIndex < N_INSTRUCTIONS; oldIndex++) {
             if (!items.contains(oldIndex)) {
                 CodeWord codeWord = m_ROM->microcodeWord(oldIndex);
-                QString comment = m_ROM->comment(oldIndex);
+                std::string comment = m_ROM->comment(oldIndex);
                 bool breakPoint = m_ROM->breakpoint(oldIndex);
 
                 m_ROM->setMicrocodeWord(newIndex, codeWord);
@@ -371,14 +371,14 @@ void ComputerCodeModel::deleteItems(QSet<int> items)
 
         for (; newIndex < N_INSTRUCTIONS; newIndex++) {
             m_ROM->setMicrocodeWord(newIndex, m_Decoder->defaultValue());
-            m_ROM->setComment(newIndex, QString());
+            m_ROM->setComment(newIndex, "");
             m_ROM->setBreakpoint(newIndex, false);
         }
     }
     else {
         for (int address : items) {
             m_ROM->setMicrocodeWord(address, m_Decoder->defaultValue());
-            m_ROM->setComment(address, QString());
+            m_ROM->setComment(address, "");
             m_ROM->setBreakpoint(address, false);
         }
     }
@@ -394,7 +394,7 @@ void ComputerCodeModel::copyItems(QList<int> items)
     data << items.count();
     for (int address : items) {
         data << m_ROM->microcodeWord(address);
-        data << m_ROM->comment(address);
+        data << QString::fromStdString(m_ROM->comment(address));
         data << m_ROM->breakpoint(address);
     }
 

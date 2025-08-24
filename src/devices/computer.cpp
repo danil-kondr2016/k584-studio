@@ -329,7 +329,7 @@ void Computer::resetComputer()
 void Computer::cleanInstruction(int address)
 {
     m_ROM->setMicrocodeWord(address, m_Decoder->defaultValue());
-    m_ROM->setComment(address, QString());
+    m_ROM->setComment(address, "");
     m_ROM->setBreakpoint(address, false);
     emit stateChanged();
 }
@@ -339,7 +339,7 @@ void Computer::cleanCode()
     resetComputer();
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
         m_ROM->setMicrocodeWord(i, m_Decoder->defaultValue());
-        m_ROM->setComment(i, QString());
+        m_ROM->setComment(i, "");
         m_ROM->setBreakpoint(i, false);
     }
     emit stateChanged();
