@@ -25,8 +25,6 @@
 #include "devices/readonlymemory.h"
 #include "devices/fullmicrocodeworddecoder.h"
 
-#include <QIODevice>
-
 #include <cbor.h>
 
 #include <map>
@@ -41,7 +39,7 @@ class K584DataAdapter
 
     ReadOnlyMemory *m_ROM;
     FullMicrocodeWordDecoder *m_Decoder;
-    quint64 m_version;
+    uint64_t m_version;
     std::map<ObjID, PackingDescriptor> m_packingDescriptors;
 
     void loadAllSections(cbor_item_t *item);

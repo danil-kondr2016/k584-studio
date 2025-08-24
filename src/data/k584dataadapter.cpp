@@ -292,7 +292,7 @@ void K584DataAdapter::loadMicrocode(cbor_item_t *item)
         int address = 0;
 
         do {
-            quint64 instruction, codeWord;
+            CodeWord instruction, codeWord;
             std::map<ObjID, CodeWord> unpacked;
 
             stream >> instruction;
