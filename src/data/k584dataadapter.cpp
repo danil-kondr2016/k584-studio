@@ -23,6 +23,7 @@
 #include "toobigfileerror.h"
 
 #include <limits>
+#include <sstream>
 
 #include <QtEndian>
 #include <QIODevice>
@@ -481,15 +482,15 @@ void K584DataAdapter::saveHeader(QIODevice *output)
 void K584DataAdapter::savePackingDescriptors(QIODevice *output)
 {
     uint8_t buf[32] = {0};
-    QByteArray data;
+    std::ostringstream sdata;
     size_t width;
 
     width = cbor_encode_tag(TAG_K584_DEC, buf, 32);
-    data.append(reinterpret_cast<const char *>(buf), width);
+    sdata.write(reinterpret_cast<const char *>(buf), width);
 
     int count = m_Decoder->fieldCount();
     width = cbor_encode_map_start(count, buf, 32);
-    data.append(reinterpret_cast<const char *>(buf), width);
+    sdata.write(reinterpret_cast<const char *>(buf), width);
 
     for (int i = 0; i < count; i++) {
         ObjID objectId = m_Decoder->fieldIdAt(i);
@@ -500,10 +501,11 @@ void K584DataAdapter::savePackingDescriptors(QIODevice *output)
         pos += cbor_encode_uint(m_Decoder->fieldMask(objectId), &buf[pos], 32 - pos);
         pos += cbor_encode_uint(m_Decoder->fieldShift(objectId), &buf[pos], 32 - pos);
 
-        data.append(reinterpret_cast<const char *>(buf), pos);
+        sdata.write(reinterpret_cast<const char *>(buf), pos);
     }
 
-    output->write(data);
+    std::string data = sdata.str();
+    output->write(data.data(), data.size());
 }
 
 void K584DataAdapter::saveMicrocode(QIODevice *output)
