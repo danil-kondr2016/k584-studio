@@ -45,6 +45,7 @@ set(PROJECT_SOURCES
         version.h
         # IODevice abstraction
         data/iodevice.h
+        data/qtiodevice.h
         # Exceptions
         data/invalidformaterror.h
         data/toobigfileerror.h
