@@ -45,6 +45,7 @@ set(PROJECT_SOURCES
         version.h
         # Exceptions
         data/invalidformaterror.h
+        data/toobigfileerror.h
         # K584 serializer
         data/k584dataadapter.h data/k584dataadapter.cpp
 )
