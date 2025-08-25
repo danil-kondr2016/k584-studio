@@ -21,6 +21,8 @@ void ComputerRunner::singleStep()
                     continue;
                 }
             }
+            onExecutionTerminated();
+            onStateChanged();
         }
     ).detach();
 }
@@ -71,4 +73,5 @@ void ComputerRunner::resetComputer()
     terminateExecution();
     m_runner.join();
     m_computer->resetComputer();
+    onStateChanged();
 }
