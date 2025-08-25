@@ -24,18 +24,13 @@
 
 #include "objectid.h"
 
-#include "data/qtiodevice.h"
-
 using ObjType = ObjectID::Type;
 
 #include <QFile>
 #include <QSaveFile>
 
-#include <stdexcept>
-
-Computer::Computer(QObject *parent)
-    : QObject{parent}
-    , m_CPU(new MicroprocessorUnit)
+Computer::Computer()
+    : m_CPU(new MicroprocessorUnit)
     , m_MPC(new MicroprogramController)
     , m_LM(new LogicalMuxer)
     , m_BT(new BusTransceiver)
@@ -45,7 +40,6 @@ Computer::Computer(QObject *parent)
     , m_Address(new PinGroup("МА", 10))
     , m_ROM(new ReadOnlyMemory)
     , m_Decoder(new FullMicrocodeWordDecoder)
-    , m_DataAdapter(new K584DataAdapter(m_ROM.get(), m_Decoder.get()))
 {
     std::shared_ptr<BooleanCommandDecoder> signal_ready(
         new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 1), "ГТ"));
@@ -65,7 +59,6 @@ Computer::Computer(QObject *parent)
     m_Decoder->addFields(m_CPU->microcodeDecoders());
     m_Decoder->addFields(m_LM->microcodeDecoders());
     m_Decoder->addFields(m_MPC->microcodeDecoders());
-    cleanCode();
 }
 
 void Computer::setAddress(int newAddress)
@@ -250,9 +243,6 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     }
     executeBT(values[bt_cmd_id], false);
 
-    // Адрес изменён
-    // Если хотя бы одна из команд не исполняется, возвращаем false
-    // Иначе возвращаем true
     return ExecutionResult::Success;
 }
 
@@ -266,57 +256,4 @@ void Computer::resetComputer()
     m_Output->reset();
     m_Address->reset();
     m_inputValue.reset();
-}
-
-void Computer::cleanInstruction(int address)
-{
-    m_ROM->setMicrocodeWord(address, m_Decoder->defaultValue());
-    m_ROM->setComment(address, "");
-    m_ROM->setBreakpoint(address, false);
-}
-
-void Computer::cleanCode()
-{
-    resetComputer();
-    for (int i = 0; i < N_INSTRUCTIONS; i++) {
-        m_ROM->setMicrocodeWord(i, m_Decoder->defaultValue());
-        m_ROM->setComment(i, "");
-        m_ROM->setBreakpoint(i, false);
-    }
-
-    emit codeLoaded();
-    emit fileLoaded("");
-}
-
-void Computer::loadFile(QString path)
-{
-    resetComputer();
-
-    QFile file(path);
-    if (!file.exists()) {
-        throw std::runtime_error("file is not exists");
-    }
-
-    if (!file.open(QIODeviceBase::ReadOnly))
-        throw std::runtime_error("failed to open file to read");
-
-    QtIODeviceImpl device(&file);
-    m_DataAdapter->loadData(&device);
-
-    emit codeLoaded();
-    emit fileLoaded(path);
-}
-
-void Computer::saveIntoFile(QString path)
-{
-    QSaveFile file(path);
-    if (!file.open(QIODeviceBase::WriteOnly))
-        throw std::runtime_error("failed to open file to write");
-
-    QtIODeviceImpl device(&file);
-    m_DataAdapter->saveData(&device);
-    file.commit();
-
-    emit codeLoaded();
-    emit fileLoaded(path);
 }

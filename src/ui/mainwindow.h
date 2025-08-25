@@ -59,7 +59,7 @@ protected:
 private:
     Ui::MainWindow *ui;
     ComputerCodeItemDelegate *codeDelegate;
-    Computer *computer;
+    std::unique_ptr<Computer> computer;
     ComputerRunnerQtImpl *runner;
     ComputerCodeModel *rom;
     ComputerStateModel *deviceStates;

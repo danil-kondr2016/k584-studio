@@ -32,15 +32,12 @@
 
 #include "readonlymemory.h"
 #include "fullmicrocodeworddecoder.h"
-#include "data/k584dataadapter.h"
 
 #include <memory>
 #include <optional>
 
-class Computer : public QObject
+class Computer
 {
-    Q_OBJECT
-    
 public:
     enum class ExecutionResult {
         Success, RequireInput, InvalidInstruction    
@@ -57,7 +54,6 @@ private:
     std::shared_ptr<PinGroup> m_Input, m_Output, m_External, m_Address;
     std::unique_ptr<ReadOnlyMemory> m_ROM;
     std::unique_ptr<FullMicrocodeWordDecoder> m_Decoder;
-    std::unique_ptr<K584DataAdapter> m_DataAdapter;
 
     ExecutionResult executeBT(unsigned opcode, bool takeInput=true);
     bool takeDataFromMPC(unsigned opcode);
@@ -66,8 +62,8 @@ private:
     ExecutionResult executeLM(unsigned opcode);
 
 public:
-    explicit Computer(QObject *parent = nullptr);
-
+    Computer();
+    
     std::weak_ptr<MicroprocessorUnit> processor() const {
         return m_CPU;
     }
@@ -118,21 +114,12 @@ public:
 
     ExecutionResult executeSingleInstruction();
 
-signals:
-    void codeLoaded();
-    void fileLoaded(QString file);
 public slots:
     void setAddress(int newAddress);
     void setInput(int inputValue);
     void cancelInput();
 
     void resetComputer();
-
-    void cleanInstruction(int address);
-    void cleanCode();
-
-    void loadFile(QString path);
-    void saveIntoFile(QString path);
 };
 
 #endif // COMPUTER_H

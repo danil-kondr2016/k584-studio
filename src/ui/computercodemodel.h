@@ -26,8 +26,7 @@
 #include <QVector>
 #include <QMap>
 
-#include <utility>
-
+#include "data/k584dataadapter.h"
 #include "devices/computer.h"
 #include "devices/fullmicrocodeworddecoder.h"
 #include "devices/readonlymemory.h"
@@ -50,6 +49,7 @@ class ComputerCodeModel : public QAbstractItemModel
     ComputerRunnerQtImpl *m_Runner;
     ReadOnlyMemory *m_ROM;
     FullMicrocodeWordDecoder *m_Decoder;
+    std::unique_ptr<K584DataAdapter> m_DataAdapter;
 
     FullMicrocodeWordDecoder m_command;
     QVector<MicrocodeField> m_microcodeFields;
@@ -80,8 +80,15 @@ public:
 public slots:
     void onExecutionTerminated();
 
+    void cleanCode();
+    void loadFile(QString path);
+    void saveIntoFile(QString path);
+
 signals:
     void linesPasted(int start, int count);
+
+    void codeLoaded();
+    void fileLoaded(QString file);
 };
 
 #endif // COMPUTERCODEMODEL_H

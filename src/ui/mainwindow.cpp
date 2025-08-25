@@ -42,9 +42,9 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , codeDelegate(new ComputerCodeItemDelegate(this))
-    , computer(new Computer(this))
-    , runner(new ComputerRunnerQtImpl(computer, this))
-    , rom(new ComputerCodeModel(computer, runner, this))
+    , computer(new Computer)
+    , runner(new ComputerRunnerQtImpl(computer.get(), this))
+    , rom(new ComputerCodeModel(computer.get(), runner, this))
     , deviceStates(new ComputerStateModel(this))
     , deviceCommands(new DeviceCommandTreeModel(this))
     , microcodeSelectionModel(new QItemSelectionModel(rom))
@@ -71,8 +71,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(runner, &ComputerRunnerQtImpl::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
     connect(runner, &ComputerRunnerQtImpl::executionTerminated, this, &MainWindow::onExecutionTerminated);
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
-    connect(computer, &Computer::codeLoaded, this, &MainWindow::onCodeLoaded);
-    connect(computer, &Computer::fileLoaded, this, &MainWindow::onFileLoaded);
+    connect(rom, &ComputerCodeModel::codeLoaded, this, &MainWindow::onCodeLoaded);
+    connect(rom, &ComputerCodeModel::fileLoaded, this, &MainWindow::onFileLoaded);
     connect(rom, &ComputerCodeModel::linesPasted, this, &MainWindow::selectCodeRows);
     connect(ui->about_qt, &QAction::triggered, &QApplication::aboutQt);
     connect(runner, &ComputerRunnerQtImpl::invalidInstruction, this, &MainWindow::invalidInstruction);
@@ -211,20 +211,20 @@ void MainWindow::onCodeLoaded()
 void MainWindow::loadFile(QString filePath)
 {
     if (filePath.isEmpty()) {
-        computer->cleanCode();
+        rom->cleanCode();
     }
     else {
-        computer->cleanCode();
+        rom->cleanCode();
 
         try {
-            computer->loadFile(filePath);
+            rom->loadFile(filePath);
         }
         catch (InvalidFormatError &error) {
-            computer->cleanCode();
+            rom->cleanCode();
             QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1: неверный формат").arg(filePath));
         }
         catch (std::exception &error) {
-            computer->cleanCode();
+            rom->cleanCode();
             QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1").arg(filePath));
         }
     }
@@ -235,7 +235,7 @@ void MainWindow::newFile()
     if (!trySaveChanges())
         return;
 
-    computer->cleanCode();
+    rom->cleanCode();
 }
 
 QString MainWindow::defaultPath()
@@ -293,7 +293,7 @@ bool MainWindow::trySaveChanges()
 bool MainWindow::saveIntoFile(QString filePath)
 {
     try {
-        computer->saveIntoFile(filePath);
+        rom->saveIntoFile(filePath);
         currentFile = filePath;
     }
     catch (QException &exception) {
