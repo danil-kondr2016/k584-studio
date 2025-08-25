@@ -211,20 +211,20 @@ void MainWindow::onCodeLoaded()
 void MainWindow::loadFile(QString filePath)
 {
     if (filePath.isEmpty()) {
-        rom->cleanCode();
+        rom->clearCode();
     }
     else {
-        rom->cleanCode();
+        rom->clearCode();
 
         try {
             rom->loadFile(filePath);
         }
         catch (InvalidFormatError &error) {
-            rom->cleanCode();
+            rom->clearCode();
             QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1: неверный формат").arg(filePath));
         }
         catch (std::exception &error) {
-            rom->cleanCode();
+            rom->clearCode();
             QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1").arg(filePath));
         }
     }
@@ -235,7 +235,7 @@ void MainWindow::newFile()
     if (!trySaveChanges())
         return;
 
-    rom->cleanCode();
+    rom->clearCode();
 }
 
 QString MainWindow::defaultPath()

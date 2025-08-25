@@ -80,7 +80,7 @@ public:
 public slots:
     void onExecutionTerminated();
 
-    void cleanCode();
+    void clearCode();
     void loadFile(QString path);
     void saveIntoFile(QString path);
 

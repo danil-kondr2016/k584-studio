@@ -411,14 +411,10 @@ void ComputerCodeModel::copyItems(QList<int> items)
     clipboard->setMimeData(mimeData);
 }
 
-void ComputerCodeModel::cleanCode()
+void ComputerCodeModel::clearCode()
 {
     m_Runner->resetComputer();
-    for (int i = 0; i < N_INSTRUCTIONS; i++) {
-        m_ROM->setMicrocodeWord(i, m_Decoder->defaultValue());
-        m_ROM->setComment(i, "");
-        m_ROM->setBreakpoint(i, false);
-    }
+    m_ROM->clearCode(m_Decoder->defaultValue());
 
     emit codeLoaded();
     emit fileLoaded("");
