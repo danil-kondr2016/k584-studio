@@ -2,6 +2,7 @@
 
 void ComputerRunner::singleStep()
 {
+    m_computer->cancelInput();
     std::thread(
         [this] {
             while (true) {
@@ -40,6 +41,7 @@ void ComputerRunner::executeUntil(int address)
             if (!m_isRunning.load())
                 break;
 
+            m_computer->cancelInput();
             result = m_computer->executeSingleInstruction();
             if (result == ExecResult::InvalidInstruction) {
                 onInvalidInstruction(m_computer->address());
