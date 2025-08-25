@@ -20,8 +20,6 @@
 #ifndef COMPUTER_H
 #define COMPUTER_H
 
-#include <QObject>
-
 #include "cpu.h"
 #include "mpc.h"
 #include "lm.h"

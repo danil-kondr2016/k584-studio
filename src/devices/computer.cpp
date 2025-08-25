@@ -26,9 +26,6 @@
 
 using ObjType = ObjectID::Type;
 
-#include <QFile>
-#include <QSaveFile>
-
 Computer::Computer()
     : m_CPU(new MicroprocessorUnit)
     , m_MPC(new MicroprogramController)

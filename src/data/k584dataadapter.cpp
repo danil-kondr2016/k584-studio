@@ -26,8 +26,6 @@
 #include <limits>
 #include <sstream>
 
-#include <QIODevice>
-
 #include <cbor.h>
 
 constexpr uint64_t TAG_K584_HEAD = 0x6B35383468656164ULL;
