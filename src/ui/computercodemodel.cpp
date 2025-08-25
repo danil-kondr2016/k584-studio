@@ -27,16 +27,23 @@
 #include <QGuiApplication>
 #include <QClipboard>
 
-#include "computercodeitemdelegate.h"
+#include <QFile>
+#include <QSaveFile>
 
-ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
+#include "computercodeitemdelegate.h"
+#include "data/qtiodevice.h"
+
+ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *runner, QObject *parent)
     : QAbstractItemModel{parent}
     , m_Computer(computer)
+    , m_Runner(runner)
     , m_ROM(computer->rom())
     , m_Decoder(computer->commandDecoder())
+    , m_DataAdapter(new K584DataAdapter(m_ROM, m_Decoder))
 {
-    connect(m_Computer, &Computer::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
-    connect(m_Computer, &Computer::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(m_Runner, &ComputerRunnerQtImpl::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(m_Runner, &ComputerRunnerQtImpl::stateChanged, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(this, &ComputerCodeModel::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
     for (int i = 0; i < m_Decoder->fieldCount(); i++) {
         std::shared_ptr<CommandDecoder> field = m_Decoder->fieldAt(i).lock();
         for (int j = 0; j < field->fieldCount(); j++) {
@@ -402,4 +409,51 @@ void ComputerCodeModel::copyItems(QList<int> items)
     QMimeData *mimeData = new QMimeData();
     mimeData->setData("application/vnd.k584-studio.clipboard", content);
     clipboard->setMimeData(mimeData);
+}
+
+void ComputerCodeModel::cleanCode()
+{
+    m_Runner->resetComputer();
+    for (int i = 0; i < N_INSTRUCTIONS; i++) {
+        m_ROM->setMicrocodeWord(i, m_Decoder->defaultValue());
+        m_ROM->setComment(i, "");
+        m_ROM->setBreakpoint(i, false);
+    }
+
+    emit codeLoaded();
+    emit fileLoaded("");
+}
+
+
+void ComputerCodeModel::loadFile(QString path)
+{
+    m_Runner->resetComputer();
+
+    QFile file(path);
+    if (!file.exists()) {
+        throw std::runtime_error("file is not exists");
+    }
+
+    if (!file.open(QIODeviceBase::ReadOnly))
+        throw std::runtime_error("failed to open file to read");
+
+    QtIODeviceImpl device(&file);
+    m_DataAdapter->loadData(&device);
+
+    emit codeLoaded();
+    emit fileLoaded(path);
+}
+
+void ComputerCodeModel::saveIntoFile(QString path)
+{
+    QSaveFile file(path);
+    if (!file.open(QIODeviceBase::WriteOnly))
+        throw std::runtime_error("failed to open file to write");
+
+    QtIODeviceImpl device(&file);
+    m_DataAdapter->saveData(&device);
+    file.commit();
+
+    emit codeLoaded();
+    emit fileLoaded(path);
 }

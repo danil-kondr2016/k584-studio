@@ -21,9 +21,6 @@
 #define COMPUTER_H
 
 #include <QObject>
-#include <QMutex>
-#include <QWaitCondition>
-#include <QSet>
 
 #include "cpu.h"
 #include "mpc.h"
@@ -35,23 +32,19 @@
 
 #include "readonlymemory.h"
 #include "fullmicrocodeworddecoder.h"
-#include "data/k584dataadapter.h"
-
-#include <QFuture>
-#include <QtConcurrent/QtConcurrent>
 
 #include <memory>
+#include <optional>
 
-class Computer : public QObject
+class Computer
 {
-    Q_OBJECT
+public:
+    enum class ExecutionResult {
+        Success, RequireInput, InvalidInstruction    
+    };
 
-    QMutex m_inputMutex;
-    QWaitCondition m_waitInput;
-    bool m_hasInput;
-    BaseValue m_inputValue;
-
-    QFutureWatcher<bool> m_watcher;
+private:
+    std::optional<BaseValue> m_inputValue;
 
     std::shared_ptr<MicroprocessorUnit> m_CPU;
     std::shared_ptr<MicroprogramController> m_MPC;
@@ -61,19 +54,16 @@ class Computer : public QObject
     std::shared_ptr<PinGroup> m_Input, m_Output, m_External, m_Address;
     std::unique_ptr<ReadOnlyMemory> m_ROM;
     std::unique_ptr<FullMicrocodeWordDecoder> m_Decoder;
-    std::unique_ptr<K584DataAdapter> m_DataAdapter;
 
-    bool executeBT(unsigned opcode, bool takeInput=true);
+    ExecutionResult executeBT(unsigned opcode, bool takeInput=true);
     bool takeDataFromMPC(unsigned opcode);
-    bool executeMPC(unsigned opcode);
-    bool executeCPU(unsigned opcode, bool carry);
-    bool executeLM(unsigned opcode);
-
-    bool executeSingleInstruction();
+    ExecutionResult executeMPC(unsigned opcode);
+    ExecutionResult executeCPU(unsigned opcode, bool carry);
+    ExecutionResult executeLM(unsigned opcode);
 
 public:
-    explicit Computer(QObject *parent = nullptr);
-
+    Computer();
+    
     std::weak_ptr<MicroprocessorUnit> processor() const {
         return m_CPU;
     }
@@ -118,29 +108,18 @@ public:
         return m_Address->value();
     }
 
-signals:
-    void invalidInstruction(int address);
-    void executionTerminated();
-    void inputRequired();
-    void stateChanged();
+    bool hasInput() const {
+        return m_inputValue.has_value();
+    }
 
-    void codeLoaded();
-    void fileLoaded(QString file);
+    ExecutionResult executeSingleInstruction();
+
 public slots:
     void setAddress(int newAddress);
     void setInput(int inputValue);
     void cancelInput();
 
-    void singleStep();
-    void executeUntil(int address);
     void resetComputer();
-
-    void cleanInstruction(int address);
-    void cleanCode();
-    void terminateExecution();
-
-    void loadFile(QString path);
-    void saveIntoFile(QString path);
 };
 
 #endif // COMPUTER_H
