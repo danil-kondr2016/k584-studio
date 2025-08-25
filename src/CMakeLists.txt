@@ -13,6 +13,8 @@ set(PROJECT_SOURCES
         devices/register.h
         devices/singlepin.h
         devices/computer.h devices/computer.cpp
+        devices/computerrunner.h devices/computerrunner.cpp
+        devices/computerrunnerqtimpl.h
         devices/readonlymemory.h devices/readonlymemory.cpp
         # Command decoder classes
         devices/commanddecoder.h

@@ -1,0 +1,74 @@
+#include "computerrunner.h"
+
+void ComputerRunner::singleStep()
+{
+    std::thread(
+        [this] {
+            while (true) {
+                auto result = m_computer->executeSingleInstruction();
+                switch (result) {
+                case Computer::ExecutionResult::InvalidInstruction:
+                    onInvalidInstruction(m_computer->address());
+                default:
+                    return;
+                case Computer::ExecutionResult::RequireInput:
+                    onInputRequired();
+                    std::unique_lock lock(m_inputMutex);
+                    m_waitInput.wait(lock);
+                    lock.unlock();
+                    if (!m_computer->hasInput())
+                        return;
+                    continue;
+                }
+            }
+        }
+    ).detach();
+}
+
+void ComputerRunner::executeUntil(int address)
+{
+    using ExecResult = Computer::ExecutionResult;
+    if (m_runner.joinable())
+        return;
+
+    m_isRunning = true;
+    m_runner = std::thread([this, address] {
+        ExecResult result = ExecResult::Success;
+        do {
+            if (!m_isRunning.load())
+                break;
+
+            result = m_computer->executeSingleInstruction();
+            if (result == ExecResult::InvalidInstruction) {
+                onInvalidInstruction(m_computer->address());
+                break;
+            }
+            if (result == ExecResult::RequireInput) {
+                onInputRequired();
+                std::unique_lock lock(m_inputMutex);
+                m_waitInput.wait(lock);
+                lock.unlock();
+                if (!m_computer->hasInput())
+                    break;
+                continue;
+            }
+        }
+        while (m_computer->address() != address);
+
+        m_isRunning = false;
+        onExecutionTerminated();
+        onStateChanged();
+    });
+}
+
+void ComputerRunner::terminateExecution()
+{
+    m_isRunning.store(false);
+}
+
+void ComputerRunner::resetComputer()
+{
+    terminateExecution();
+    m_runner.join();
+    m_computer->resetComputer();
+}
