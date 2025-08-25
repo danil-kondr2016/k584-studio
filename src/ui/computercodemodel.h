@@ -51,7 +51,6 @@ class ComputerCodeModel : public QAbstractItemModel
     FullMicrocodeWordDecoder *m_Decoder;
     std::unique_ptr<K584DataAdapter> m_DataAdapter;
 
-    FullMicrocodeWordDecoder m_command;
     QVector<MicrocodeField> m_microcodeFields;
 
     bool m_insertMode;

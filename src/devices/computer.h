@@ -112,7 +112,7 @@ public:
 
     ExecutionResult executeSingleInstruction();
 
-public slots:
+public:
     void setAddress(int newAddress);
     void setInput(int inputValue);
     void cancelInput();

@@ -22,6 +22,7 @@
 
 #include "computer.h"
 
+#include <atomic>
 #include <condition_variable>
 #include <thread>
 
