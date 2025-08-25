@@ -122,6 +122,10 @@ public:
         return m_Address->value();
     }
 
+    bool hasInput() const {
+        return m_hasInput;
+    }
+
     ExecutionResult executeSingleInstruction();
 
 signals:
