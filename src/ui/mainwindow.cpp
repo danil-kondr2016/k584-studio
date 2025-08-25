@@ -374,7 +374,7 @@ void MainWindow::cut()
 {
     QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
     QList<int> itemList;
-    QSet<int> itemSet;
+    std::set<int> itemSet;
 
     for (const QModelIndex &row : selectedRows) {
         itemList.append(row.row());
@@ -389,11 +389,9 @@ void MainWindow::copy()
 {
     QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
     QList<int> itemList;
-    QSet<int> itemSet;
 
     for (const QModelIndex &row : selectedRows) {
         itemList.append(row.row());
-        itemSet.insert(row.row());
     }
 
     rom->copyItems(itemList);
@@ -417,7 +415,7 @@ void MainWindow::paste()
 void MainWindow::deleteLines()
 {
     QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
-    QSet<int> itemSet;
+    std::set<int> itemSet;
 
     for (const QModelIndex &row : selectedRows) {
         itemSet.insert(row.row());

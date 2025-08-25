@@ -74,7 +74,7 @@ public:
         m_insertMode = mode;
     }
 
-    void deleteItems(QSet<int> items);
+    void deleteItems(std::set<int> items);
     void copyItems(QList<int> items);
 
 public slots:

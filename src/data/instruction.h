@@ -28,6 +28,10 @@ struct Instruction {
     CodeWord code;
     std::string comment;
     bool breakpoint;
+
+    Instruction(CodeWord code, std::string comment, bool breakpoint)
+    : code(code), comment(comment), breakpoint(breakpoint)
+    {}
 };
 
 #endif // INSTRUCTION_H
