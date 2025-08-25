@@ -56,6 +56,9 @@ void ComputerRunner::executeUntil(int address)
                     break;
                 continue;
             }
+
+            if (m_computer->rom()->breakpoint(m_computer->address()))
+                break;
         }
         while (m_computer->address() != address);
 
@@ -73,7 +76,8 @@ void ComputerRunner::terminateExecution()
 void ComputerRunner::resetComputer()
 {
     terminateExecution();
-    m_runner.join();
+    if (m_runner.joinable())
+        m_runner.join();
     m_computer->resetComputer();
     onStateChanged();
 }
