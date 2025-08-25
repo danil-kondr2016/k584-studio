@@ -29,13 +29,15 @@
 
 #include "computercodeitemdelegate.h"
 
-ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
+ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *runner, QObject *parent)
     : QAbstractItemModel{parent}
     , m_Computer(computer)
+    , m_Runner(runner)
     , m_ROM(computer->rom())
     , m_Decoder(computer->commandDecoder())
 {
-    connect(m_Computer, &Computer::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(m_Runner, &ComputerRunnerQtImpl::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(m_Runner, &ComputerRunnerQtImpl::stateChanged, this, &ComputerCodeModel::onExecutionTerminated);
     connect(m_Computer, &Computer::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
     for (int i = 0; i < m_Decoder->fieldCount(); i++) {
         std::shared_ptr<CommandDecoder> field = m_Decoder->fieldAt(i).lock();

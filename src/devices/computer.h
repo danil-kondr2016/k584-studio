@@ -21,9 +21,6 @@
 #define COMPUTER_H
 
 #include <QObject>
-#include <QMutex>
-#include <QWaitCondition>
-#include <QSet>
 
 #include "cpu.h"
 #include "mpc.h"
@@ -37,27 +34,20 @@
 #include "fullmicrocodeworddecoder.h"
 #include "data/k584dataadapter.h"
 
-#include <QFuture>
-#include <QtConcurrent/QtConcurrent>
-
 #include <memory>
+#include <optional>
 
 class Computer : public QObject
 {
     Q_OBJECT
-
+    
 public:
     enum class ExecutionResult {
         Success, RequireInput, InvalidInstruction    
     };
 
 private:
-    QMutex m_inputMutex;
-    QWaitCondition m_waitInput;
-    bool m_hasInput;
-    BaseValue m_inputValue;
-
-    QFutureWatcher<ExecutionResult> m_watcher;
+    std::optional<BaseValue> m_inputValue;
 
     std::shared_ptr<MicroprocessorUnit> m_CPU;
     std::shared_ptr<MicroprogramController> m_MPC;
@@ -123,17 +113,12 @@ public:
     }
 
     bool hasInput() const {
-        return m_hasInput;
+        return m_inputValue.has_value();
     }
 
     ExecutionResult executeSingleInstruction();
 
 signals:
-    void invalidInstruction(int address);
-    void executionTerminated();
-    void inputRequired();
-    void stateChanged();
-
     void codeLoaded();
     void fileLoaded(QString file);
 public slots:
@@ -141,13 +126,10 @@ public slots:
     void setInput(int inputValue);
     void cancelInput();
 
-    void singleStep();
-    void executeUntil(int address);
     void resetComputer();
 
     void cleanInstruction(int address);
     void cleanCode();
-    void terminateExecution();
 
     void loadFile(QString path);
     void saveIntoFile(QString path);

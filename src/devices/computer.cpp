@@ -28,12 +28,8 @@
 
 using ObjType = ObjectID::Type;
 
-#include <QCborValue>
-#include <QCborMap>
-#include <QCborArray>
-#include <QCborStreamReader>
-#include <QCborStreamWriter>
 #include <QFile>
+#include <QSaveFile>
 
 #include <stdexcept>
 
@@ -75,19 +71,16 @@ Computer::Computer(QObject *parent)
 void Computer::setAddress(int newAddress)
 {
     m_Address->setValue(newAddress);
-    emit stateChanged();
 }
 
 void Computer::setInput(int inputValue)
 {
     m_inputValue = inputValue;
-    m_hasInput = true;
-    m_waitInput.notify_all();
 }
 
 void Computer::cancelInput()
 {
-    m_waitInput.notify_all();
+    m_inputValue.reset();
 }
 
 Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool takeInput)
@@ -99,24 +92,17 @@ Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool takeInput)
     MI = m_BT->MI();
 
     if (takeInput && BTCommand::requiresInput(opcode)) {
-        emit inputRequired();
-        m_inputMutex.lock();
-        m_waitInput.wait(&m_inputMutex);
-        if (!m_hasInput) {
-            m_inputMutex.unlock();
+        if (!m_inputValue)
             return ExecutionResult::RequireInput;
-        }
-        m_inputMutex.unlock();
     }
-    if (m_hasInput) {
-        m_External->setValue(m_inputValue);
+    if (m_inputValue) {
+        m_External->setValue(*m_inputValue);
     }
     M1->setValue(m_Input->value());
     M2->setValue(m_Output->value());
     M3->setValue(m_External->value());
     MI->setValue(opcode);
     if (!m_BT->execute()) {
-        emit invalidInstruction(address());
         return ExecutionResult::InvalidInstruction;
     }
     m_Input->setValue(M1->value());
@@ -152,7 +138,6 @@ Computer::ExecutionResult Computer::executeCPU(unsigned opcode, bool carry)
     m_CPU->carryInput()->setValue(carry);
 
     if (!m_CPU->execute()) {
-        emit invalidInstruction(address());
         return ExecutionResult::InvalidInstruction;
     }
 
@@ -177,7 +162,6 @@ Computer::ExecutionResult Computer::executeLM(unsigned int opcode)
 
     m_LM->MI()->setValue(opcode);
     if (!m_LM->execute()) {
-        emit invalidInstruction(address());
         return ExecutionResult::InvalidInstruction;
     }
 
@@ -192,7 +176,6 @@ Computer::ExecutionResult Computer::executeMPC(unsigned int opcode)
     m_MPC->MI()->setValue(opcode);
 
     if (!m_MPC->execute()) {
-        emit invalidInstruction(address());
         return ExecutionResult::InvalidInstruction;
     }
     m_Address->setValue(m_MPC->addressBus()->value());
@@ -205,8 +188,6 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     // Выполнять команды будем в отдельном потоке, как в X584-CP. Так
     // более удобно, не нужно думать о том, как обрабатывать события,
     // если программа вдруг зациклилась.
-    m_hasInput = false;
-    m_inputValue = 0;
 
     // Получение адреса из БМУ. Пользователь, когда изменяет состояние
     // РАМК1 или РАМК2, хочет, чтобы изменился текущий адрес.
@@ -275,48 +256,8 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     return ExecutionResult::Success;
 }
 
-void Computer::singleStep()
-{
-    QThreadPool::globalInstance()->start([this] {
-        executeSingleInstruction();
-        emit executionTerminated();
-        emit stateChanged();
-    });
-}
-
-void Computer::executeUntil(int address)
-{
-    if (m_watcher.isRunning())
-        return;
-
-    QFuture<ExecutionResult> future = QtConcurrent::run([this, address] {
-        ExecutionResult result = ExecutionResult::Success;
-        do {
-            if (m_watcher.isCanceled())
-                break;
-
-            result = executeSingleInstruction();
-            if (result != ExecutionResult::Success)
-                break;
-
-            if (m_ROM->breakpoint(this->address())) {
-                break;
-            }
-        }
-        while (this->address() != address);
-
-        emit executionTerminated();
-        emit stateChanged();
-        return result;
-    });
-    m_watcher.setFuture(future);
-}
-
 void Computer::resetComputer()
 {
-    m_watcher.cancel();
-    m_watcher.waitForFinished();
-
     m_CPU->reset();
     m_BT->reset();
     m_MPC->reset();
@@ -324,11 +265,7 @@ void Computer::resetComputer()
     m_Input->reset();
     m_Output->reset();
     m_Address->reset();
-    m_hasInput = false;
-    m_inputValue = 0;
-
-    emit executionTerminated();
-    emit stateChanged();
+    m_inputValue.reset();
 }
 
 void Computer::cleanInstruction(int address)
@@ -336,7 +273,6 @@ void Computer::cleanInstruction(int address)
     m_ROM->setMicrocodeWord(address, m_Decoder->defaultValue());
     m_ROM->setComment(address, "");
     m_ROM->setBreakpoint(address, false);
-    emit stateChanged();
 }
 
 void Computer::cleanCode()
@@ -347,18 +283,9 @@ void Computer::cleanCode()
         m_ROM->setComment(i, "");
         m_ROM->setBreakpoint(i, false);
     }
-    emit stateChanged();
+
     emit codeLoaded();
     emit fileLoaded("");
-}
-
-void Computer::terminateExecution()
-{
-    m_watcher.cancel();
-    m_watcher.waitForFinished();
-
-    emit executionTerminated();
-    emit stateChanged();
 }
 
 void Computer::loadFile(QString path)
@@ -376,7 +303,6 @@ void Computer::loadFile(QString path)
     QtIODeviceImpl device(&file);
     m_DataAdapter->loadData(&device);
 
-    emit stateChanged();
     emit codeLoaded();
     emit fileLoaded(path);
 }
