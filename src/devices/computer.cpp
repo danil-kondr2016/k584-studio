@@ -90,7 +90,7 @@ void Computer::cancelInput()
     m_waitInput.notify_all();
 }
 
-bool Computer::executeBT(unsigned opcode, bool takeInput)
+Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool takeInput)
 {
     std::shared_ptr<PinGroup> M1, M2, M3, MI;
     M1 = m_BT->M1();
@@ -104,7 +104,7 @@ bool Computer::executeBT(unsigned opcode, bool takeInput)
         m_waitInput.wait(&m_inputMutex);
         if (!m_hasInput) {
             m_inputMutex.unlock();
-            return false;
+            return ExecutionResult::RequireInput;
         }
         m_inputMutex.unlock();
     }
@@ -117,11 +117,11 @@ bool Computer::executeBT(unsigned opcode, bool takeInput)
     MI->setValue(opcode);
     if (!m_BT->execute()) {
         emit invalidInstruction(address());
-        return false;
+        return ExecutionResult::InvalidInstruction;
     }
     m_Input->setValue(M1->value());
     m_Output->setValue(M2->value());
-    return true;
+    return ExecutionResult::Success;
 }
 
 bool Computer::takeDataFromMPC(unsigned int opcode)
@@ -145,7 +145,7 @@ bool Computer::takeDataFromMPC(unsigned int opcode)
     return false;
 }
 
-bool Computer::executeCPU(unsigned opcode, bool carry)
+Computer::ExecutionResult Computer::executeCPU(unsigned opcode, bool carry)
 {
     m_CPU->input()->setValue(m_Input->value());
     m_CPU->MI()->setValue(opcode);
@@ -153,14 +153,14 @@ bool Computer::executeCPU(unsigned opcode, bool carry)
 
     if (!m_CPU->execute()) {
         emit invalidInstruction(address());
-        return false;
+        return ExecutionResult::InvalidInstruction;
     }
 
     m_Output->setValue(m_CPU->output()->value());
-    return true;
+    return ExecutionResult::Success;
 }
 
-bool Computer::executeLM(unsigned int opcode)
+Computer::ExecutionResult Computer::executeLM(unsigned int opcode)
 {
     std::vector<std::shared_ptr<SinglePin>> outputFlags;
     std::vector<std::shared_ptr<SinglePin>> inputs;
@@ -178,13 +178,13 @@ bool Computer::executeLM(unsigned int opcode)
     m_LM->MI()->setValue(opcode);
     if (!m_LM->execute()) {
         emit invalidInstruction(address());
-        return false;
+        return ExecutionResult::InvalidInstruction;
     }
 
-    return true;
+    return ExecutionResult::Success;
 }
 
-bool Computer::executeMPC(unsigned int opcode)
+Computer::ExecutionResult Computer::executeMPC(unsigned int opcode)
 {
     m_MPC->M0()->setValue(m_LM->M0()->value());
     m_MPC->M1()->setValue(m_LM->M1()->value());
@@ -193,14 +193,14 @@ bool Computer::executeMPC(unsigned int opcode)
 
     if (!m_MPC->execute()) {
         emit invalidInstruction(address());
-        return false;
+        return ExecutionResult::InvalidInstruction;
     }
     m_Address->setValue(m_MPC->addressBus()->value());
 
-    return true;
+    return ExecutionResult::Success;
 }
 
-bool Computer::executeSingleInstruction()
+Computer::ExecutionResult Computer::executeSingleInstruction()
 {
     // Выполнять команды будем в отдельном потоке, как в X584-CP. Так
     // более удобно, не нужно думать о том, как обрабатывать события,
@@ -237,8 +237,9 @@ bool Computer::executeSingleInstruction()
     // ввод из М3, ничего не блокируем, значение уже введено и хранится
     // в отдельной переменной
 
-    if (!executeBT(values[bt_cmd_id])) {
-        return false;
+    auto bt_result = executeBT(values[bt_cmd_id]);
+    if (bt_result != ExecutionResult::Success) {
+        return bt_result;
     }
 
     // Если команда для БМУ предполагает выдачу РКМ на шину данных,
@@ -249,26 +250,29 @@ bool Computer::executeSingleInstruction()
     }
 
     // 2. Исполняем команду для БМП (входы 1 и 2). Потом - БМПП
-    if (!executeCPU(values[cpu_cmd_id], values[cpu_ci_id])) {
-        return false;
+    auto cpu_result = executeCPU(values[cpu_cmd_id], values[cpu_ci_id]);
+    if (cpu_result != ExecutionResult::Success) {
+        return cpu_result;
     }
     executeBT(values[bt_cmd_id], false);
 
     // 3. Исполняем команду для МЛУ. БМП отдал значения своих выходов
-    if (!executeLM(values[lm_cmd_id])) {
-        return false;
+    auto lm_result = executeLM(values[lm_cmd_id]);
+    if (lm_result != ExecutionResult::Success) {
+        return lm_result;
     }
 
     // 4. Исполняем команду для БМУ. Потом - БМПП
-    if (!executeMPC(values[mpc_cmd_id]))  {
-        return false;
+    auto mpc_result = executeMPC(values[mpc_cmd_id]);
+    if (mpc_result != ExecutionResult::Success) {
+        return mpc_result;
     }
     executeBT(values[bt_cmd_id], false);
 
     // Адрес изменён
     // Если хотя бы одна из команд не исполняется, возвращаем false
     // Иначе возвращаем true
-    return true;
+    return ExecutionResult::Success;
 }
 
 void Computer::singleStep()
@@ -285,16 +289,15 @@ void Computer::executeUntil(int address)
     if (m_watcher.isRunning())
         return;
 
-    QFuture<bool> future = QtConcurrent::run([this, address] {
-        bool result = true;
+    QFuture<ExecutionResult> future = QtConcurrent::run([this, address] {
+        ExecutionResult result = ExecutionResult::Success;
         do {
             if (m_watcher.isCanceled())
                 break;
 
-            if (!executeSingleInstruction()) {
-                result = false;
+            result = executeSingleInstruction();
+            if (result != ExecutionResult::Success)
                 break;
-            }
 
             if (m_ROM->breakpoint(this->address())) {
                 break;

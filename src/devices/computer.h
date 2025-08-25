@@ -46,12 +46,18 @@ class Computer : public QObject
 {
     Q_OBJECT
 
+public:
+    enum class ExecutionResult {
+        Success, RequireInput, InvalidInstruction    
+    };
+
+private:
     QMutex m_inputMutex;
     QWaitCondition m_waitInput;
     bool m_hasInput;
     BaseValue m_inputValue;
 
-    QFutureWatcher<bool> m_watcher;
+    QFutureWatcher<ExecutionResult> m_watcher;
 
     std::shared_ptr<MicroprocessorUnit> m_CPU;
     std::shared_ptr<MicroprogramController> m_MPC;
@@ -63,13 +69,13 @@ class Computer : public QObject
     std::unique_ptr<FullMicrocodeWordDecoder> m_Decoder;
     std::unique_ptr<K584DataAdapter> m_DataAdapter;
 
-    bool executeBT(unsigned opcode, bool takeInput=true);
+    ExecutionResult executeBT(unsigned opcode, bool takeInput=true);
     bool takeDataFromMPC(unsigned opcode);
-    bool executeMPC(unsigned opcode);
-    bool executeCPU(unsigned opcode, bool carry);
-    bool executeLM(unsigned opcode);
+    ExecutionResult executeMPC(unsigned opcode);
+    ExecutionResult executeCPU(unsigned opcode, bool carry);
+    ExecutionResult executeLM(unsigned opcode);
 
-    bool executeSingleInstruction();
+    ExecutionResult executeSingleInstruction();
 
 public:
     explicit Computer(QObject *parent = nullptr);
