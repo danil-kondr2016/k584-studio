@@ -53,6 +53,7 @@ set(PROJECT_SOURCES
         data/toobigfileerror.h
         # K584 serializer
         data/k584dataadapter.h data/k584dataadapter.cpp
+        data/instruction.h
 )
 
 qt_add_executable(K584Studio

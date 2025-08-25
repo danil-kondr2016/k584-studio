@@ -22,9 +22,12 @@
 
 #include <array>
 #include <bitset>
+#include <set>
 #include <string>
+#include <vector>
 
 #include "codeword.h"
+#include "data/instruction.h"
 
 const int N_INSTRUCTIONS = 1024;
 
@@ -45,6 +48,18 @@ public:
     void setComment(int address, std::string comment);
     void setBreakpoint(int address, bool breakpoint=true);
     void clearCode(CodeWord defaultCodeWord);
+
+    void cleanInstruction(int address, CodeWord defaultCodeWord);
+    void deleteInstruction(int address, CodeWord defaultCodeWord);
+
+    void cleanInstructions(const std::set<int> &addresses, CodeWord defaultCodeWord);
+    void deleteInstructions(const std::set<int> &addresses, CodeWord defaultCodeWord);
+
+    void replaceInstruction(int address, const Instruction &instruction);
+    void insertInstruction(int address, const Instruction &instruction);
+
+    void replaceInstructions(int address, const std::vector<Instruction> &instruction);
+    void insertInstructions(int address, const std::vector<Instruction> &instruction);
 };
 
 #endif // READONLYMEMORY_H
