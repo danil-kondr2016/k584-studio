@@ -75,8 +75,6 @@ private:
     ExecutionResult executeCPU(unsigned opcode, bool carry);
     ExecutionResult executeLM(unsigned opcode);
 
-    ExecutionResult executeSingleInstruction();
-
 public:
     explicit Computer(QObject *parent = nullptr);
 
@@ -123,6 +121,8 @@ public:
     int address() const {
         return m_Address->value();
     }
+
+    ExecutionResult executeSingleInstruction();
 
 signals:
     void invalidInstruction(int address);
