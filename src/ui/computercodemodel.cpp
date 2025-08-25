@@ -322,7 +322,7 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
         else {
             m_ROM->replaceInstructions(row, instructions);
         }
-        emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
+        emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, columnCount(QModelIndex())-1, QModelIndex()));
         emit linesPasted(address, count);
         return true;
     }
