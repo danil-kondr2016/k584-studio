@@ -27,6 +27,8 @@
 #include <thread>
 
 class ComputerRunner {
+private:
+    bool get_input();
 protected:
     Computer *m_computer;
     std::mutex m_inputMutex;
@@ -60,6 +62,8 @@ public:
     {
         m_computer->cancelInput();
         m_waitInput.notify_all();
+        if (m_runner.joinable())
+            m_runner.join();
     }
 
     void singleStep();
@@ -67,7 +71,10 @@ public:
     void resetComputer();
     void terminateExecution();
     
-    virtual ~ComputerRunner() = default;
+    virtual ~ComputerRunner() {
+        if (m_runner.joinable())
+            m_runner.join();
+    }
 };
 
 #endif

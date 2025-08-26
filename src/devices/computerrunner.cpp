@@ -19,6 +19,16 @@
 
 #include "computerrunner.h"
 
+bool ComputerRunner::get_input()
+{
+    onInputRequired();
+    std::unique_lock lock(m_inputMutex);
+    m_waitInput.wait(lock);
+
+    lock.unlock();
+    return m_computer->hasInput();
+}
+
 void ComputerRunner::singleStep()
 {
     m_computer->cancelInput();
@@ -34,11 +44,7 @@ void ComputerRunner::singleStep()
                     end = true;
                     break;
                 case Computer::ExecutionResult::RequireInput:
-                    onInputRequired();
-                    std::unique_lock lock(m_inputMutex);
-                    m_waitInput.wait(lock);
-                    lock.unlock();
-                    if (!m_computer->hasInput()) {
+                    if (!get_input()) {
                         end = true;
                         break;
                     }
@@ -54,8 +60,12 @@ void ComputerRunner::singleStep()
 void ComputerRunner::executeUntil(int address)
 {
     using ExecResult = Computer::ExecutionResult;
-    if (m_runner.joinable())
+
+    if (m_isRunning.load())
         return;
+
+    if (m_runner.joinable())
+        m_runner.join();
 
     m_isRunning.store(true);
 
@@ -66,18 +76,16 @@ void ComputerRunner::executeUntil(int address)
             if (!m_isRunning.load())
                 break;
 
-            m_computer->cancelInput();
+            if (result != ExecResult::RequireInput)
+                m_computer->cancelInput();
+
             result = m_computer->executeSingleInstruction();
             if (result == ExecResult::InvalidInstruction) {
                 onInvalidInstruction(m_computer->address());
                 break;
             }
             if (result == ExecResult::RequireInput) {
-                onInputRequired();
-                std::unique_lock lock(m_inputMutex);
-                m_waitInput.wait(lock);
-                lock.unlock();
-                if (!m_computer->hasInput())
+                if (!get_input()) 
                     break;
                 continue;
             }
