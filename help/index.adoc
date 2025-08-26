@@ -1,0 +1,18 @@
+= Справка о программе K584 Studio
+:doctype: book
+:table-caption: Таблица
+:figure-caption: Рисунок
+
+include::about.adoc[]
+
+include::k584vm1.adoc[]
+
+include::k584vu1.adoc[]
+
+include::k584vv1.adoc[]
+
+include::logicmux.adoc[]
+
+include::user_interface.adoc[]
+
+include::how_to_use.adoc[]
