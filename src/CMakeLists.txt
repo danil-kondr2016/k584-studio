@@ -56,10 +56,13 @@ set(PROJECT_SOURCES
         data/instruction.h
 )
 
+if (WIN32)
+    list(APPEND PROJECT_SOURCES windows.rc)
+endif()
+
 qt_add_executable(K584Studio
     MANUAL_FINALIZATION
     ${PROJECT_SOURCES}
-    data/toobigfileerror.h
 )
 
 target_link_libraries(K584Studio PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)

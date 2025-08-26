@@ -3,5 +3,6 @@
         <file>leftside/breakpoint.svg</file>
         <file>leftside/cursor.svg</file>
         <file>leftside/cursor_and_breakpoint.svg</file>
+        <file>icons/k584_studio.ico</file>
     </qresource>
 </RCC>
