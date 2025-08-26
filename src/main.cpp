@@ -53,6 +53,7 @@ int main(int argc, char *argv[])
     QString filePath = posArgs.size() ? posArgs.at(0) : QString();
 
     MainWindow w;
+    w.setWindowIcon(QIcon(":/icons/k584_studio.ico"));
     w.loadFile(filePath);
     w.show();
 
