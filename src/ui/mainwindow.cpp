@@ -30,6 +30,8 @@
 #include <QClipboard>
 
 #include <QMenu>
+#include <QMimeData>
+#include <QStandardPaths>
 
 #include "data/invalidformaterror.h"
 #include "version.h"
@@ -40,8 +42,9 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , codeDelegate(new ComputerCodeItemDelegate(this))
-    , computer(new Computer(this))
-    , rom(new ComputerCodeModel(computer, this))
+    , computer(new Computer)
+    , runner(new ComputerRunnerQtImpl(computer.get(), this))
+    , rom(new ComputerCodeModel(computer.get(), runner, this))
     , deviceStates(new ComputerStateModel(this))
     , deviceCommands(new DeviceCommandTreeModel(this))
     , microcodeSelectionModel(new QItemSelectionModel(rom))
@@ -64,15 +67,15 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->logicalMuxer().lock());
     deviceCommands->addDevice(computer->microprogramController().lock());
 
-    connect(computer, &Computer::inputRequired, this, &MainWindow::provideInput);
-    connect(computer, &Computer::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
-    connect(computer, &Computer::executionTerminated, this, &MainWindow::onExecutionTerminated);
+    connect(runner, &ComputerRunnerQtImpl::inputRequired, this, &MainWindow::provideInput);
+    connect(runner, &ComputerRunnerQtImpl::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
+    connect(runner, &ComputerRunnerQtImpl::executionTerminated, this, &MainWindow::onExecutionTerminated);
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
-    connect(computer, &Computer::codeLoaded, this, &MainWindow::onCodeLoaded);
-    connect(computer, &Computer::fileLoaded, this, &MainWindow::onFileLoaded);
+    connect(rom, &ComputerCodeModel::codeLoaded, this, &MainWindow::onCodeLoaded);
+    connect(rom, &ComputerCodeModel::fileLoaded, this, &MainWindow::onFileLoaded);
     connect(rom, &ComputerCodeModel::linesPasted, this, &MainWindow::selectCodeRows);
     connect(ui->about_qt, &QAction::triggered, &QApplication::aboutQt);
-    connect(computer, &Computer::invalidInstruction, this, &MainWindow::invalidInstruction);
+    connect(runner, &ComputerRunnerQtImpl::invalidInstruction, this, &MainWindow::invalidInstruction);
 
     QClipboard *clipboard = QGuiApplication::clipboard();
     connect(clipboard, &QClipboard::changed, this, &MainWindow::enablePasteButton);
@@ -136,7 +139,7 @@ void MainWindow::enableControlElements(bool enabled)
 
 void MainWindow::singleStep()
 {
-    computer->singleStep();
+    runner->singleStep();
 }
 
 void MainWindow::provideInput()
@@ -146,9 +149,9 @@ void MainWindow::provideInput()
 
     int result = inputDialog->exec();
     if (result == QDialog::Rejected)
-        computer->cancelInput();
+        runner->cancelInput();
     else {
-        computer->setInput(inputDialog->value());
+        runner->setInput(inputDialog->value());
     }
 
     enableControlElements();
@@ -156,7 +159,7 @@ void MainWindow::provideInput()
 
 void MainWindow::startExecution()
 {
-    computer->executeUntil(-1);
+    runner->executeUntil(-1);
     enableControlElements(false);
 }
 
@@ -169,17 +172,17 @@ void MainWindow::runUntilCursor()
 
     int address = selectedRows[0].row();
 
-    computer->executeUntil(address);
+    runner->executeUntil(address);
 }
 
 void MainWindow::pauseExecution()
 {
-    computer->terminateExecution();
+    runner->terminateExecution();
 }
 
 void MainWindow::resetComputer()
 {
-    computer->resetComputer();
+    runner->resetComputer();
 }
 
 void MainWindow::onExecutionTerminated()
@@ -208,18 +211,20 @@ void MainWindow::onCodeLoaded()
 void MainWindow::loadFile(QString filePath)
 {
     if (filePath.isEmpty()) {
-        computer->cleanCode();
+        rom->clearCode();
     }
     else {
+        rom->clearCode();
+
         try {
-            computer->loadFile(filePath);
+            rom->loadFile(filePath);
         }
         catch (InvalidFormatError &error) {
-            computer->cleanCode();
+            rom->clearCode();
             QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1: неверный формат").arg(filePath));
         }
         catch (std::exception &error) {
-            computer->cleanCode();
+            rom->clearCode();
             QMessageBox::critical(this, "Ошибка", QString("Не удалось открыть файл %1").arg(filePath));
         }
     }
@@ -230,7 +235,7 @@ void MainWindow::newFile()
     if (!trySaveChanges())
         return;
 
-    computer->cleanCode();
+    rom->clearCode();
 }
 
 QString MainWindow::defaultPath()
@@ -288,7 +293,7 @@ bool MainWindow::trySaveChanges()
 bool MainWindow::saveIntoFile(QString filePath)
 {
     try {
-        computer->saveIntoFile(filePath);
+        rom->saveIntoFile(filePath);
         currentFile = filePath;
     }
     catch (QException &exception) {
@@ -369,7 +374,7 @@ void MainWindow::cut()
 {
     QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
     QList<int> itemList;
-    QSet<int> itemSet;
+    std::set<int> itemSet;
 
     for (const QModelIndex &row : selectedRows) {
         itemList.append(row.row());
@@ -384,11 +389,9 @@ void MainWindow::copy()
 {
     QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
     QList<int> itemList;
-    QSet<int> itemSet;
 
     for (const QModelIndex &row : selectedRows) {
         itemList.append(row.row());
-        itemSet.insert(row.row());
     }
 
     rom->copyItems(itemList);
@@ -412,7 +415,7 @@ void MainWindow::paste()
 void MainWindow::deleteLines()
 {
     QModelIndexList selectedRows = microcodeSelectionModel->selectedRows();
-    QSet<int> itemSet;
+    std::set<int> itemSet;
 
     for (const QModelIndex &row : selectedRows) {
         itemSet.insert(row.row());

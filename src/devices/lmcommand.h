@@ -20,7 +20,7 @@
 #ifndef LMCOMMAND_H
 #define LMCOMMAND_H
 
-#include <QString>
+#include <fmt/format.h>
 
 #include "commanddecoder.h"
 #include "objectid.h"
@@ -76,9 +76,9 @@ public:
         case RepresentationType::Decimal:
             return std::to_string(value);
         case RepresentationType::Hexadecimal:
-            return QString("%1").arg(value, 3, 16, QChar('0')).toStdString();
+            return fmt::format("{1:0{0}x}", 3, value);
         case RepresentationType::Binary:
-            return QString("%1").arg(value, 10, 2, QChar('0')).toStdString();
+            return fmt::format("{1:0{0}b}", 10, value);
         }
 
         throw std::logic_error("invalid type");

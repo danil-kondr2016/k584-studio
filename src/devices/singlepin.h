@@ -21,13 +21,9 @@
 #define SINGLEPIN_H
 
 #include <string>
-#include <cstdint>
 #include <vector>
 #include <memory>
-#include <exception>
 #include <stdexcept>
-
-#include <QDebug>
 
 #include "namedvalue.h"
 

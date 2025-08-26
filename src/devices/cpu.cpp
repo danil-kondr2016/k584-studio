@@ -19,8 +19,6 @@
 
 #include "cpu.h"
 
-#include <QDebug>
-
 using ObjectID::Device_CPU;
 using ObjType = ObjectID::Type;
 

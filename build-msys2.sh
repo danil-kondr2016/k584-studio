@@ -21,6 +21,7 @@ pacman --needed --noconfirm -S git \
 	$MINGW_PACKAGE_PREFIX-{toolchain,cmake,ninja,qt6-base,qt6-svg} \
 	$MINGW_PACKAGE_PREFIX-qt6-{tools,translations} \
 	$MINGW_PACKAGE_PREFIX-libcbor \
+	$MINGW_PACKAGE_PREFIX-fmt \
 	|| die Failed to install dependencies
 
 mkdir -p winbuild/package

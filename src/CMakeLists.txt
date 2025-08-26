@@ -13,6 +13,8 @@ set(PROJECT_SOURCES
         devices/register.h
         devices/singlepin.h
         devices/computer.h devices/computer.cpp
+        devices/computerrunner.h devices/computerrunner.cpp
+        devices/computerrunnerqtimpl.h
         devices/readonlymemory.h devices/readonlymemory.cpp
         # Command decoder classes
         devices/commanddecoder.h
@@ -43,10 +45,15 @@ set(PROJECT_SOURCES
         resources.qrc
         # Version
         version.h
+        # IODevice abstraction
+        data/iodevice.h
+        data/qtiodevice.h
         # Exceptions
         data/invalidformaterror.h
+        data/toobigfileerror.h
         # K584 serializer
         data/k584dataadapter.h data/k584dataadapter.cpp
+        data/instruction.h
 )
 
 qt_add_executable(K584Studio
@@ -57,6 +64,7 @@ qt_add_executable(K584Studio
 
 target_link_libraries(K584Studio PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)
 target_link_libraries(K584Studio PRIVATE cbor)
+target_link_libraries(K584Studio PRIVATE fmt::fmt)
 target_include_directories(K584Studio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

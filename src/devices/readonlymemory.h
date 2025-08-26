@@ -20,41 +20,46 @@
 #ifndef READONLYMEMORY_H
 #define READONLYMEMORY_H
 
-#include <QObject>
-#include <QString>
-#include <QBitArray>
-
 #include <array>
+#include <bitset>
+#include <set>
+#include <string>
+#include <vector>
 
 #include "codeword.h"
+#include "data/instruction.h"
 
 const int N_INSTRUCTIONS = 1024;
 
-class ReadOnlyMemory : public QObject
+class ReadOnlyMemory
 {
-    Q_OBJECT
     std::array<CodeWord, N_INSTRUCTIONS> m_microcode;
-    std::array<QString, N_INSTRUCTIONS> m_comments;
-    QBitArray m_breakPoints;
+    std::array<std::string, N_INSTRUCTIONS> m_comments;
+    std::bitset<N_INSTRUCTIONS> m_breakPoints;
 public:
-    explicit ReadOnlyMemory(QObject *parent = nullptr);
-
     CodeWord microcodeWord(int address) const;
-    QString comment(int address) const;
+    std::string comment(int address) const;
     bool breakpoint(int address) const;
 
     int commentedWordsCount() const;
     int breakpointsCount() const;
 
-public slots:
     void setMicrocodeWord(int address, CodeWord word);
-    void setComment(int address, QString comment);
+    void setComment(int address, std::string comment);
     void setBreakpoint(int address, bool breakpoint=true);
-    void clearCode(quint64 defaultCodeWord);
-signals:
-    void microcodeWordChanged(int address, CodeWord word);
-    void commentChanged(int address, QString newComment);
-    void breakpointSet(int address, bool breakpoint);
+    void clearCode(CodeWord defaultCodeWord);
+
+    void cleanInstruction(int address, CodeWord defaultCodeWord);
+    void deleteInstruction(int address, CodeWord defaultCodeWord);
+
+    void cleanInstructions(const std::set<int> &addresses, CodeWord defaultCodeWord);
+    void deleteInstructions(const std::set<int> &addresses, CodeWord defaultCodeWord);
+
+    void replaceInstruction(int address, const Instruction &instruction);
+    void insertInstruction(int address, const Instruction &instruction);
+
+    void replaceInstructions(int address, const std::vector<Instruction> &instruction);
+    void insertInstructions(int address, const std::vector<Instruction> &instruction);
 };
 
 #endif // READONLYMEMORY_H

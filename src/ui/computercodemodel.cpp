@@ -27,16 +27,23 @@
 #include <QGuiApplication>
 #include <QClipboard>
 
-#include "computercodeitemdelegate.h"
+#include <QFile>
+#include <QSaveFile>
 
-ComputerCodeModel::ComputerCodeModel(Computer *computer, QObject *parent)
+#include "computercodeitemdelegate.h"
+#include "data/qtiodevice.h"
+
+ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *runner, QObject *parent)
     : QAbstractItemModel{parent}
     , m_Computer(computer)
+    , m_Runner(runner)
     , m_ROM(computer->rom())
     , m_Decoder(computer->commandDecoder())
+    , m_DataAdapter(new K584DataAdapter(m_ROM, m_Decoder))
 {
-    connect(m_Computer, &Computer::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
-    connect(m_Computer, &Computer::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(m_Runner, &ComputerRunnerQtImpl::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(m_Runner, &ComputerRunnerQtImpl::stateChanged, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(this, &ComputerCodeModel::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
     for (int i = 0; i < m_Decoder->fieldCount(); i++) {
         std::shared_ptr<CommandDecoder> field = m_Decoder->fieldAt(i).lock();
         for (int j = 0; j < field->fieldCount(); j++) {
@@ -113,7 +120,7 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
         }
 
         if (index.column() == columnCount(QModelIndex())-1)
-            return m_ROM->comment(index.row());
+            return QString::fromStdString(m_ROM->comment(index.row()));
     }
     else {
         switch (index.column()) {
@@ -220,7 +227,7 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
         return false;
 
     if (index.column() == columnCount(QModelIndex())-1) {
-        m_ROM->setComment(index.row(), value.toString());
+        m_ROM->setComment(index.row(), value.toString().toStdString());
         emit dataChanged(index, index);
         return true;
     }
@@ -299,30 +306,23 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
         qsizetype count;
         stream >> count;
 
-        if (m_insertMode) {
-            for (int i = N_INSTRUCTIONS - 1; i >= row + count; i--) {
-                CodeWord codeWord = m_ROM->microcodeWord(i - count);
-                QString comment = m_ROM->comment(i - count);
-                bool breakpoint = m_ROM->breakpoint(i - count);
-
-                m_ROM->setMicrocodeWord(i, codeWord);
-                m_ROM->setComment(i, comment);
-                m_ROM->setBreakpoint(i, breakpoint);
-            }
-        }
-
+        std::vector<Instruction> instructions;
         for (int i = 0; i < count; i++) {
             CodeWord codeWord;
             QString comment;
             bool breakpoint;
 
             stream >> codeWord >> comment >> breakpoint;
-            m_ROM->setMicrocodeWord(row + i, codeWord);
-            m_ROM->setComment(row + i, comment);
-            m_ROM->setBreakpoint(row + i, breakpoint);
+            instructions.emplace_back(codeWord, comment.toStdString(), breakpoint);
         }
 
-        emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()));
+        if (m_insertMode) {
+            m_ROM->insertInstructions(row, instructions);
+        }
+        else {
+            m_ROM->replaceInstructions(row, instructions);
+        }
+        emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, columnCount(QModelIndex())-1, QModelIndex()));
         emit linesPasted(address, count);
         return true;
     }
@@ -350,37 +350,13 @@ void ComputerCodeModel::setOpcode(int address, ObjectID::ObjectID objectId, Code
     emit dataChanged(this->index(address, 0, QModelIndex()), this->index(address, columnCount(QModelIndex())-1, QModelIndex()));
 }
 
-void ComputerCodeModel::deleteItems(QSet<int> items)
+void ComputerCodeModel::deleteItems(std::set<int> items)
 {
     if (m_insertMode) {
-        int oldIndex, newIndex;
-
-        for (oldIndex = 0, newIndex = 0; oldIndex < N_INSTRUCTIONS; oldIndex++) {
-            if (!items.contains(oldIndex)) {
-                CodeWord codeWord = m_ROM->microcodeWord(oldIndex);
-                QString comment = m_ROM->comment(oldIndex);
-                bool breakPoint = m_ROM->breakpoint(oldIndex);
-
-                m_ROM->setMicrocodeWord(newIndex, codeWord);
-                m_ROM->setComment(newIndex, comment);
-                m_ROM->setBreakpoint(newIndex, breakPoint);
-
-                newIndex++;
-            }
-        }
-
-        for (; newIndex < N_INSTRUCTIONS; newIndex++) {
-            m_ROM->setMicrocodeWord(newIndex, m_Decoder->defaultValue());
-            m_ROM->setComment(newIndex, QString());
-            m_ROM->setBreakpoint(newIndex, false);
-        }
+        m_ROM->deleteInstructions(items, m_Decoder->defaultValue());
     }
     else {
-        for (int address : items) {
-            m_ROM->setMicrocodeWord(address, m_Decoder->defaultValue());
-            m_ROM->setComment(address, QString());
-            m_ROM->setBreakpoint(address, false);
-        }
+        m_ROM->cleanInstructions(items, m_Decoder->defaultValue());
     }
 
     emit dataChanged(this->index(0, 0, QModelIndex()), this->index(rowCount(QModelIndex())-1, columnCount(QModelIndex())-1, QModelIndex()));
@@ -394,7 +370,7 @@ void ComputerCodeModel::copyItems(QList<int> items)
     data << items.count();
     for (int address : items) {
         data << m_ROM->microcodeWord(address);
-        data << m_ROM->comment(address);
+        data << QString::fromStdString(m_ROM->comment(address));
         data << m_ROM->breakpoint(address);
     }
 
@@ -402,4 +378,47 @@ void ComputerCodeModel::copyItems(QList<int> items)
     QMimeData *mimeData = new QMimeData();
     mimeData->setData("application/vnd.k584-studio.clipboard", content);
     clipboard->setMimeData(mimeData);
+}
+
+void ComputerCodeModel::clearCode()
+{
+    m_Runner->resetComputer();
+    m_ROM->clearCode(m_Decoder->defaultValue());
+
+    emit codeLoaded();
+    emit fileLoaded("");
+}
+
+
+void ComputerCodeModel::loadFile(QString path)
+{
+    m_Runner->resetComputer();
+
+    QFile file(path);
+    if (!file.exists()) {
+        throw std::runtime_error("file is not exists");
+    }
+
+    if (!file.open(QIODeviceBase::ReadOnly))
+        throw std::runtime_error("failed to open file to read");
+
+    QtIODeviceImpl device(&file);
+    m_DataAdapter->loadData(&device);
+
+    emit codeLoaded();
+    emit fileLoaded(path);
+}
+
+void ComputerCodeModel::saveIntoFile(QString path)
+{
+    QSaveFile file(path);
+    if (!file.open(QIODeviceBase::WriteOnly))
+        throw std::runtime_error("failed to open file to write");
+
+    QtIODeviceImpl device(&file);
+    m_DataAdapter->saveData(&device);
+    file.commit();
+
+    emit codeLoaded();
+    emit fileLoaded(path);
 }

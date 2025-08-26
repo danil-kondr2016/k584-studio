@@ -20,6 +20,8 @@
 #ifndef K584DATAADAPTER_H
 #define K584DATAADAPTER_H
 
+#include "iodevice.h"
+
 #include "devices/readonlymemory.h"
 #include "devices/fullmicrocodeworddecoder.h"
 
@@ -27,11 +29,8 @@
 
 #include <map>
 
-#include <QObject>
-
-class K584DataAdapter : public QObject
+class K584DataAdapter
 {
-    Q_OBJECT
     using ObjID = ObjectID::ObjectID;
     struct PackingDescriptor {
         CodeWord mask;
@@ -40,7 +39,7 @@ class K584DataAdapter : public QObject
 
     ReadOnlyMemory *m_ROM;
     FullMicrocodeWordDecoder *m_Decoder;
-    quint64 m_version;
+    uint64_t m_version;
     std::map<ObjID, PackingDescriptor> m_packingDescriptors;
 
     void loadAllSections(cbor_item_t *item);
@@ -53,19 +52,19 @@ class K584DataAdapter : public QObject
     void loadComments(cbor_item_t *item);
     void loadBreakpoints(cbor_item_t *item);
 
-    void saveHeader(QIODevice *output);
-    void savePackingDescriptors(QIODevice *output);
-    void saveCodeSection(QIODevice *output);
+    void saveHeader(IODevice *output);
+    void savePackingDescriptors(IODevice *output);
+    void saveCodeSection(IODevice *output);
 
-    void saveMicrocode(QIODevice *output);
-    void saveComments(QIODevice *output);
-    void saveBreakpoints(QIODevice *output);
+    void saveMicrocode(IODevice *output);
+    void saveComments(IODevice *output);
+    void saveBreakpoints(IODevice *output);
 
 public:
-    K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent=nullptr);
+    K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder);
 
-    void loadData(QIODevice *input);
-    void saveData(QIODevice *output);
+    void loadData(IODevice *input);
+    void saveData(IODevice *output);
 };
 
 #endif // K584DATAADAPTER_H

@@ -22,10 +22,9 @@
 #include "invalidformaterror.h"
 #include "toobigfileerror.h"
 
+#include <cstring>
 #include <limits>
-
-#include <QtEndian>
-#include <QIODevice>
+#include <sstream>
 
 #include <cbor.h>
 
@@ -51,15 +50,50 @@ constexpr uint64_t TAG_UINT64LE_ARRAY = 71ULL;
  * })
  */
 
-K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder, QObject *parent)
-    : QObject(parent)
-    , m_ROM(rom)
+static inline uint64_t array_to_uint64(const std::array<uint8_t, 8> &arr)
+{
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    return *reinterpret_cast<const uint64_t *>(arr.data());
+#elif __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    return __builtin_bswap64(*reinterpret_cast<const uint64_t *>(arr.data()));
+#else
+    return arr[0] | (arr[1] << 8) | (arr[2] << 16) | (arr[3] << 24)
+        | ((uint64_t)arr[4] << 32)
+        | ((uint64_t)arr[5] << 40)
+        | ((uint64_t)arr[6] << 48)
+        | ((uint64_t)arr[7] << 56);
+#endif
+}
+
+static inline std::array<uint8_t, 8> uint64_to_array(uint64_t x)
+{
+    std::array<uint8_t, 8> result;
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    std::memcpy(result.data(), reinterpret_cast<char *>(&x), sizeof(x));
+#elif __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    x = __builtin_bswap64(x);
+    std::memcpy(result.data(), reinterpret_cast<char *>(&x), sizeof(x));
+#else
+    result[0] = (x & 0xFF);
+    result[1] = ((x>>8) & 0xFF);
+    result[2] = ((x>>16) & 0xFF);
+    result[3] = ((x>>24) & 0xFF);
+    result[4] = ((x>>32) & 0xFF);
+    result[5] = ((x>>40) & 0xFF);
+    result[6] = ((x>>48) & 0xFF);
+    result[7] = ((x>>56) & 0xFF);
+#endif
+    return result;
+}
+
+K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder)
+    : m_ROM(rom)
     , m_Decoder(decoder)
 {}
 
-static QString get_qstring_from_item(cbor_item_t *item)
+static std::string get_string_from_item(cbor_item_t *item)
 {
-    QByteArray stringData;
+    std::ostringstream stringData;
 
     if (cbor_string_is_indefinite(item)) {
         size_t chunksCount = cbor_string_chunk_count(item);
@@ -68,17 +102,16 @@ static QString get_qstring_from_item(cbor_item_t *item)
         for (size_t i = 0; i < chunksCount; i++) {
             size_t handleSize = cbor_bytestring_length(chunks[i]);
             auto handle = cbor_bytestring_handle(chunks[i]);
-            stringData.append(QByteArrayView(handle, handleSize));
+            stringData.write(reinterpret_cast<const char *>(handle), handleSize);
         }
     }
     else {
         size_t handleSize = cbor_bytestring_length(item);
         auto handle = cbor_bytestring_handle(item);
-        stringData.append(QByteArrayView(handle, handleSize));
+        stringData.write(reinterpret_cast<const char *>(handle), handleSize);
     }
 
-    QUtf8StringView stringView(stringData);
-    return stringView.toString();
+    return stringData.str();
 }
 
 void K584DataAdapter::loadAllSections(cbor_item_t *item)
@@ -157,11 +190,11 @@ void K584DataAdapter::loadHeader(cbor_item_t *item)
             auto key = pair.key;
 
             if (cbor_isa_string(key)) {
-                QString key_str = get_qstring_from_item(key);
+                std::string key_str = get_string_from_item(key);
                 if (key_str == "version") {
                     auto value = pair.value;
                     if (cbor_isa_uint(value)) {
-                        m_version = cbor_get_uint64(value);
+                        m_version = cbor_get_int(value);
                         valid = true;
                     }
                 }
@@ -195,16 +228,16 @@ void K584DataAdapter::loadPackingDescriptors(cbor_item_t *item)
         auto mapElements = cbor_map_handle(item);
 
         for (size_t i = 0; i < mapSize; i++) {
-            auto pair = mapElements[i];
-            auto key = pair.key;
-            auto value = pair.value;
+            struct cbor_pair pair = mapElements[i];
+            cbor_item_t *key = pair.key;
+            cbor_item_t *value = pair.value;
 
             ObjID object;
             CodeWord mask;
             int shift;
 
             if (cbor_isa_uint(key)) {
-                uint64_t number = cbor_get_uint64(key);
+                uint64_t number = cbor_get_int(key);
                 if (number >= std::numeric_limits<std::underlying_type<ObjID>::type>::max()) {
                     valid = false;
                     break;
@@ -221,7 +254,7 @@ void K584DataAdapter::loadPackingDescriptors(cbor_item_t *item)
                 cbor_item_t **mask_shift = cbor_array_handle(value);
 
                 if (cbor_isa_uint(mask_shift[0])) {
-                    mask = cbor_get_uint64(mask_shift[0]);
+                    mask = cbor_get_int(mask_shift[0]);
                 }
                 else {
                     valid = false;
@@ -229,7 +262,7 @@ void K584DataAdapter::loadPackingDescriptors(cbor_item_t *item)
                 }
 
                 if (cbor_isa_uint(mask_shift[1])) {
-                    shift = cbor_get_uint32(mask_shift[1]);
+                    shift = cbor_get_int(mask_shift[1]);
                 }
                 else {
                     valid = false;
@@ -271,7 +304,7 @@ void K584DataAdapter::loadMicrocode(cbor_item_t *item)
             throw InvalidFormatError("invalid format");
         }
 
-        QByteArray code;
+        std::stringstream code;
         if (cbor_bytestring_is_indefinite(item1)) {
             size_t chunksCount = cbor_bytestring_chunk_count(item1);
             cbor_item_t **chunks = cbor_bytestring_chunks_handle(item1);
@@ -279,24 +312,27 @@ void K584DataAdapter::loadMicrocode(cbor_item_t *item)
             for (size_t i = 0; i < chunksCount; i++) {
                 size_t handleSize = cbor_bytestring_length(chunks[i]);
                 auto handle = cbor_bytestring_handle(chunks[i]);
-                code.append(QByteArrayView(handle, handleSize));
+                code.write(reinterpret_cast<const char *>(handle), handleSize);
             }
         }
         else {
             size_t handleSize = cbor_bytestring_length(item1);
             auto handle = cbor_bytestring_handle(item1);
-            code.append(QByteArrayView(handle, handleSize));
+            code.write(reinterpret_cast<const char *>(handle), handleSize);
         }
 
-        QDataStream stream(&code, QIODeviceBase::ReadOnly);
-        stream.setByteOrder(QDataStream::LittleEndian);
+        code.seekg(0, code.beg);
         int address = 0;
 
         do {
-            quint64 instruction, codeWord;
+            CodeWord instruction, codeWord;
             std::map<ObjID, CodeWord> unpacked;
+            std::array<uint8_t, 8> int_buffer;
 
-            stream >> instruction;
+            code.read(reinterpret_cast<char *>(int_buffer.data()), int_buffer.size());
+            if (code.eof())
+                break;
+            instruction = array_to_uint64(int_buffer);
             for (auto iter = m_packingDescriptors.cbegin(); iter != m_packingDescriptors.cend(); iter++) {
                 ObjID objectId = iter->first;
                 PackingDescriptor descriptor = iter->second;
@@ -307,7 +343,7 @@ void K584DataAdapter::loadMicrocode(cbor_item_t *item)
             m_ROM->setMicrocodeWord(address, codeWord);
             address++;
         }
-        while (!stream.atEnd() && address < N_INSTRUCTIONS);
+        while (!code.eof() && address < N_INSTRUCTIONS);
     }
     catch (...) {
         if (item1)
@@ -337,7 +373,7 @@ void K584DataAdapter::loadComments(cbor_item_t *item)
 
         int address;
         if (cbor_isa_uint(key)) {
-            auto value = cbor_get_uint64(key);
+            auto value = cbor_get_int(key);
             if (value >= N_INSTRUCTIONS) {
                 valid = false;
                 break;
@@ -352,7 +388,7 @@ void K584DataAdapter::loadComments(cbor_item_t *item)
         }
 
         if (cbor_isa_string(value)) {
-            QString comment = get_qstring_from_item(value);
+            std::string comment = get_string_from_item(value);
             m_ROM->setComment(address, comment);
         }
         else {
@@ -377,7 +413,7 @@ void K584DataAdapter::loadBreakpoints(cbor_item_t *item)
         if (!cbor_isa_uint(arrayItems[i]))
             throw InvalidFormatError("invalid format");
 
-        uint64_t address = cbor_get_uint64(arrayItems[i]);
+        uint64_t address = cbor_get_int(arrayItems[i]);
         if (address >= N_INSTRUCTIONS)
             throw InvalidFormatError("invalid format");
 
@@ -400,7 +436,7 @@ void K584DataAdapter::loadCodeSection(cbor_item_t *item)
             auto value = pair.value;
 
             if (cbor_isa_string(key)) {
-                QString key_str = get_qstring_from_item(key);
+                std::string key_str = get_string_from_item(key);
                 if (key_str == "code") {
                     loadMicrocode(value);
                 }
@@ -423,7 +459,7 @@ void K584DataAdapter::loadCodeSection(cbor_item_t *item)
         cbor_decref(&item);
 }
 
-void K584DataAdapter::loadData(QIODevice *input)
+void K584DataAdapter::loadData(IODevice *input)
 {
     if (input->isSequential()) {
         throw InvalidFormatError("sequential file");
@@ -437,7 +473,7 @@ void K584DataAdapter::loadData(QIODevice *input)
 
     try {
         {
-            QByteArray data = input->readAll();
+            auto data = input->readAll();
 
             struct cbor_load_result result;
             cbor = cbor_load(reinterpret_cast<cbor_data>(data.data()), data.size(), &result);
@@ -463,9 +499,9 @@ void K584DataAdapter::loadData(QIODevice *input)
         cbor_decref(&cbor);
 }
 
-void K584DataAdapter::saveHeader(QIODevice *output)
+void K584DataAdapter::saveHeader(IODevice *output)
 {
-    static const QLatin1String version_str("version");
+    static const std::string version_str("version");
     uint8_t buf[128] = {0};
     size_t pos = 0, width = 128;
 
@@ -479,18 +515,18 @@ void K584DataAdapter::saveHeader(QIODevice *output)
     output->write(reinterpret_cast<const char *>(buf), pos);
 }
 
-void K584DataAdapter::savePackingDescriptors(QIODevice *output)
+void K584DataAdapter::savePackingDescriptors(IODevice *output)
 {
     uint8_t buf[32] = {0};
-    QByteArray data;
+    std::ostringstream sdata;
     size_t width;
 
     width = cbor_encode_tag(TAG_K584_DEC, buf, 32);
-    data.append(reinterpret_cast<const char *>(buf), width);
+    sdata.write(reinterpret_cast<const char *>(buf), width);
 
     int count = m_Decoder->fieldCount();
     width = cbor_encode_map_start(count, buf, 32);
-    data.append(reinterpret_cast<const char *>(buf), width);
+    sdata.write(reinterpret_cast<const char *>(buf), width);
 
     for (int i = 0; i < count; i++) {
         ObjID objectId = m_Decoder->fieldIdAt(i);
@@ -501,13 +537,14 @@ void K584DataAdapter::savePackingDescriptors(QIODevice *output)
         pos += cbor_encode_uint(m_Decoder->fieldMask(objectId), &buf[pos], 32 - pos);
         pos += cbor_encode_uint(m_Decoder->fieldShift(objectId), &buf[pos], 32 - pos);
 
-        data.append(reinterpret_cast<const char *>(buf), pos);
+        sdata.write(reinterpret_cast<const char *>(buf), pos);
     }
 
-    output->write(data);
+    std::string data = sdata.str();
+    output->write(data.data(), data.size());
 }
 
-void K584DataAdapter::saveMicrocode(QIODevice *output)
+void K584DataAdapter::saveMicrocode(IODevice *output)
 {
     int code_size = 0;
     CodeWord default_code_word = m_Decoder->defaultValue();
@@ -516,7 +553,7 @@ void K584DataAdapter::saveMicrocode(QIODevice *output)
         if (m_ROM->microcodeWord(code_size - 1) != default_code_word)
             break;
 
-    static const QLatin1String code_str("code");
+    static const std::string code_str("code");
     uint8_t buf[32] = {0};
     size_t width;
 
@@ -527,21 +564,24 @@ void K584DataAdapter::saveMicrocode(QIODevice *output)
     width = cbor_encode_tag(TAG_UINT64LE_ARRAY, buf, 32);
     output->write(reinterpret_cast<const char *>(buf), width);
 
-    QByteArray code;
-    QDataStream codeStream(&code, QIODeviceBase::WriteOnly);
-    codeStream.setByteOrder(QDataStream::LittleEndian);
-    for (int i = 0; i < code_size; i++) {
-        codeStream << m_ROM->microcodeWord(i);
+    std::string code;
+    {
+        std::ostringstream codeStream;
+        for (int i = 0; i < code_size; i++) {
+            auto x = uint64_to_array(m_ROM->microcodeWord(i));
+            codeStream.write(reinterpret_cast<const char *>(x.data()), x.size());
+        }
+        code = codeStream.str();
     }
 
     width = cbor_encode_bytestring_start(code.size(), buf, 32);
     output->write(reinterpret_cast<const char *>(buf), width);
-    output->write(code);
+    output->write(code.data(), code.size());
 }
 
-void K584DataAdapter::saveComments(QIODevice *output)
+void K584DataAdapter::saveComments(IODevice *output)
 {
-    static const QLatin1String comments_str("comments");
+    static const std::string comments_str("comments");
     uint8_t buf[32] = {0};
     size_t width;
 
@@ -552,23 +592,21 @@ void K584DataAdapter::saveComments(QIODevice *output)
     width = cbor_encode_map_start(m_ROM->commentedWordsCount(), buf, 32);
     output->write(reinterpret_cast<const char *>(buf), width);
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
-        QString comment = m_ROM->comment(i);
-        if (!comment.isEmpty()) {
-            QByteArray comment_utf8 = comment.toUtf8();
-
+        std::string comment = m_ROM->comment(i);
+        if (!comment.empty()) {
             width = cbor_encode_uint(i, buf, 32);
             output->write(reinterpret_cast<const char *>(buf), width);
 
-            width = cbor_encode_string_start(comment_utf8.size(), buf, 32);
+            width = cbor_encode_string_start(comment.size(), buf, 32);
             output->write(reinterpret_cast<const char *>(buf), width);
-            output->write(comment_utf8);
+            output->write(comment.data(), comment.size());
         }
     }
 }
 
-void K584DataAdapter::saveBreakpoints(QIODevice *output)
+void K584DataAdapter::saveBreakpoints(IODevice *output)
 {
-    static const QLatin1String breakpoints_str("breakpoints");
+    static const std::string breakpoints_str("breakpoints");
     uint8_t buf[32] = {0};
     size_t width;
 
@@ -587,7 +625,7 @@ void K584DataAdapter::saveBreakpoints(QIODevice *output)
     }
 }
 
-void K584DataAdapter::saveCodeSection(QIODevice *output)
+void K584DataAdapter::saveCodeSection(IODevice *output)
 {
     int map_entries_count = 1;
     bool has_comments = (m_ROM->commentedWordsCount() > 0);
@@ -614,7 +652,7 @@ void K584DataAdapter::saveCodeSection(QIODevice *output)
         saveBreakpoints(output);
 }
 
-void K584DataAdapter::saveData(QIODevice *output)
+void K584DataAdapter::saveData(IODevice *output)
 {
     uint8_t buf[16] = {0};
     size_t result;

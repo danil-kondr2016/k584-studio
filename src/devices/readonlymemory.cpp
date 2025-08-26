@@ -21,49 +21,42 @@
 
 #include <stdexcept>
 
-ReadOnlyMemory::ReadOnlyMemory(QObject *parent)
-    : QObject{parent}, m_breakPoints(N_INSTRUCTIONS, false)
-{}
-
 CodeWord ReadOnlyMemory::microcodeWord(int address) const
 {
     return m_microcode[address];
 }
 
-QString ReadOnlyMemory::comment(int address) const
+std::string ReadOnlyMemory::comment(int address) const
 {
     return m_comments[address];
 }
 
 bool ReadOnlyMemory::breakpoint(int address) const
 {
-    if (address >= N_INSTRUCTIONS && address < 0)
+    if (address >= N_INSTRUCTIONS || address < 0)
         throw std::out_of_range("address is out of range [0;1023]");
 
-    return m_breakPoints.testBit(address);
+    return m_breakPoints.test(address);
 }
 
 void ReadOnlyMemory::setMicrocodeWord(int address, CodeWord word)
 {
     m_microcode[address] = word;
-    emit microcodeWordChanged(address, word);
 }
 
-void ReadOnlyMemory::setComment(int address, QString comment)
+void ReadOnlyMemory::setComment(int address, std::string comment)
 {
     m_comments[address] = comment;
-    emit commentChanged(address, comment);
 }
 
 void ReadOnlyMemory::setBreakpoint(int address, bool breakpoint)
 {
-    m_breakPoints.setBit(address, breakpoint);
-    emit breakpointSet(address, breakpoint);
+    m_breakPoints.set(address, breakpoint);
 }
 
 void ReadOnlyMemory::clearCode(CodeWord defaultCodeWord)
 {
-    m_breakPoints.fill(false);
+    m_breakPoints.reset();
 
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
         m_comments[i].clear();
@@ -76,7 +69,7 @@ int ReadOnlyMemory::commentedWordsCount() const
     int count = 0;
 
     for (int i = 0; i < N_INSTRUCTIONS; i++)
-        if (!m_comments[i].isEmpty())
+        if (!m_comments[i].empty())
             count++;
 
     return count;
@@ -84,5 +77,98 @@ int ReadOnlyMemory::commentedWordsCount() const
 
 int ReadOnlyMemory::breakpointsCount() const
 {
-    return m_breakPoints.count(true);
+    return m_breakPoints.count();
+}
+
+void ReadOnlyMemory::cleanInstruction(int address, CodeWord defaultCodeWord)
+{
+    m_microcode[address] = defaultCodeWord;
+    m_comments[address].clear();
+    m_breakPoints.reset(address);
+}
+
+void ReadOnlyMemory::deleteInstruction(int address, CodeWord defaultCodeWord)
+{
+    int oldIndex, newIndex;
+    for (oldIndex = address + 1, newIndex = address; oldIndex < N_INSTRUCTIONS; ++oldIndex, ++newIndex) {
+        m_microcode[newIndex] = std::move(m_microcode[oldIndex]);
+        m_comments[newIndex] = std::move(m_comments[oldIndex]);
+        m_breakPoints[newIndex] = m_breakPoints[oldIndex];
+    }
+
+    m_microcode[newIndex] = defaultCodeWord;
+    m_comments[newIndex].clear();
+    m_breakPoints.reset(newIndex);
+}        
+
+void ReadOnlyMemory::cleanInstructions(const std::set<int> &addresses, CodeWord defaultCodeWord)
+{
+    for (int address: addresses) {
+        m_microcode[address] = defaultCodeWord;
+        m_comments[address].clear();
+        m_breakPoints.reset(address);
+    }
+}
+
+void ReadOnlyMemory::deleteInstructions(const std::set<int> &addresses, CodeWord defaultCodeWord)
+{
+    int oldIndex, newIndex;
+
+    for (oldIndex = 0, newIndex = 0; oldIndex < N_INSTRUCTIONS; oldIndex++) {
+        if (addresses.find(oldIndex) == addresses.end()) {
+            m_microcode[oldIndex] = std::move(m_microcode[newIndex]);
+            m_comments[oldIndex] = std::move(m_comments[newIndex]);
+            m_breakPoints[oldIndex] = m_breakPoints[newIndex];
+
+            newIndex++;
+        }
+    }
+
+    for (; newIndex < N_INSTRUCTIONS; newIndex++) {
+        m_microcode[newIndex] = defaultCodeWord;
+        m_comments[newIndex] = "";
+        m_breakPoints[newIndex] = false;
+    }
+}
+
+void ReadOnlyMemory::replaceInstruction(int address, const Instruction &instruction)
+{
+    m_microcode[address] = instruction.code;
+    m_comments[address] = instruction.comment;
+    m_breakPoints[address] = instruction.breakpoint;
+}
+
+void ReadOnlyMemory::insertInstruction(int address, const Instruction &instruction)
+{
+    for (int i = N_INSTRUCTIONS - 1; i > address; i--) {
+        m_microcode[i] = std::move(m_microcode[i - 1]);
+        m_comments[i] = std::move(m_comments[i - 1]);
+        m_breakPoints[i] = m_breakPoints[i - 1];
+    }
+
+    m_microcode[address] = instruction.code;
+    m_comments[address] = instruction.comment;
+    m_breakPoints[address] = instruction.breakpoint;
+}
+
+void ReadOnlyMemory::replaceInstructions(int address, const std::vector<Instruction> &instructions)
+{
+    for (int i = 0; i < (int)instructions.size() && address + i < N_INSTRUCTIONS; i++) {
+        m_microcode[address + i] = instructions[i].code;
+        m_comments[address + i] = instructions[i].comment;
+        m_breakPoints[address + i] = instructions[i].breakpoint;
+    }
+}
+
+void ReadOnlyMemory::insertInstructions(int address, const std::vector<Instruction> &instructions)
+{
+    int count = (int)instructions.size();
+
+    for (int i = N_INSTRUCTIONS - 1; i >= address + count; i--) {
+        m_microcode[i] = std::move(m_microcode[i - count]);
+        m_comments[i] = std::move(m_comments[i - count]);
+        m_breakPoints[i] = m_breakPoints[i - count];
+    }
+
+    replaceInstructions(address, instructions);
 }

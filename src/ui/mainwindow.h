@@ -28,6 +28,8 @@
 #include "computercodemodel.h"
 #include "computerstatemodel.h"
 #include "devices/computer.h"
+#include "devices/computerrunner.h"
+#include "devices/computerrunnerqtimpl.h"
 #include "computercodeitemdelegate.h"
 #include "inputdialog.h"
 #include "aboutdialog.h"
@@ -57,7 +59,8 @@ protected:
 private:
     Ui::MainWindow *ui;
     ComputerCodeItemDelegate *codeDelegate;
-    Computer *computer;
+    std::unique_ptr<Computer> computer;
+    ComputerRunnerQtImpl *runner;
     ComputerCodeModel *rom;
     ComputerStateModel *deviceStates;
     DeviceCommandTreeModel *deviceCommands;
