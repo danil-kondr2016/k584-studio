@@ -8,7 +8,7 @@ CAUTION: Иконки, представленные в справке, могу�
 [#cmd-new]
 === Команда &laquo;Новый&raquo;
 
-Кнопка: image:images/tools/new.svg[]
+Кнопка: image:images/tools/new.png[]
 
 Горячая клавиша: Ctrl + N
 
@@ -19,7 +19,7 @@ CAUTION: Иконки, представленные в справке, могу�
 [#cmd-open]
 === Команда &laquo;Открыть&raquo;
 
-Кнопка: image:images/tools/open.svg[]
+Кнопка: image:images/tools/open.png[]
 
 Горячая клавиша: Ctrl + O
 
@@ -28,7 +28,7 @@ CAUTION: Иконки, представленные в справке, могу�
 [#cmd-save]
 === Команда &laquo;Сохранить&raquo;
 
-Кнопка: image:images/tools/save.svg[]
+Кнопка: image:images/tools/save.png[]
 
 Горячая клавиша: Ctrl + S
 
@@ -44,7 +44,7 @@ TIP: Если вы сохраняете документ в первый раз,
 [#cmd-exit]
 === Команда &laquo;Выход&raquo;
 
-Кнопка: image:images/tools/quit.svg[]
+Кнопка: image:images/tools/quit.png[]
 
 Завершает работу с программой K584 Studio. Если имеются несохранённые изменения, программа запросит, нужно ли их сохранять.
 
@@ -54,7 +54,7 @@ TIP: Если вы сохраняете документ в первый раз,
 [#cmd-cut]
 === Команда &laquo;Вырезать&raquo;
 
-Кнопка: image:images/tools/cut.svg[]
+Кнопка: image:images/tools/cut.png[]
 
 Горячая клавиша: Ctrl + X
 
@@ -63,7 +63,7 @@ TIP: Если вы сохраняете документ в первый раз,
 [#cmd-copy]
 === Команда &laquo;Копировать&raquo;
 
-Кнопка: image:images/tools/copy.svg[]
+Кнопка: image:images/tools/copy.png[]
 
 Горячая клавиша: Ctrl + C
 
@@ -72,7 +72,7 @@ TIP: Если вы сохраняете документ в первый раз,
 [#cmd-paste]
 === Команда &laquo;Вставить&raquo;
 
-Кнопка: image:images/tools/paste.svg[]
+Кнопка: image:images/tools/paste.png[]
 
 Горячая клавиша: Ctrl + V
 
@@ -83,7 +83,7 @@ CAUTION: Эта команда недоступна, если буфер обм�
 [#cmd-delete]
 === Команда &laquo;Удалить&raquo;
 
-Кнопка: image:images/tools/delete.svg[]
+Кнопка: image:images/tools/delete.png[]
 
 Горячая клавиша: Delete
 
@@ -95,7 +95,7 @@ CAUTION: Эта команда недоступна, если буфер обм�
 [#cmd-start]
 === Команда &laquo;Пуск&raquo;
 
-Кнопка: image:images/tools/start.svg[]
+Кнопка: image:images/tools/start.png[]
 
 Горячая клавиша: F9
 
@@ -105,7 +105,7 @@ CAUTION: Эта команда недоступна, если буфер обм�
 [#cmd-step]
 === Команда &laquo;Шаг&raquo;
 
-Кнопка: image:images/tools/step.svg[]
+Кнопка: image:images/tools/step.png[]
 
 Горячая клавиша: F7
 
@@ -114,7 +114,7 @@ CAUTION: Эта команда недоступна, если буфер обм�
 [#cmd-run-until-cursor]
 === Команда &laquo;Пуск до курсора&raquo;
 
-Кнопка: image:images/tools/run_until_cursor.svg[]
+Кнопка: image:images/tools/run_until_cursor.png[]
 
 Горячая клавиша: F4
 
@@ -124,14 +124,14 @@ CAUTION: Эта команда недоступна, если буфер обм�
 [#cmd-pause]
 === Команда &laquo;Пауза&raquo;
 
-Кнопка: image:images/tools/pause.svg[]
+Кнопка: image:images/tools/pause.png[]
 
 Приостанавливает выполнение программы.
 
 [#cmd-reset]
 === Команда &laquo;Сброс&raquo;
 
-Кнопка: image:images/tools/reset.svg[]
+Кнопка: image:images/tools/reset.png[]
 
 Горячая клавиша: Ctrl + F2
 
@@ -143,7 +143,7 @@ CAUTION: Эта команда недоступна, если буфер обм�
 [#cmd-help]
 === Команда &laquo;Справка&raquo;
 
-Кнопка: image:images/tools/help.svg[]
+Кнопка: image:images/tools/help.png[]
 
 Горячая клавиша: F1
 
@@ -152,7 +152,7 @@ CAUTION: Эта команда недоступна, если буфер обм�
 [#cmd-about]
 === Кнопка &laquo;О программе&raquo;
 
-Кнопка: image:images/tools/about.svg[]
+Кнопка: image:images/tools/about.png[]
 
 Вызывает окно &laquo;О программе&raquo;.
 
