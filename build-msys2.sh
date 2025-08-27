@@ -30,6 +30,7 @@ pacman --needed --noconfirm -S git \
 	$MINGW_PACKAGE_PREFIX-libcbor \
 	$MINGW_PACKAGE_PREFIX-fmt \
 	$MINGW_PACKAGE_PREFIX-asciidoctor \
+	$MINGW_PACKAGE_PREFIX-7zip \
 	|| die Failed to install dependencies
 
 mkdir -p winbuild/K584Studio
