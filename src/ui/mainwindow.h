@@ -37,6 +37,8 @@
 #include <QFuture>
 #include <QClipboard>
 
+#include <QUrl>
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
@@ -70,6 +72,7 @@ private:
     QMenu *contextMenu;
 
     QString currentFile;
+    QUrl helpPath;
 
     QString displayCurrentFileName();
     void enableControlElements(bool enabled=true);
@@ -112,6 +115,7 @@ private slots:
     void microcodeViewContextMenu(QPoint position);
     void selectCodeRows(int start, int count);
 
+    void openHelp();
     void about();
 
     void invalidInstruction(int IP);

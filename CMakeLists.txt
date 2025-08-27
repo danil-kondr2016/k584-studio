@@ -19,3 +19,4 @@ pkg_check_modules(CBOR REQUIRED libcbor)
 find_package(fmt)
 
 add_subdirectory(src)
+add_subdirectory(help)

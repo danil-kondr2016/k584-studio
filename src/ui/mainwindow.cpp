@@ -33,6 +33,8 @@
 #include <QMimeData>
 #include <QStandardPaths>
 
+#include <QDesktopServices>
+
 #include "data/invalidformaterror.h"
 #include "version.h"
 
@@ -98,6 +100,7 @@ MainWindow::MainWindow(QWidget *parent)
     contextMenu->addAction(ui->delete_2);
 
     aboutDialog->setVersionString(K584StudioVersionString);
+    helpPath = QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + QDir::separator() + "share/doc/K584Studio/index.html");
 }
 
 MainWindow::~MainWindow()
@@ -453,6 +456,12 @@ void MainWindow::enablePasteButton(QClipboard::Mode mode)
     }
 
     ui->paste->setEnabled(true);
+}
+
+void MainWindow::openHelp()
+{
+    if (!QDesktopServices::openUrl(helpPath))
+        QMessageBox::critical(this, QString("Ошибка"), QString("Файл справки не найден"));
 }
 
 void MainWindow::about()
