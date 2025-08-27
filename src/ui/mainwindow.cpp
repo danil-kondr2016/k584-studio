@@ -117,16 +117,16 @@ void MainWindow::initHelpPath()
         appDirInfo = QFileInfo(appDirInfo.absolutePath());
     }
 
-    if (appDirInfo.exists("share/doc/K584Studio/index.html")) {
+    if (QFileInfo::exists(appDirInfo.absoluteFilePath() + "/share/doc/K584Studio/index.html")) {
         helpPath = QUrl::fromLocalFile(appDirInfo.absoluteFilePath() + "/share/doc/K584Studio/index.html");
     }
-    else if (appDirInfo.exists("doc/K584Studio/index.html")) {
+    else if (appDirInfo.exists(appDirInfo.absoluteFilePath() + "/doc/K584Studio/index.html")) {
         helpPath = QUrl::fromLocalFile(appDirInfo.absoluteFilePath() + "/doc/K584Studio/index.html");
     }
-    else if (appDirInfo.exists("doc/index.html")) {
+    else if (appDirInfo.exists(appDirInfo.absoluteFilePath() + "/doc/index.html")) {
         helpPath = QUrl::fromLocalFile(appDirInfo.absoluteFilePath() + "/doc/index.html");
     }
-    else if (appDirInfo.exists("help/index.html")) {
+    else if (appDirInfo.exists(appDirInfo.absoluteFilePath() + "/help/index.html")) {
         helpPath = QUrl::fromLocalFile(appDirInfo.absoluteFilePath() + "/help/index.html");
     }
     else {
