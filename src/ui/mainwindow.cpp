@@ -34,6 +34,7 @@
 #include <QStandardPaths>
 
 #include <QDesktopServices>
+#include <QLibraryInfo>
 
 #include "data/invalidformaterror.h"
 #include "version.h"
@@ -100,7 +101,7 @@ MainWindow::MainWindow(QWidget *parent)
     contextMenu->addAction(ui->delete_2);
 
     aboutDialog->setVersionString(K584StudioVersionString);
-    helpPath = QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + QDir::separator() + "share/doc/K584Studio/index.html");
+    helpPath = QUrl::fromLocalFile(QLibraryInfo::path(QLibraryInfo::PrefixPath) + QDir::separator() + "share/doc/K584Studio/index.html");
 }
 
 MainWindow::~MainWindow()
