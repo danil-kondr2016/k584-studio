@@ -29,7 +29,7 @@
 #define K584_STUDIO_VERSION_PATCH 0
 
 #define K584_STUDIO_PRERELEASE_STAGE beta
-#define K584_STUDIO_PRERELEASE_INDEX 14
+#define K584_STUDIO_PRERELEASE_INDEX 15
 
 #define ____STR(x) #x
 #define ___STR(x) ____STR(x)
