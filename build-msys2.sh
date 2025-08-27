@@ -22,6 +22,7 @@ pacman --needed --noconfirm -S git \
 	$MINGW_PACKAGE_PREFIX-qt6-{tools,translations} \
 	$MINGW_PACKAGE_PREFIX-libcbor \
 	$MINGW_PACKAGE_PREFIX-fmt \
+	$MINGW_PACKAGE_PREFIX-asciidoctor \
 	|| die Failed to install dependencies
 
 mkdir -p winbuild/package
@@ -33,6 +34,7 @@ cmake -S . -B winbuild \
 	|| die Failed to configure
 
 cmake --build winbuild || die Failed to build
+cmake --build winbuild -t docs || die Failed to build
 
 cmake --install winbuild || die Failed to deploy
 
