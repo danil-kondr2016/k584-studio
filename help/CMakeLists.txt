@@ -33,7 +33,7 @@ if (BUILD_HELP)
         DEPENDS ${DOC_FILES}
     )
 
-    add_custom_target(docs
+    add_custom_target(docs ALL
         DEPENDS ${DOC_OUTPUT_DIR}/index.html
             ${DOC_IMAGES}
         COMMENT "Documentation target"
