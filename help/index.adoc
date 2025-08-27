@@ -2,6 +2,8 @@
 :doctype: book
 :table-caption: Таблица
 :figure-caption: Рисунок
+:toc:
+:toc-title: Содержание
 
 include::about.adoc[]
 
