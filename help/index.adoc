@@ -4,6 +4,8 @@
 :figure-caption: Рисунок
 :toc:
 :toc-title: Содержание
+:icons: image
+:icontype: svg
 
 == О программе
 
@@ -39,6 +41,8 @@ K584 Studio является открытой и свободной програ
 https://gitflic.ru/project/danila-kondr/k584-studio или по электронной почте:
 dan.kondratenko2013@ya.ru.
 
+IMPORTANT: В настоящее время программа находится в стадии активной разработки.
+
 include::k584vm1.adoc[]
 
 include::k584vu1.adoc[]
@@ -50,3 +54,5 @@ include::logicmux.adoc[]
 include::user_interface.adoc[]
 
 include::how_to_use.adoc[]
+
+include::commands.adoc[]
