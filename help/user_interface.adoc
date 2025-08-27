@@ -4,59 +4,60 @@
 
 image::images/main_window.png[Главное окно]
 
-1. Меню &laquo;Файл&raquo;
+1. xref:commands.adoc#menu-file[Меню &laquo;Файл&raquo;]
 
-2. Меню &laquo;Правка&raquo;
+2. xref:commands.adoc#menu-edit[Меню &laquo;Правка&raquo;]
 
-3. Меню &laquo;Отладка&raquo;
+3. xref:commands.adoc#menu-debug[Меню &laquo;Отладка&raquo;]
 
-4. Меню &laquo;Справка&raquo;
+4. xref:commands.adoc#menu-help[Меню &laquo;Справка&raquo;]
 
-5. Панель инструментов
+5. <<toolbar>>
 
-6. Окно редактирования микрокода
+6. <<microcode-edit>>
 
-7. Панель состояния микрокомпьютера
+7. <<state-panel>>
 
-8. Панель системы микрокоманд устройств микрокомпьютера
+8. <<microcommands-panel>>
 
-9. Панель для указателя текущей инструкции и точек останова
+9. <<leftside-panel>>
 
 10. Галочка для установки флага
 
 11. Мнемокод инструкции
 
+[#toolbar]
 == Панель инструментов
 
 image::images/toolbar.png[Панель инструментов]
 
-1. Кнопка &laquo;Создать&raquo;
+1. <<cmd-new,Кнопка &laquo;Новый файл&raquo;>>
 
-2. Кнопка &laquo;Открыть&raquo;
+2. <<cmd-open,Кнопка &laquo;Открыть&raquo;>>
 
-3. Кнопка &laquo;Сохранить&raquo;
+3. <<cmd-save,Кнопка &laquo;Сохранить&raquo;>>
 
-4. Кнопка &laquo;Выход&raquo;
+4. <<cmd-exit,Кнопка &laquo;Выход&raquo;>>
 
-5. Кнопка &laquo;Вырезать&raquo;
+5. <<cmd-cut,Кнопка &laquo;Вырезать&raquo;>>
 
-6. Кнопка &laquo;Копировать&raquo;
+6. <<cmd-copy,Кнопка &laquo;Копировать&raquo;>>
 
-7. Кнопка &laquo;Вставить&raquo;
+7. <<cmd-paste,Кнопка &laquo;Вставить&raquo;>>
 
-8. Кнопка &laquo;Удалить&raquo;
+8. <<cmd-delete,Кнопка &laquo;Удалить&raquo;>>
 
-9. Кнопка &laquo;Пуск&raquo;
+9. <<cmd-start,Кнопка &laquo;Пуск&raquo;>>
 
-10. Кнопка &laquo;Шаг&raquo;
+10. <<cmd-step,Кнопка &laquo;Шаг&raquo;>>
 
-11. Кнопка &laquo;Пуск до курсора&raquo;
+11. <<cmd-run-until-cursor,Кнопка &laquo;Пуск до курсора&raquo;>>
 
-12. Кнопка &laquo;Пауза&raquo;
+12. <<cmd-pause,Кнопка &laquo;Пауза&raquo;>>
 
-13. Кнопка &laquo;Сброс&raquo;
+13. <<cmd-reset,Кнопка &laquo;Сброс&raquo;>>
 
-14. Кнопка &laquo;О программе&raquo;
+14. <<cmd-about,Кнопка &laquo;О программе&raquo;>>
 
 [#microcode-edit]
 == Окно редактирования микрокода
@@ -106,6 +107,7 @@ WARNING: Комментарии не обрабатываются K584 Studio и
 приёмопередатчиков, блоком микропроцессоров, блоком микропрограммного управления,
 мультиплексором логических условий.
 
+[#leftside-panel]
 == Панель для указателя текущей инструкции и точек останова
 
 Панель для указателя текущей инструкции и точек останова отображает текущую
