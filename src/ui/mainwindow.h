@@ -81,6 +81,8 @@ private:
     QString defaultPath();
     QString getSaveFileName();
 
+    void initHelpPath();
+
 private slots:
     void singleStep();
     void startExecution();
