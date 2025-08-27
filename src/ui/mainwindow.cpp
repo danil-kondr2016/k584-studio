@@ -101,12 +101,39 @@ MainWindow::MainWindow(QWidget *parent)
     contextMenu->addAction(ui->delete_2);
 
     aboutDialog->setVersionString(K584StudioVersionString);
-    helpPath = QUrl::fromLocalFile(QLibraryInfo::path(QLibraryInfo::PrefixPath) + QDir::separator() + "share/doc/K584Studio/index.html");
+    initHelpPath();
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::initHelpPath()
+{
+    QFileInfo appDirInfo(QCoreApplication::applicationDirPath());
+
+    if (appDirInfo.fileName() == "bin") {
+        appDirInfo = QFileInfo(appDirInfo.absolutePath());
+    }
+
+    if (appDirInfo.exists("share/doc/K584Studio/index.html")) {
+        helpPath = QUrl::fromLocalFile(appDirInfo.absoluteFilePath() + "/share/doc/K584Studio/index.html");
+    }
+    else if (appDirInfo.exists("doc/K584Studio/index.html")) {
+        helpPath = QUrl::fromLocalFile(appDirInfo.absoluteFilePath() + "/doc/K584Studio/index.html");
+    }
+    else if (appDirInfo.exists("doc/index.html")) {
+        helpPath = QUrl::fromLocalFile(appDirInfo.absoluteFilePath() + "/doc/index.html");
+    }
+    else if (appDirInfo.exists("help/index.html")) {
+        helpPath = QUrl::fromLocalFile(appDirInfo.absoluteFilePath() + "/help/index.html");
+    }
+    else {
+        helpPath = QUrl();
+    }
+
+    qDebug() << helpPath;
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
@@ -461,8 +488,10 @@ void MainWindow::enablePasteButton(QClipboard::Mode mode)
 
 void MainWindow::openHelp()
 {
-    if (!QDesktopServices::openUrl(helpPath))
+    if (!helpPath.isValid())
         QMessageBox::critical(this, QString("Ошибка"), QString("Файл справки не найден"));
+
+    QDesktopServices::openUrl(helpPath);
 }
 
 void MainWindow::about()
