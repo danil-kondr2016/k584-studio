@@ -8,6 +8,13 @@ function die {
 	exit -1
 }
 
+function get_version {
+	cpp -E - << EOF | grep '^@' | sed 's/\" \"//g; s/^@ \"//; s/\"$//'
+#include "src/version.h"
+@ K584_STUDIO_VERSION_STRING
+EOF
+}
+
 MINGW_PACKAGE_PREFIX=
 case "$MSYSTEM" in
 	MINGW64) MINGW_PACKAGE_PREFIX=mingw-w64-x86_64;;
@@ -25,10 +32,10 @@ pacman --needed --noconfirm -S git \
 	$MINGW_PACKAGE_PREFIX-asciidoctor \
 	|| die Failed to install dependencies
 
-mkdir -p winbuild/package
+mkdir -p winbuild/K584Studio
 
 cmake -S . -B winbuild \
-	-DCMAKE_INSTALL_PREFIX="$(pwd)/winbuild/package" \
+	-DCMAKE_INSTALL_PREFIX="$(pwd)/winbuild/K584Studio" \
 	-DCMAKE_BUILD_TYPE=Release \
 	-GNinja \
 	|| die Failed to configure
@@ -40,13 +47,17 @@ cmake --install winbuild || die Failed to deploy
 
 MINGW_BIN_REGEXP="/$(echo "$MSYSTEM_PREFIX/bin" | sed 's_/_\\/_g')/"
 
-find winbuild/package -name '*.dll' -or -name '*.exe' \
+find winbuild/K584Studio -name '*.dll' -or -name '*.exe' \
 	| xargs ldd \
 	| awk "(\$3 ~ $MINGW_BIN_REGEXP) { print \$3 }" \
 	| sort -u \
-	| xargs -I"{}" cp -uv "{}" winbuild/package/bin
+	| xargs -I"{}" cp -uv "{}" winbuild/K584Studio/bin
 
 QT6_TRANSLATIONS=`qmake6 -query | grep QT_INSTALL_TRANSLATIONS | cut -d':' -f2-`
 
-cp -uv $QT6_TRANSLATIONS/qtbase_ru.qm winbuild/package/translations
+cp -uv $QT6_TRANSLATIONS/qtbase_ru.qm winbuild/K584Studio/translations
 
+DISTR_NAME="K584Studio-v$(get_version).7z"
+pushd winbuild
+7z -y a "../$DISTR_NAME" K584Studio
+popd
