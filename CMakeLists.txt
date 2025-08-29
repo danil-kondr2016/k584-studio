@@ -4,6 +4,13 @@ project(K584Studio VERSION 1.0 LANGUAGES CXX)
 
 add_compile_options ("-Wall" "-Wextra")
 
+configure_file(
+  src/version.h.in
+  ${CMAKE_CURRENT_BINARY_DIR}/version.h
+  @ONLY
+)
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
+
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
