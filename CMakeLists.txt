@@ -1,8 +1,17 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(K584Studio VERSION 1.0 LANGUAGES CXX)
+project(K584Studio VERSION 1.0.0 LANGUAGES CXX)
 
 add_compile_options ("-Wall" "-Wextra")
+
+
+set(PROJECT_FULL_VERSION "${PROJECT_VERSION}-beta.18")
+configure_file(
+  src/version.h.in
+  ${CMAKE_CURRENT_BINARY_DIR}/version.h
+  @ONLY
+)
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
