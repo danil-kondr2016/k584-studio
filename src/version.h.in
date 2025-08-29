@@ -24,7 +24,7 @@
 #include <QString>
 #endif
 
-#define K584_STUDIO_VERSION_STRING "@PROJECT_VERSION@"
+#define K584_STUDIO_VERSION_STRING "@PROJECT_FULL_VERSION@"
 
 #ifdef __cplusplus
 const QString K584StudioVersionString(K584_STUDIO_VERSION_STRING);
