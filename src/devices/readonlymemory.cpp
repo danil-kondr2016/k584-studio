@@ -21,6 +21,8 @@
 
 #include <stdexcept>
 
+using ObjID = ObjectID::ObjectID;
+
 CodeWord ReadOnlyMemory::microcodeWord(int address) const
 {
     return m_microcode[address];
@@ -78,6 +80,39 @@ int ReadOnlyMemory::commentedWordsCount() const
 int ReadOnlyMemory::breakpointsCount() const
 {
     return m_breakPoints.count();
+}
+
+CodeWord ReadOnlyMemory::opcode(int address, FullMicrocodeWordDecoder *decoder, ObjID id) const
+{
+    auto values = decoder->decodeValues(m_microcode[address]);
+    return values.at(id);
+}
+
+CodeWord ReadOnlyMemory::opcode(int address, FullMicrocodeWordDecoder *decoder, ObjID id, int subfield) const
+{
+    auto dec = decoder->field(id).lock();
+    auto values = decoder->decodeValues(m_microcode[address]);
+    auto subValues = dec->fieldValues(values.at(id));
+
+    return subValues.at(subfield);
+}
+
+void ReadOnlyMemory::setOpcode(int address, FullMicrocodeWordDecoder *decoder, ObjID id, CodeWord word)
+{
+    auto values = decoder->decodeValues(m_microcode[address]);
+    values[id] = word;
+    m_microcode[address] = decoder->value(values);
+}
+
+void ReadOnlyMemory::setOpcode(int address, FullMicrocodeWordDecoder *decoder, ObjID id, int subfield, CodeWord word)
+{
+    auto dec = decoder->field(id).lock();
+    auto values = decoder->decodeValues(m_microcode[address]);
+    auto subValues = dec->fieldValues(values.at(id));
+
+    subValues[subfield] = word;
+    values[id] = dec->value(subValues);
+    m_microcode[address] = decoder->value(values);
 }
 
 void ReadOnlyMemory::cleanInstruction(int address, CodeWord defaultCodeWord)

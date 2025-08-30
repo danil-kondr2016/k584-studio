@@ -27,12 +27,17 @@
 #include <vector>
 
 #include "codeword.h"
+#include "fullmicrocodeworddecoder.h"
+#include "objectid.h"
+
 #include "data/instruction.h"
 
 const int N_INSTRUCTIONS = 1024;
 
 class ReadOnlyMemory
 {
+    using ObjID = ObjectID::ObjectID;
+    
     std::array<CodeWord, N_INSTRUCTIONS> m_microcode;
     std::array<std::string, N_INSTRUCTIONS> m_comments;
     std::bitset<N_INSTRUCTIONS> m_breakPoints;
@@ -48,6 +53,11 @@ public:
     void setComment(int address, std::string comment);
     void setBreakpoint(int address, bool breakpoint=true);
     void clearCode(CodeWord defaultCodeWord);
+
+    CodeWord opcode(int address, FullMicrocodeWordDecoder *decoder, ObjID id) const;
+    CodeWord opcode(int address, FullMicrocodeWordDecoder *decoder, ObjID id, int subfield) const;
+    void setOpcode(int address, FullMicrocodeWordDecoder *decoder, ObjID id, CodeWord word);
+    void setOpcode(int address, FullMicrocodeWordDecoder *decoder, ObjID id, int subfield, CodeWord word);
 
     void cleanInstruction(int address, CodeWord defaultCodeWord);
     void deleteInstruction(int address, CodeWord defaultCodeWord);

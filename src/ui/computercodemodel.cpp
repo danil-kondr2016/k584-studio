@@ -238,22 +238,14 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
 
     ObjectID::ObjectID device = m_microcodeFields[pos].field;
     int subDevice = m_microcodeFields[pos].subField;
-
-    CodeWord codeWord = m_ROM->microcodeWord(index.row());
-    std::map<ObjectID::ObjectID, CodeWord> codeValues = m_Decoder->decodeValues(codeWord);
     std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
-    std::vector<CodeWord> fieldValues = dec->fieldValues(codeValues[device]);
 
     if (role == Qt::CheckStateRole && dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean) {
-        fieldValues[subDevice] = (value == Qt::Checked) ? 1 : 0;
+        m_ROM->setOpcode(index.row(), m_Decoder, device, subDevice, (value == Qt::Checked) ? 1 : 0);
     }
     else {
-        fieldValues[subDevice] = value.toULongLong();
+        m_ROM->setOpcode(index.row(), m_Decoder, device, subDevice, value.toULongLong());
     }
-
-    codeValues[device] = dec->value(fieldValues);
-    codeWord = m_Decoder->value(codeValues);
-    m_ROM->setMicrocodeWord(index.row(), codeWord);
 
     emit dataChanged(index, index);
     return true;
@@ -337,16 +329,7 @@ void ComputerCodeModel::onExecutionTerminated()
 
 void ComputerCodeModel::setOpcode(int address, ObjectID::ObjectID objectId, CodeWord opcode)
 {
-    CodeWord codeWord = m_ROM->microcodeWord(address);
-    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(objectId).lock();
-    std::map<ObjectID::ObjectID, CodeWord> codeValues = m_Decoder->decodeValues(codeWord);
-
-    std::vector<CodeWord> fieldValues = dec->fieldValues(codeValues[objectId]);
-    fieldValues[dec->mainField()] = opcode;
-    codeValues[objectId] = dec->value(fieldValues);
-    codeWord = m_Decoder->value(codeValues);
-    m_ROM->setMicrocodeWord(address, codeWord);
-
+    m_ROM->setOpcode(address, m_Decoder, objectId, opcode);
     emit dataChanged(this->index(address, 0, QModelIndex()), this->index(address, columnCount(QModelIndex())-1, QModelIndex()));
 }
 
