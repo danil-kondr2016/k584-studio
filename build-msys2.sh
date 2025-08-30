@@ -10,7 +10,7 @@ function die {
 
 function get_version {
 	cpp -E - << EOF | grep '^@' | sed 's/\" \"//g; s/^@ \"//; s/\"$//'
-#include "src/version.h"
+#include "winbuild/src/version.h"
 @ K584_STUDIO_VERSION_STRING
 EOF
 }

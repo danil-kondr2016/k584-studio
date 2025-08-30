@@ -56,6 +56,13 @@ set(PROJECT_SOURCES
         data/instruction.h
 )
 
+configure_file(
+  version.h.in
+  ${CMAKE_CURRENT_BINARY_DIR}/version.h
+  @ONLY
+)
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
+
 if (WIN32)
     list(APPEND PROJECT_SOURCES windows.rc)
 endif()
