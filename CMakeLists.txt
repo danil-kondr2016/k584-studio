@@ -5,7 +5,7 @@ project(K584Studio VERSION 1.0.0 LANGUAGES CXX)
 add_compile_options ("-Wall" "-Wextra")
 
 
-set(PROJECT_FULL_VERSION "${PROJECT_VERSION}-beta.18")
+set(PROJECT_FULL_VERSION "${PROJECT_VERSION}-beta.19")
 configure_file(
   src/version.h.in
   ${CMAKE_CURRENT_BINARY_DIR}/version.h
