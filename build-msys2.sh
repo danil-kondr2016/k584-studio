@@ -42,7 +42,6 @@ cmake -S . -B winbuild \
 	|| die Failed to configure
 
 cmake --build winbuild || die Failed to build
-cmake --build winbuild -t docs || die Failed to build
 
 cmake --install winbuild || die Failed to deploy
 
