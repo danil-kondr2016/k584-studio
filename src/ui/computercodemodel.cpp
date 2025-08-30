@@ -44,12 +44,6 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *r
     connect(m_Runner, &ComputerRunnerQtImpl::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
     connect(m_Runner, &ComputerRunnerQtImpl::stateChanged, this, &ComputerCodeModel::onExecutionTerminated);
     connect(this, &ComputerCodeModel::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
-    for (int i = 0; i < m_Decoder->fieldCount(); i++) {
-        std::shared_ptr<CommandDecoder> field = m_Decoder->fieldAt(i).lock();
-        for (int j = 0; j < field->fieldCount(); j++) {
-            m_microcodeFields.append(MicrocodeField{field->objectId(), j});
-        }
-    }
 }
 
 QModelIndex ComputerCodeModel::index(int row, int column, const QModelIndex &) const
@@ -75,7 +69,7 @@ int ComputerCodeModel::columnCount(const QModelIndex &parent) const
     if (parent.isValid())
         return 0;
 
-    return 3 + m_microcodeFields.size();
+    return 3 + m_Decoder->subfieldCount();
 }
 
 QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
@@ -132,24 +126,21 @@ QVariant ComputerCodeModel::data(const QModelIndex &index, int role) const
             return QVariant();
     }
 
-    CodeWord codeWord = m_ROM->microcodeWord(index.row());
-    std::map<ObjectID::ObjectID, CodeWord> codeValues = m_Decoder->decodeValues(codeWord);
     int pos = index.column() - 2;
+    FullMicrocodeWordDecoder::Subfield sf = m_Decoder->subfieldAt(pos);
+    ObjectID::ObjectID device = sf.objectId;
+    int subDevice = sf.subfield;
+    CodeWord value = m_ROM->opcode(index.row(), m_Decoder, device, subDevice);
 
-    ObjectID::ObjectID device = m_microcodeFields[pos].field;
-    int subDevice = m_microcodeFields[pos].subField;
-
-    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
-    std::vector<CodeWord> fieldValues = dec->fieldValues(codeValues[device]);
     if (role == Qt::CheckStateRole) {
-        if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
-            return fieldValues[subDevice] ? Qt::Checked : Qt::Unchecked;
+        if (sf.type == CommandDecoder::FieldType::Boolean)
+            return value ? Qt::Checked : Qt::Unchecked;
         else
             return QVariant();
     }
 
-    if (dec->fieldType(subDevice) != CommandDecoder::FieldType::Boolean)
-        return QString::fromStdString(dec->fieldRepresentation(subDevice, fieldValues[subDevice]));
+    if (sf.type != CommandDecoder::FieldType::Boolean)
+        return QString::fromStdString(m_Decoder->field(device).lock()->fieldRepresentation(subDevice, value));
     else
         return QVariant();
 }
@@ -174,16 +165,12 @@ QVariant ComputerCodeModel::headerData(int section, Qt::Orientation orientation,
     if (section == columnCount(QModelIndex())-1)
         return QString("Комментарий");
 
-    if (m_microcodeFields.size() > 0) {
+    if (m_Decoder->subfieldCount() > 0) {
         int pos = section - 2;
-        if (pos >= m_microcodeFields.size())
+        if (pos >= m_Decoder->subfieldCount())
             return QVariant();
 
-        ObjectID::ObjectID device = m_microcodeFields[pos].field;
-        int subDevice = m_microcodeFields[pos].subField;
-
-        std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
-        return QString::fromStdString(dec->fieldName(subDevice));
+        return QString::fromStdString(m_Decoder->subfieldTitle(pos));
     }
 
     return QVariant();
@@ -198,16 +185,14 @@ Qt::ItemFlags ComputerCodeModel::flags(const QModelIndex &index) const
     int pos = index.column() - 2;
     if (pos < 0)
         return flags;
-    if (pos == m_microcodeFields.size())
+    if (pos >= m_Decoder->subfieldCount())
         return flags;
 
-    ObjectID::ObjectID device = m_microcodeFields[pos].field;
-    int subDevice = m_microcodeFields[pos].subField;
+    FullMicrocodeWordDecoder::Subfield sf = m_Decoder->subfieldAt(pos);
 
-    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
-    if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean)
+    if (sf.type == CommandDecoder::FieldType::Boolean)
         flags |= Qt::ItemIsUserCheckable;
-    else if (dec->fieldType(subDevice) == CommandDecoder::FieldType::Numeric)
+    else if (sf.type == CommandDecoder::FieldType::Numeric)
         flags |= Qt::ItemIsEditable;
 
     flags |= Qt::ItemIsDropEnabled;
@@ -236,11 +221,11 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
     if (pos < 0)
         return false;
 
-    ObjectID::ObjectID device = m_microcodeFields[pos].field;
-    int subDevice = m_microcodeFields[pos].subField;
-    std::shared_ptr<CommandDecoder> dec = m_Decoder->field(device).lock();
+    FullMicrocodeWordDecoder::Subfield sf = m_Decoder->subfieldAt(pos);
+    ObjectID::ObjectID device = sf.objectId;
+    int subDevice = sf.subfield;
 
-    if (role == Qt::CheckStateRole && dec->fieldType(subDevice) == CommandDecoder::FieldType::Boolean) {
+    if (role == Qt::CheckStateRole && sf.type == CommandDecoder::FieldType::Boolean) {
         m_ROM->setOpcode(index.row(), m_Decoder, device, subDevice, (value == Qt::Checked) ? 1 : 0);
     }
     else {

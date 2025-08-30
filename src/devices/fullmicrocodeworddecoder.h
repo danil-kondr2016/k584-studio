@@ -42,6 +42,17 @@ class FullMicrocodeWordDecoder
     std::map<ObjID, PackingDescriptor> m_packingDescriptors;
     std::map<ObjID, std::shared_ptr<CommandDecoder>> m_deviceCommandDecoders;
 public:
+    struct Subfield {
+        ObjID objectId;
+        int subfield;
+        CommandDecoder::FieldType type;  
+    };
+
+private:
+    std::vector<Subfield> m_subfields;
+    std::vector<std::string> m_subfieldTitles;
+    
+public:
     int width() const {
         int result = 0;
         for (std::pair<ObjID, std::shared_ptr<CommandDecoder>> field: m_deviceCommandDecoders)
@@ -78,6 +89,18 @@ public:
         return m_commandDecoderPositions.at(objectId);
     }
 
+    int subfieldCount() const {
+        return m_subfields.size();
+    }
+
+    const Subfield &subfieldAt(int index) const {
+        return m_subfields.at(index);
+    }
+
+    std::string subfieldTitle(int index) const {
+        return m_subfieldTitles[index];
+    }
+
     void addField(std::shared_ptr<CommandDecoder> field) {
         if (width() + field->width() > CODEWORD_WIDTH)
             throw std::runtime_error("command word width will exceed 64 bits");
@@ -94,6 +117,11 @@ public:
         m_commandDecoderPositions[field->objectId()] = count;
         m_commandDecoderIds.push_back(field->objectId());
         m_deviceCommandDecoders[field->objectId()] = field;
+
+        for (int i = 0; i < field->fieldCount(); i++) {
+            m_subfields.push_back(Subfield{field->objectId(), i, field->fieldType(i)});
+            m_subfieldTitles.push_back(field->fieldName(i));
+        }
     }
 
     void addFields(std::vector<std::shared_ptr<CommandDecoder>> fields) {

@@ -40,18 +40,11 @@ class ComputerCodeModel : public QAbstractItemModel
 {
     Q_OBJECT
 
-    struct MicrocodeField {
-        ObjectID::ObjectID field;
-        int subField;
-    };
-
     Computer *m_Computer;
     ComputerRunnerQtImpl *m_Runner;
     ReadOnlyMemory *m_ROM;
     FullMicrocodeWordDecoder *m_Decoder;
     std::unique_ptr<K584DataAdapter> m_DataAdapter;
-
-    QVector<MicrocodeField> m_microcodeFields;
 
     bool m_insertMode;
 public:
