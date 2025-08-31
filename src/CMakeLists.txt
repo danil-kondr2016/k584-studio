@@ -116,12 +116,16 @@ install(SCRIPT ${deploy_script}
     COMPONENT k584app
 )
 install(CODE "
+block(SCOPE_FOR VARIABLES)
     list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_SOURCE_DIR}/cmake\")
+    set(CMAKE_C_COMPILER \"${CMAKE_C_COMPILER}\")
+    set(CMAKE_CXX_COMPILER \"${CMAKE_CXX_COMPILER}\")
     include(ExtractDependencies)
     find_all_dependencies(k584_dep)
     if(k584_dep)
-        file(INSTALL $\{k584_dep} DESTINATION ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR})
+        file(INSTALL $\{k584_dep} DESTINATION ${CMAKE_INSTALL_FULL_BINDIR})
     endif()
+endblock()
 "
     COMPONENT k584app
 )
