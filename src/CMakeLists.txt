@@ -99,31 +99,38 @@ install(TARGETS K584Studio
     COMPONENT k584app
 )
 
-if(${QT_VERSION} VERSION_LESS 6.5.0)
-qt_generate_deploy_app_script(
-    TARGET K584Studio
-    FILENAME_VARIABLE deploy_script
-    NO_UNSUPPORTED_PLATFORM_ERROR
-)
+if(APPLE)
+    set(executable_path "$<TARGET_FILE_NAME:K584Studio>.app")
+else()
+    set(executable_path "$\\{QT_DEPLOY_BIN_DIR}/$<TARGET_FILE_NAME:K584Studio>")
+endif()
+
+if(${QT_VERSION} VERSION_GREATER_EQUAL 6.5.0)
+    qt_generate_deploy_app_script(
+        TARGET K584Studio
+        OUTPUT_SCRIPT deploy_script
+        NO_UNSUPPORTED_PLATFORM_ERROR
+    )
 elseif(${QT_VERSION} VERSION_GREATER_EQUAL 6.3.0})
-qt_generate_deploy_app_script(
-    TARGET K584Studio
-    OUTPUT_SCRIPT deploy_script
-    NO_UNSUPPORTED_PLATFORM_ERROR
-)
+    qt_generate_deploy_app_script(
+        TARGET K584Studio
+        FILENAME_VARIABLE deploy_script
+    )
 endif()
 install(SCRIPT ${deploy_script}
     COMPONENT k584app
 )
 install(CODE "
 block(SCOPE_FOR VARIABLES)
+	#    file(INSTALL \"${QT6_INSTALL_PREFIX}/${QT6_INSTALL_TRANSLATIONS}/qtbase_ru.qm\"
+	#        DESTINATION \"$\{QT_DEPLOY_PREFIX}/$\{QT_DEPLOY_TRANSLATIONS_DIR}\")
     list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_SOURCE_DIR}/cmake\")
     set(CMAKE_C_COMPILER \"${CMAKE_C_COMPILER}\")
     set(CMAKE_CXX_COMPILER \"${CMAKE_CXX_COMPILER}\")
     include(ExtractDependencies)
     find_all_dependencies(k584_dep)
     if(k584_dep)
-        file(INSTALL $\{k584_dep} DESTINATION \"${CMAKE_INSTALL_FULL_BINDIR}\")
+        file(INSTALL $\{k584_dep} DESTINATION \"$\{QT_DEPLOY_PREFIX}/$\{QT_DEPLOY_BIN_DIR}\")
     endif()
 endblock()
 "
