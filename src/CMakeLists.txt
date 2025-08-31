@@ -123,7 +123,7 @@ block(SCOPE_FOR VARIABLES)
     include(ExtractDependencies)
     find_all_dependencies(k584_dep)
     if(k584_dep)
-        file(INSTALL $\{k584_dep} DESTINATION ${CMAKE_INSTALL_FULL_BINDIR})
+        file(INSTALL $\{k584_dep} DESTINATION \"${CMAKE_INSTALL_FULL_BINDIR}\")
     endif()
 endblock()
 "
