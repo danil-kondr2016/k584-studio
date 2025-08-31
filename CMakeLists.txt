@@ -2,8 +2,9 @@ cmake_minimum_required(VERSION 3.16)
 
 project(K584Studio VERSION 1.0.0 LANGUAGES CXX)
 
-add_compile_options ("-Wall" "-Wextra")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+add_compile_options ("-Wall" "-Wextra")
 
 set(PROJECT_FULL_VERSION "${PROJECT_VERSION}-beta.19")
 
