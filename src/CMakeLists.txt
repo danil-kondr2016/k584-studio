@@ -96,6 +96,7 @@ install(TARGETS K584Studio
     BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    COMPONENT k584app
 )
 
 if(${QT_VERSION} VERSION_LESS 6.5.0)
@@ -111,6 +112,8 @@ qt_generate_deploy_app_script(
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
 endif()
-install(SCRIPT ${deploy_script})
+install(SCRIPT ${deploy_script}
+    COMPONENT k584app
+)
 
 qt_finalize_executable(K584Studio)
