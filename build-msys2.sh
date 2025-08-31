@@ -45,14 +45,6 @@ cmake --build winbuild || die Failed to build
 
 cmake --install winbuild || die Failed to deploy
 
-MINGW_BIN_REGEXP="/$(echo "$MSYSTEM_PREFIX/bin" | sed 's_/_\\/_g')/"
-
-find winbuild/K584Studio -name '*.dll' -or -name '*.exe' \
-	| xargs ldd \
-	| awk "(\$3 ~ $MINGW_BIN_REGEXP) { print \$3 }" \
-	| sort -u \
-	| xargs -I"{}" cp -uv "{}" winbuild/K584Studio/bin
-
 QT6_TRANSLATIONS=`qmake6 -query | grep QT_INSTALL_TRANSLATIONS | cut -d':' -f2-`
 
 cp -uv $QT6_TRANSLATIONS/qtbase_ru.qm winbuild/K584Studio/translations

@@ -115,5 +115,15 @@ endif()
 install(SCRIPT ${deploy_script}
     COMPONENT k584app
 )
+install(CODE "
+    list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_SOURCE_DIR}/cmake\")
+    include(ExtractDependencies)
+    find_all_dependencies(k584_dep)
+    if(k584_dep)
+        file(INSTALL $\{k584_dep} DESTINATION ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR})
+    endif()
+"
+    COMPONENT k584app
+)
 
 qt_finalize_executable(K584Studio)
