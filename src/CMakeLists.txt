@@ -105,6 +105,7 @@ else()
     set(executable_path "$\\{QT_DEPLOY_BIN_DIR}/$<TARGET_FILE_NAME:K584Studio>")
 endif()
 
+if(WIN32)
 if(${QT_VERSION} VERSION_GREATER_EQUAL 6.5.0)
     qt_generate_deploy_app_script(
         TARGET K584Studio
@@ -136,5 +137,23 @@ endblock()
 "
     COMPONENT k584app
 )
+elseif(LINUX)
+cmake_host_system_information(RESULT distro_id QUERY DISTRIB_ID)
+if(${distro_id} STREQUAL "ubuntu")
+    set(distro_id "debian")
+endif()
+if(${distro_id} STREQUAL "mint")
+    set(distro_id "debian")
+endif()
+if(${distro_id} STREQUAL "debian")
+    set(CPACK_GENERATOR DEB STGZ TGZ TZ PARENT_SCOPE)
+    set(CPACK_DEB_COMPONENT_INSTALL ON PARENT_SCOPE)
+    set(CPACK_DEBIAN_K584APP_PACKAGE_NAME "k584-studio" PARENT_SCOPE)
+    set(CPACK_DEBIAN_K584HELP_PACKAGE_NAME "k584-studio-doc" PARENT_SCOPE)
+    set(CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS "libqt6core6t64 (>= 6.4.0), libqt6gui6 (>= 6.4.0), libqt6svg6 (>= 6.4.0), libqt6widgets6 (>= 6.4.0)" PARENT_SCOPE)
+    set(CPACK_DEBIAN_K584APP_FILE_NAME DEB-DEFAULT PARENT_SCOPE)
+    set(CPACK_DEBIAN_K584HELP_FILE_NAME DEB-DEFAULT PARENT_SCOPE)
+endif()
+endif()
 
 qt_finalize_executable(K584Studio)

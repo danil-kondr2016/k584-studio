@@ -17,7 +17,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CPACK_PACKAGE_VENDOR "Danila A. Kondratenko")
-include(CPack)
+set(CPACK_PACKAGE_CONTACT "Danila A. Kondratenko <dan.kondratenko2013@ya.ru>")
 
 find_package(QT NAMES Qt6 REQUIRED COMPONENTS Widgets Svg)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
@@ -27,3 +27,8 @@ find_package(fmt)
 
 add_subdirectory(src)
 add_subdirectory(help)
+
+set(CPACK_SOURCE_GENERATOR TXZ TGZ ZIP)
+set(CPACK_SOURCE_IGNORE_FILES "\\\\.git/" build/ ".*~$")
+set(CPACK_VERBATIM_VARIABLES ON)
+include(CPack)
