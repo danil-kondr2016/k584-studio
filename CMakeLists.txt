@@ -89,17 +89,22 @@ if(LINUX)
   endif()
 elseif(WIN32)
   set(CPACK_GENERATOR NSIS ZIP)
+  set(CPACK_MONOLITHIC_INSTALL TRUE)
   set(CPACK_NSIS_PACKAGE_NAME "K584 Studio")
   set(CPACK_NSIS_DISPLAY_NAME "K584 Studio")
+  set(CPACK_PACKAGE_INSTALL_DIRECTORY "K584 Studio")
+  set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/gpl-3.0.rtf")
+  set(CPACK_CREATE_DESKTOP_LINKS K584Studio)
+  set(CPACK_PACKAGE_EXECUTABLES K584Studio "K584 Studio")
   set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
      WriteRegStr HKCR '.k584' '' 'K584StudioMicrocode'
      WriteRegStr HKCR 'K584StudioMicrocode' '' 'Микрокод K584 Studio'
      WriteRegStr HKCR 'K584StudioMicrocode\\shell' '' 'open'
      WriteRegStr HKCR 'K584StudioMicrocode\\DefaultIcon' \\
-                      '' '$INSTDIR\\bin\\K584Studio.exe,1'
+                      '' '$INSTDIR\\bin\\K584Studio.exe,0'
      WriteRegStr HKCR 'K584StudioMicrocode\\shell\\open\\command' \\
                       '' '$INSTDIR\\bin\\K584Studio.exe \"%1\"'
-     WriteRegStr HKCR \"K584StudioMicrocode\\shell\\edit' \\
+     WriteRegStr HKCR 'K584StudioMicrocode\\shell\\edit' \\
                       '' 'Редактировать микрокод'
      WriteRegStr HKCR 'K584StudioMicrocode\\shell\\edit\\command' \\
                       '' '$INSTDIR\\bin\\K584Studio.exe \"%1\"'
@@ -109,6 +114,8 @@ elseif(WIN32)
   set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
      DeleteRegKey HKCR '.k584'
      DeleteRegKey HKCR 'K584StudioMicrocode'
+     System::Call \\
+       'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
      ")
 endif()
 
