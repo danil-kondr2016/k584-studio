@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+    <mime-type type="application/vnd.k584-studio.microcode">
+        <comment>Microcode for K584 Studio</comment>
+        <comment xml:lang="ru">Микрокод для K584 Studio</comment>
+        <icon name="k584-studio"/>
+        <glob-deleteall/>
+        <glob pattern="*.k584"/>
+    </mime-type>
+</mime-info>

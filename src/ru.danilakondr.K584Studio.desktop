@@ -7,4 +7,4 @@ Exec=K584Studio
 Icon=k584-studio
 Terminal=false
 Categories=Education
-MimeTypes=application/vnd.k584-studio.microcode
+MimeType=application/vnd.k584-studio.microcode

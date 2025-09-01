@@ -104,11 +104,11 @@ install(DIRECTORY icons/hicolor
     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons
     COMPONENT k584app
 )
-install(FILES k584-studio.desktop
+install(FILES ru.danilakondr.K584Studio.desktop
     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications
     COMPONENT k584app
 )
-install(FILES k584-studio.xml
+install(FILES ru.danilakondr.K584Studio.xml
     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/mime/packages
     COMPONENT k584app
 )
