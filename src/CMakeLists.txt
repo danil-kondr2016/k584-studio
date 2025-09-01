@@ -99,6 +99,21 @@ install(TARGETS K584Studio
     COMPONENT k584app
 )
 
+if(UNIX AND NOT APPLE)
+install(DIRECTORY icons/hicolor
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons
+    COMPONENT k584app
+)
+install(FILES k584-studio.desktop
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications
+    COMPONENT k584app
+)
+install(FILES k584-studio.xml
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/mime/packages
+    COMPONENT k584app
+)
+endif()
+
 if(APPLE)
     set(executable_path "$<TARGET_FILE_NAME:K584Studio>.app")
 else()
