@@ -99,21 +99,6 @@ install(TARGETS K584Studio
     COMPONENT k584app
 )
 
-if(UNIX AND NOT APPLE)
-install(DIRECTORY icons/hicolor
-    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons
-    COMPONENT k584app
-)
-install(FILES ru.danilakondr.K584Studio.desktop
-    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications
-    COMPONENT k584app
-)
-install(FILES ru.danilakondr.K584Studio.xml
-    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/mime/packages
-    COMPONENT k584app
-)
-endif()
-
 if(APPLE)
     set(executable_path "$<TARGET_FILE_NAME:K584Studio>.app")
 else()
@@ -152,45 +137,6 @@ endblock()
 "
     COMPONENT k584app
 )
-elseif(LINUX)
-cmake_host_system_information(RESULT distro_id QUERY DISTRIB_ID)
-if(${distro_id} STREQUAL "ubuntu")
-    set(distro_id "debian")
-endif()
-if(${distro_id} STREQUAL "linuxmint")
-    set(distro_id "debian")
-endif()
-if(${distro_id} STREQUAL "debian")
-    set(CPACK_GENERATOR DEB TGZ PARENT_SCOPE)
-    set(CPACK_DEB_COMPONENT_INSTALL ON PARENT_SCOPE)
-    set(CPACK_DEBIAN_K584APP_PACKAGE_NAME "k584-studio" PARENT_SCOPE)
-    set(CPACK_DEBIAN_K584HELP_PACKAGE_NAME "k584-studio-doc" PARENT_SCOPE)
-    set(CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS "libqt6core6t64 (>= 6.4.0), libqt6gui6 (>= 6.4.0), libqt6svg6 (>= 6.4.0), libqt6widgets6 (>= 6.4.0)" PARENT_SCOPE)
-    set(CPACK_DEBIAN_K584APP_FILE_NAME DEB-DEFAULT PARENT_SCOPE)
-    set(CPACK_DEBIAN_K584HELP_FILE_NAME DEB-DEFAULT PARENT_SCOPE)
-endif()
-if(${distro_id} STREQUAL "altlinux")
-    set(CPACK_GENERATOR RPM TGZ PARENT_SCOPE)
-    set(CPACK_RPM_COMPONENT_INSTALL ON PARENT_SCOPE)
-    set(CPACK_RPM_MAIN_COMPONENT k584app PARENT_SCOPE)
-    set(CPACK_RPM_K584APP_PACKAGE_NAME k584-studio PARENT_SCOPE)
-    set(CPACK_RPM_K584HELP_PACKAGE_NAME k584-studio-doc PARENT_SCOPE)
-    set(CPACK_RPM_K584APP_PACKAGE_REQUIRES "libqt6-core >= 6.4.0, libqt6-gui >= 6.4.0, libqt6-svg >= 6.4.0, libqt6-widgets >= 6.4.0" PARENT_SCOPE)
-    set(CPACK_RPM_K584APP_FILE_NAME RPM-DEFAULT PARENT_SCOPE)
-    set(CPACK_RPM_K584HELP_FILE_NAME RPM-DEFAULT PARENT_SCOPE)
-    set(CPACK_RPM_K584HELP_PACKAGE_ARCHITECTURE noarch PARENT_SCOPE)
-endif()
-if(${distro_id} STREQUAL "fedora")
-    set(CPACK_GENERATOR RPM TGZ PARENT_SCOPE)
-    set(CPACK_RPM_COMPONENT_INSTALL ON PARENT_SCOPE)
-    set(CPACK_RPM_MAIN_COMPONENT k584app PARENT_SCOPE)
-    set(CPACK_RPM_K584APP_PACKAGE_NAME k584-studio PARENT_SCOPE)
-    set(CPACK_RPM_K584HELP_PACKAGE_NAME k584-studio-doc PARENT_SCOPE)
-    set(CPACK_RPM_K584APP_PACKAGE_REQUIRES "qt6-qtbase >= 6.4.0, qt6-qtsvg >= 6.4.0" PARENT_SCOPE)
-    set(CPACK_RPM_K584APP_FILE_NAME RPM-DEFAULT PARENT_SCOPE)
-    set(CPACK_RPM_K584HELP_FILE_NAME RPM-DEFAULT PARENT_SCOPE)
-    set(CPACK_RPM_K584HELP_PACKAGE_ARCHITECTURE noarch PARENT_SCOPE)
-endif()
 endif()
 
 qt_finalize_executable(K584Studio)
