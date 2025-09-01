@@ -87,6 +87,29 @@ if(LINUX)
     set(CPACK_GENERATOR RPM TGZ)
     set(CPACK_RPM_K584APP_PACKAGE_REQUIRES "qt6-qtbase >= 6.4.0, qt6-qtsvg >= 6.4.0")
   endif()
+elseif(WIN32)
+  set(CPACK_GENERATOR NSIS ZIP)
+  set(CPACK_NSIS_PACKAGE_NAME "K584 Studio")
+  set(CPACK_NSIS_DISPLAY_NAME "K584 Studio")
+  set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
+     WriteRegStr HKCR '.k584' '' 'K584StudioMicrocode'
+     WriteRegStr HKCR 'K584StudioMicrocode' '' 'Микрокод K584 Studio'
+     WriteRegStr HKCR 'K584StudioMicrocode\\shell' '' 'open'
+     WriteRegStr HKCR 'K584StudioMicrocode\\DefaultIcon' \\
+                      '' '$INSTDIR\\bin\\K584Studio.exe,1'
+     WriteRegStr HKCR 'K584StudioMicrocode\\shell\\open\\command' \\
+                      '' '$INSTDIR\\bin\\K584Studio.exe \"%1\"'
+     WriteRegStr HKCR \"K584StudioMicrocode\\shell\\edit' \\
+                      '' 'Редактировать микрокод'
+     WriteRegStr HKCR 'K584StudioMicrocode\\shell\\edit\\command' \\
+                      '' '$INSTDIR\\bin\\K584Studio.exe \"%1\"'
+     System::Call \\
+       'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
+     ")
+  set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
+     DeleteRegKey HKCR '.k584'
+     DeleteRegKey HKCR 'K584StudioMicrocode'
+     ")
 endif()
 
 include(CPack)
