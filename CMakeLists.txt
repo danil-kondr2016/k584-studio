@@ -2,8 +2,9 @@ cmake_minimum_required(VERSION 3.16)
 
 project(K584Studio VERSION 1.0.0 LANGUAGES CXX)
 
-add_compile_options ("-Wall" "-Wextra")
+list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+add_compile_options ("-Wall" "-Wextra")
 
 set(PROJECT_FULL_VERSION "${PROJECT_VERSION}-beta.19")
 
@@ -15,6 +16,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+set(CPACK_PACKAGE_VENDOR "Danila A. Kondratenko")
+set(CPACK_PACKAGE_CONTACT "Danila A. Kondratenko <dan.kondratenko2013@ya.ru>")
+
 find_package(QT NAMES Qt6 REQUIRED COMPONENTS Widgets Svg)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 find_package(PkgConfig REQUIRED)
@@ -23,3 +27,96 @@ find_package(fmt)
 
 add_subdirectory(src)
 add_subdirectory(help)
+
+# CPack configuration
+set(CPACK_SOURCE_GENERATOR TXZ TGZ ZIP)
+set(CPACK_SOURCE_IGNORE_FILES "\\\\.git/" build/ ".*~$")
+set(CPACK_VERBATIM_VARIABLES ON)
+
+include(CPackComponent)
+cpack_add_component(k584app DISPLAY_NAME "K584 Studio" REQUIRED)
+cpack_add_component(k584help DISPLAY_NAME "K584 Studio help")
+
+if(UNIX AND NOT APPLE)
+install(DIRECTORY packaging/linux/icons/hicolor
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons
+    COMPONENT k584app
+)
+install(FILES packaging/linux/ru.danilakondr.K584Studio.desktop
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications
+    COMPONENT k584app
+)
+install(FILES packaging/linux/ru.danilakondr.K584Studio.xml
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/mime/packages
+    COMPONENT k584app
+)
+endif()
+
+if(LINUX)
+  cmake_host_system_information(RESULT distro_id QUERY DISTRIB_ID)
+  if(${distro_id} STREQUAL "ubuntu")
+    set(distro_id "debian")
+  endif()
+  if(${distro_id} STREQUAL "linuxmint")
+    set(distro_id "debian")
+  endif()
+
+  set(CPACK_DEB_COMPONENT_INSTALL ON)
+  set(CPACK_DEBIAN_K584APP_PACKAGE_NAME "k584-studio")
+  set(CPACK_DEBIAN_K584HELP_PACKAGE_NAME "k584-studio-doc")
+  set(CPACK_DEBIAN_K584APP_FILE_NAME DEB-DEFAULT)
+  set(CPACK_DEBIAN_K584HELP_FILE_NAME DEB-DEFAULT)
+
+  set(CPACK_RPM_COMPONENT_INSTALL ON)
+  set(CPACK_RPM_MAIN_COMPONENT k584app)
+  set(CPACK_RPM_K584APP_PACKAGE_NAME k584-studio)
+  set(CPACK_RPM_K584HELP_PACKAGE_NAME k584-studio-doc)
+  set(CPACK_RPM_K584APP_FILE_NAME RPM-DEFAULT)
+  set(CPACK_RPM_K584HELP_FILE_NAME RPM-DEFAULT)
+  set(CPACK_RPM_K584HELP_PACKAGE_ARCHITECTURE noarch)
+
+  if(${distro_id} STREQUAL "debian")
+    set(CPACK_GENERATOR DEB TGZ)
+    set(CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS "libqt6core6t64 (>= 6.4.0), libqt6gui6 (>= 6.4.0), libqt6svg6 (>= 6.4.0), libqt6widgets6 (>= 6.4.0)")
+  endif()
+  if(${distro_id} STREQUAL "altlinux")
+    set(CPACK_GENERATOR RPM TGZ)
+    set(CPACK_RPM_K584APP_PACKAGE_REQUIRES "libqt6-core >= 6.4.0, libqt6-gui >= 6.4.0, libqt6-svg >= 6.4.0, libqt6-widgets >= 6.4.0")
+  endif()
+  if(${distro_id} STREQUAL "fedora")
+    set(CPACK_GENERATOR RPM TGZ)
+    set(CPACK_RPM_K584APP_PACKAGE_REQUIRES "qt6-qtbase >= 6.4.0, qt6-qtsvg >= 6.4.0")
+  endif()
+elseif(WIN32)
+  set(CPACK_GENERATOR NSIS ZIP)
+  set(CPACK_MONOLITHIC_INSTALL TRUE)
+  set(CPACK_NSIS_PACKAGE_NAME "K584 Studio")
+  set(CPACK_NSIS_DISPLAY_NAME "K584 Studio")
+  set(CPACK_PACKAGE_INSTALL_DIRECTORY "K584 Studio")
+  set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/gpl-3.0.rtf")
+  set(CPACK_CREATE_DESKTOP_LINKS K584Studio)
+  set(CPACK_PACKAGE_EXECUTABLES K584Studio "K584 Studio")
+  set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
+     WriteRegStr HKCR '.k584' '' 'K584StudioMicrocode'
+     WriteRegStr HKCR 'K584StudioMicrocode' '' 'Микрокод K584 Studio'
+     WriteRegStr HKCR 'K584StudioMicrocode\\shell' '' 'open'
+     WriteRegStr HKCR 'K584StudioMicrocode\\DefaultIcon' \\
+                      '' '$INSTDIR\\bin\\K584Studio.exe,0'
+     WriteRegStr HKCR 'K584StudioMicrocode\\shell\\open\\command' \\
+                      '' '$INSTDIR\\bin\\K584Studio.exe \"%1\"'
+     WriteRegStr HKCR 'K584StudioMicrocode\\shell\\edit' \\
+                      '' 'Редактировать микрокод'
+     WriteRegStr HKCR 'K584StudioMicrocode\\shell\\edit\\command' \\
+                      '' '$INSTDIR\\bin\\K584Studio.exe \"%1\"'
+     System::Call \\
+       'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
+     ")
+  set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
+     DeleteRegKey HKCR '.k584'
+     DeleteRegKey HKCR 'K584StudioMicrocode'
+     System::Call \\
+       'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
+     ")
+endif()
+
+include(CPack)

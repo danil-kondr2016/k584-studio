@@ -42,8 +42,11 @@ int main(int argc, char *argv[])
     }
 
     QTranslator qtTranslator;
-    if (qtTranslator.load(QLocale::system(), "qtbase", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+    QTranslator qtBaseTranslator;
+    if (qtTranslator.load(QLocale::system(), "qt", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
         a.installTranslator(&qtTranslator);
+    if (qtBaseTranslator.load(QLocale::system(), "qtbase", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        a.installTranslator(&qtBaseTranslator);
 
     QStringList arguments = QApplication::arguments();
     QCommandLineParser parser;

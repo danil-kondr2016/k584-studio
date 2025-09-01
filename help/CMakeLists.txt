@@ -43,12 +43,12 @@ if (BUILD_HELP)
     install(
         FILES ${DOC_OUTPUT_DIR}/index.html
         DESTINATION ${CMAKE_INSTALL_DOCDIR}
-        COMPONENT docs
+        COMPONENT k584help
     )
     install(
         DIRECTORY ${DOC_SOURCE_DIR}/images
         DESTINATION ${CMAKE_INSTALL_DOCDIR}
-        COMPONENT docs
+        COMPONENT k584help
         FILES_MATCHING 
             PATTERN "*.png" 
             PATTERN "*.bmp" 

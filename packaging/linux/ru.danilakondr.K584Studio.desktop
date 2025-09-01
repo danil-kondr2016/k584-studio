@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=K584 Studio
+Comment=Emulator for microprocessor system based on K584-series ICs
+Comment[ru]=Эмулятор для микропроцессорной системы на базе микросхем К584
+Exec=K584Studio
+Icon=k584-studio
+Terminal=false
+Categories=Education
+MimeType=application/vnd.k584-studio.microcode
