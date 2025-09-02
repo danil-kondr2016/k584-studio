@@ -29,6 +29,7 @@ add_subdirectory(src)
 add_subdirectory(help)
 
 # CPack configuration
+set(CPACK_PACKAGE_VERSION ${PROJECT_FULL_VERSION})
 set(CPACK_SOURCE_GENERATOR TXZ TGZ ZIP)
 set(CPACK_SOURCE_IGNORE_FILES "\\\\.git/" build/ ".*~$")
 set(CPACK_VERBATIM_VARIABLES ON)
