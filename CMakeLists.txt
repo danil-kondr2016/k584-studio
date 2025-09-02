@@ -76,7 +76,6 @@ if(LINUX)
   set(CPACK_RPM_K584HELP_FILE_NAME RPM-DEFAULT)
   set(CPACK_RPM_K584HELP_PACKAGE_ARCHITECTURE noarch)
 
-  string(REPLACE "-" "~" CPACK_PACKAGE_VERSION "${CPACK_PACKAGE_VERSION}")
   if(${distro_id} STREQUAL "debian")
     set(CPACK_GENERATOR DEB TGZ)
     set(CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS "k584-studio-doc, libqt6core6 (>= 6.4.0), libqt6gui6 (>= 6.4.0), libqt6svg6 (>= 6.4.0), libqt6widgets6 (>= 6.4.0)")
@@ -92,7 +91,12 @@ if(LINUX)
 
   cmake_host_system_information(RESULT distro_id QUERY DISTRIB_ID)
   cmake_host_system_information(RESULT distro_version QUERY DISTRIB_VERSION_ID)
-  set(CPACK_PACKAGE_VERSION "${CPACK_PACKAGE_VERSION}-1~${distro_id}${distro_version}")
+
+  string(REPLACE "-" "~" CPACK_DEBIAN_PACKAGE_VERSION "${CPACK_PACKAGE_VERSION}")
+  set(CPACK_DEBIAN_PACKAGE_RELEASE "1~${distro_id}${distro_version}")
+
+  string(REPLACE "-" "~" CPACK_RPM_PACKAGE_VERSION "${CPACK_PACKAGE_VERSION}")
+  set(CPACK_RPM_PACKAGE_RELEASE "1~${distro_id}${distro_version}")
 elseif(WIN32)
   set(CPACK_GENERATOR NSIS ZIP)
   set(CPACK_MONOLITHIC_INSTALL TRUE)
