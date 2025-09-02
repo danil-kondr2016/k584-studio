@@ -78,7 +78,7 @@ if(LINUX)
 
   if(${distro_id} STREQUAL "debian")
     set(CPACK_GENERATOR DEB TGZ)
-    set(CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS "k584-studio-doc, libqt6core6t64 (>= 6.4.0), libqt6gui6 (>= 6.4.0), libqt6svg6 (>= 6.4.0), libqt6widgets6 (>= 6.4.0)")
+    set(CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS "k584-studio-doc, libqt6core6 (>= 6.4.0), libqt6gui6 (>= 6.4.0), libqt6svg6 (>= 6.4.0), libqt6widgets6 (>= 6.4.0)")
   endif()
   if(${distro_id} STREQUAL "altlinux")
     set(CPACK_GENERATOR RPM TGZ)
