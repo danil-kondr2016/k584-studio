@@ -96,18 +96,19 @@ elseif(WIN32)
   set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/gpl-3.0.rtf")
   set(CPACK_CREATE_DESKTOP_LINKS K584Studio)
   set(CPACK_PACKAGE_EXECUTABLES K584Studio "K584 Studio")
+  set(CPACK_NSIS_INSTALLED_ICON_NAME "${CMAKE_INSTALL_BINDIR}\\\\K584Studio.exe")
   set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
      WriteRegStr HKCR '.k584' '' 'K584StudioMicrocode'
      WriteRegStr HKCR 'K584StudioMicrocode' '' 'Микрокод K584 Studio'
      WriteRegStr HKCR 'K584StudioMicrocode\\shell' '' 'open'
      WriteRegStr HKCR 'K584StudioMicrocode\\DefaultIcon' \\
-                      '' '$INSTDIR\\bin\\K584Studio.exe,0'
+                      '' '$INSTDIR\\${CMAKE_INSTALL_BINDIR}\\K584Studio.exe,0'
      WriteRegStr HKCR 'K584StudioMicrocode\\shell\\open\\command' \\
-                      '' '$INSTDIR\\bin\\K584Studio.exe \"%1\"'
+                      '' '$INSTDIR\\${CMAKE_INSTALL_BINDIR}\\K584Studio.exe \"%1\"'
      WriteRegStr HKCR 'K584StudioMicrocode\\shell\\edit' \\
                       '' 'Редактировать микрокод'
      WriteRegStr HKCR 'K584StudioMicrocode\\shell\\edit\\command' \\
-                      '' '$INSTDIR\\bin\\K584Studio.exe \"%1\"'
+                      '' '$INSTDIR\\${CMAKE_INSTALL_BINDIR}\\K584Studio.exe \"%1\"'
      System::Call \\
        'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
      ")
