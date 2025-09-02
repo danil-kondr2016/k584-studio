@@ -4,7 +4,7 @@ option(BUILD_HELP "Build K584 Studio help" ON)
 if (BUILD_HELP)
     find_program(ASCIIDOCTOR asciidoctor)
     if (NOT ASCIIDOCTOR)
-        message(WARNING "not found")
+        message(WARNING "AsciiDoctor not found, skipping building help")
         return()
     endif()
 
