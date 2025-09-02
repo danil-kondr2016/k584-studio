@@ -445,6 +445,7 @@ std::string CPUCommand::mnemonics(unsigned command, bool formatRF, bool formatOp
         case OP::RSR:
             if (instruction.target == VAR::WR_XWR)
                 result += ", РРР";
+            [[fallthrough]];
         case OP::NXOR: result += ")"; break;
         case OP::SET_NC: result += "!П"; break;
         default:;

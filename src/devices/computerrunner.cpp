@@ -40,6 +40,7 @@ void ComputerRunner::singleStep()
                 switch (result) {
                 case Computer::ExecutionResult::InvalidInstruction:
                     onInvalidInstruction(m_computer->address());
+                    [[fallthrough]];
                 default:
                     end = true;
                     break;

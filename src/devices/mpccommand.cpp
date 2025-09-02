@@ -186,6 +186,7 @@ std::string MPCCommand::fieldRepresentation(int index, CodeWord value, Represent
         case 0: return fmt::format("{1:0{0}b}", width(), value);
         case 1: return fmt::format("{1:0{0}b}", 10, value);
         }
+	[[fallthrough]];
     case RepresentationType::Decimal:
         return std::to_string(value);
     case RepresentationType::Hexadecimal:

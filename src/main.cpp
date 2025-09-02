@@ -56,7 +56,6 @@ int main(int argc, char *argv[])
     QString filePath = posArgs.size() ? posArgs.at(0) : QString();
 
     QIcon::setThemeName("breeze");
-    QGuiApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
 
     MainWindow w;
     w.setWindowIcon(QIcon(":/icons/k584_studio.ico"));
