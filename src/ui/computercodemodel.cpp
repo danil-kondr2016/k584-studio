@@ -40,6 +40,7 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *r
     , m_ROM(computer->rom())
     , m_Decoder(computer->commandDecoder())
     , m_DataAdapter(new K584DataAdapter(m_ROM, m_Decoder))
+    , m_insertMode(false)
 {
     connect(m_Runner, &ComputerRunnerQtImpl::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
     connect(m_Runner, &ComputerRunnerQtImpl::stateChanged, this, &ComputerCodeModel::onExecutionTerminated);
