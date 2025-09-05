@@ -151,9 +151,9 @@ void ReadOnlyMemory::deleteInstructions(const std::set<int> &addresses, CodeWord
 
     for (oldIndex = 0, newIndex = 0; oldIndex < N_INSTRUCTIONS; oldIndex++) {
         if (addresses.find(oldIndex) == addresses.end()) {
-            m_microcode[oldIndex] = std::move(m_microcode[newIndex]);
-            m_comments[oldIndex] = std::move(m_comments[newIndex]);
-            m_breakPoints[oldIndex] = m_breakPoints[newIndex];
+            m_microcode[newIndex] = std::move(m_microcode[oldIndex]);
+            m_comments[newIndex] = std::move(m_comments[oldIndex]);
+            m_breakPoints[newIndex] = m_breakPoints[oldIndex];
 
             newIndex++;
         }
