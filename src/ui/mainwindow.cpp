@@ -88,6 +88,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->microcodeView->setItemDelegate(codeDelegate);
     ui->microcodeView->setModel(rom);
 
+    rom->setInsertMode(ui->insertMode->isChecked());
+
     int commentColumn = rom->columnCount(QModelIndex()) - 1;
     ui->microcodeView->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     ui->microcodeView->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
