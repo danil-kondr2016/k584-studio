@@ -29,7 +29,6 @@
 #include "computerstatemodel.h"
 #include "devices/computer.h"
 #include "devices/computerrunner.h"
-#include "devices/computerrunnerqtimpl.h"
 #include "computercodeitemdelegate.h"
 #include "inputdialog.h"
 #include "aboutdialog.h"
@@ -38,6 +37,8 @@
 #include <QClipboard>
 
 #include <QUrl>
+
+#include <memory>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -62,7 +63,7 @@ private:
     Ui::MainWindow *ui;
     ComputerCodeItemDelegate *codeDelegate;
     std::unique_ptr<Computer> computer;
-    ComputerRunnerQtImpl *runner;
+    std::unique_ptr<ComputerRunner> runner;
     ComputerCodeModel *rom;
     ComputerStateModel *deviceStates;
     DeviceCommandTreeModel *deviceCommands;

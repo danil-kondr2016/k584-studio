@@ -14,7 +14,6 @@ set(PROJECT_SOURCES
         devices/singlepin.h
         devices/computer.h devices/computer.cpp
         devices/computerrunner.h devices/computerrunner.cpp
-        devices/computerrunnerqtimpl.h
         devices/readonlymemory.h devices/readonlymemory.cpp
         # Command decoder classes
         devices/commanddecoder.h
@@ -75,6 +74,8 @@ qt_add_executable(K584Studio
 target_link_libraries(K584Studio PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)
 target_link_libraries(K584Studio PRIVATE cbor)
 target_link_libraries(K584Studio PRIVATE fmt::fmt)
+target_link_libraries(K584Studio PRIVATE ${SIGC_LIBRARIES})
+target_include_directories(K584Studio PRIVATE ${SIGC_INCLUDE_DIRS})
 target_include_directories(K584Studio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

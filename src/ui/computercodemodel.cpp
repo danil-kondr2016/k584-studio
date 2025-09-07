@@ -33,7 +33,7 @@
 #include "computercodeitemdelegate.h"
 #include "data/qtiodevice.h"
 
-ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *runner, QObject *parent)
+ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunner *runner, QObject *parent)
     : QAbstractItemModel{parent}
     , m_Computer(computer)
     , m_Runner(runner)
@@ -42,8 +42,8 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *r
     , m_DataAdapter(new K584DataAdapter(m_ROM, m_Decoder))
     , m_insertMode(false)
 {
-    connect(m_Runner, &ComputerRunnerQtImpl::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
-    connect(m_Runner, &ComputerRunnerQtImpl::stateChanged, this, &ComputerCodeModel::onExecutionTerminated);
+    runner->executionTerminated.connect(sigc::mem_fun(*this, &ComputerCodeModel::onExecutionTerminated));
+    runner->stateChanged.connect(sigc::mem_fun(*this, &ComputerCodeModel::onExecutionTerminated));
     connect(this, &ComputerCodeModel::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
 }
 

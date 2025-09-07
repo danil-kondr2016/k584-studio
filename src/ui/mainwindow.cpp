@@ -46,8 +46,8 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
     , codeDelegate(new ComputerCodeItemDelegate(this))
     , computer(new Computer)
-    , runner(new ComputerRunnerQtImpl(computer.get(), this))
-    , rom(new ComputerCodeModel(computer.get(), runner, this))
+    , runner(new ComputerRunner(computer.get()))
+    , rom(new ComputerCodeModel(computer.get(), runner.get(), this))
     , deviceStates(new ComputerStateModel(this))
     , deviceCommands(new DeviceCommandTreeModel(this))
     , microcodeSelectionModel(new QItemSelectionModel(rom))
@@ -70,15 +70,15 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->logicalMuxer().lock());
     deviceCommands->addDevice(computer->microprogramController().lock());
 
-    connect(runner, &ComputerRunnerQtImpl::inputRequired, this, &MainWindow::provideInput);
-    connect(runner, &ComputerRunnerQtImpl::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
-    connect(runner, &ComputerRunnerQtImpl::executionTerminated, this, &MainWindow::onExecutionTerminated);
+    runner->inputRequired.connect(sigc::mem_fun(*this, &MainWindow::provideInput));
+    runner->executionTerminated.connect(sigc::mem_fun(*deviceStates, &ComputerStateModel::onExecutionTerminated));
+    runner->executionTerminated.connect(sigc::mem_fun(*this, &MainWindow::onExecutionTerminated));
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
     connect(rom, &ComputerCodeModel::codeLoaded, this, &MainWindow::onCodeLoaded);
     connect(rom, &ComputerCodeModel::fileLoaded, this, &MainWindow::onFileLoaded);
     connect(rom, &ComputerCodeModel::linesPasted, this, &MainWindow::selectCodeRows);
     connect(ui->about_qt, &QAction::triggered, &QApplication::aboutQt);
-    connect(runner, &ComputerRunnerQtImpl::invalidInstruction, this, &MainWindow::invalidInstruction);
+    runner->invalidInstruction.connect(sigc::mem_fun(*this, &MainWindow::invalidInstruction));
 
     QClipboard *clipboard = QGuiApplication::clipboard();
     connect(clipboard, &QClipboard::changed, this, &MainWindow::enablePasteButton);
