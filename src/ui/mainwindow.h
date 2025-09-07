@@ -83,7 +83,7 @@ private:
 
     void initHelpPath();
 
-private slots:
+private Q_SLOTS:
     void singleStep();
     void startExecution();
     void pauseExecution();

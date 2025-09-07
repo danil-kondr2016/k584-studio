@@ -254,14 +254,14 @@ bool ComputerStateModel::setData(const QModelIndex &index, const QVariant &value
         if (!ok)
             return false;
         deviceState->setValue(newValue);
-        emit dataChanged(index, index);
+        Q_EMIT dataChanged(index, index);
         break;
     case NVT::Boolean:
         if (role != Qt::CheckStateRole)
             return false;
         newValueBool = value.toBool();
         deviceState->setValue(newValueBool);
-        emit dataChanged(index, index);
+        Q_EMIT dataChanged(index, index);
         break;
     default:
         return false;
@@ -272,14 +272,14 @@ bool ComputerStateModel::setData(const QModelIndex &index, const QVariant &value
 
 void ComputerStateModel::onExecutionTerminated()
 {
-    emit dataChanged(index(0, 0, QModelIndex()), index(m_computerStateValues.size()-1, 1, QModelIndex()));
-    emit dataChanged(index(m_computerStateValues.size(), 0, QModelIndex()), index(rowCount()-1, 0, QModelIndex()));
+    Q_EMIT dataChanged(index(0, 0, QModelIndex()), index(m_computerStateValues.size()-1, 1, QModelIndex()));
+    Q_EMIT dataChanged(index(m_computerStateValues.size(), 0, QModelIndex()), index(rowCount()-1, 0, QModelIndex()));
 
     int first = m_computerStateValues.size();
     for (int i = 0; i < (int)m_deviceStates.size(); i++) {
         QModelIndex deviceIndex = index(first + i, 0, QModelIndex());
         int deviceRowCount = rowCount(deviceIndex);
 
-        emit dataChanged(index(0, 0, deviceIndex), index(deviceRowCount-1, 1, deviceIndex));
+        Q_EMIT dataChanged(index(0, 0, deviceIndex), index(deviceRowCount-1, 1, deviceIndex));
     }
 }

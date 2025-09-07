@@ -19,6 +19,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CPACK_PACKAGE_VENDOR "Danila A. Kondratenko")
 set(CPACK_PACKAGE_CONTACT "Danila A. Kondratenko <dan.kondratenko2013@ya.ru>")
 
+add_definitions(-DQT_NO_KEYWORDS)
 find_package(QT NAMES Qt6 REQUIRED COMPONENTS Widgets Svg)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 find_package(PkgConfig REQUIRED)

@@ -69,14 +69,14 @@ public:
     void deleteItems(std::set<int> items);
     void copyItems(QList<int> items);
 
-public slots:
+public Q_SLOTS:
     void onExecutionTerminated();
 
     void clearCode();
     void loadFile(QString path);
     void saveIntoFile(QString path);
 
-signals:
+Q_SIGNALS:
     void linesPasted(int start, int count);
 
     void codeLoaded();
