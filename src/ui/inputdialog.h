@@ -39,7 +39,7 @@ public:
 private:
     Ui::InputDialog *ui;
 
-public slots:
+public Q_SLOTS:
     void setValue(quint16 newValue);
     void updateBinaryLineEdit(QString newText);
     void updateDecimalLineEdit(QString newText);

@@ -30,7 +30,7 @@
 #include "devices/computer.h"
 #include "devices/fullmicrocodeworddecoder.h"
 #include "devices/readonlymemory.h"
-#include "devices/computerrunnerqtimpl.h"
+#include "devices/computerrunner.h"
 #include "devices/objectid.h"
 #include "devices/codeword.h"
 
@@ -41,14 +41,14 @@ class ComputerCodeModel : public QAbstractItemModel
     Q_OBJECT
 
     Computer *m_Computer;
-    ComputerRunnerQtImpl *m_Runner;
+    ComputerRunner *m_Runner;
     ReadOnlyMemory *m_ROM;
     FullMicrocodeWordDecoder *m_Decoder;
     std::unique_ptr<K584DataAdapter> m_DataAdapter;
 
     bool m_insertMode;
 public:
-    explicit ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *runner, QObject *parent = nullptr);
+    explicit ComputerCodeModel(Computer *computer, ComputerRunner *runner, QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent) const override;
     int columnCount(const QModelIndex &parent) const override;
@@ -69,14 +69,14 @@ public:
     void deleteItems(std::set<int> items);
     void copyItems(QList<int> items);
 
-public slots:
+public Q_SLOTS:
     void onExecutionTerminated();
 
     void clearCode();
     void loadFile(QString path);
     void saveIntoFile(QString path);
 
-signals:
+Q_SIGNALS:
     void linesPasted(int start, int count);
 
     void codeLoaded();

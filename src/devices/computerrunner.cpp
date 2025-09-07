@@ -21,7 +21,7 @@
 
 bool ComputerRunner::get_input()
 {
-    onInputRequired();
+    inputRequired.emit();
     std::unique_lock lock(m_inputMutex);
     m_waitInput.wait(lock);
 
@@ -39,7 +39,7 @@ void ComputerRunner::singleStep()
                 auto result = m_computer->executeSingleInstruction();
                 switch (result) {
                 case Computer::ExecutionResult::InvalidInstruction:
-                    onInvalidInstruction(m_computer->address());
+                    invalidInstruction.emit(m_computer->address());
                     [[fallthrough]];
                 default:
                     end = true;
@@ -52,8 +52,9 @@ void ComputerRunner::singleStep()
                     continue;
                 }
             }
-            onExecutionTerminated();
-            onStateChanged();
+
+            executionTerminated.emit();
+            stateChanged.emit();
         }
     ).detach();
 }
@@ -82,7 +83,7 @@ void ComputerRunner::executeUntil(int address)
 
             result = m_computer->executeSingleInstruction();
             if (result == ExecResult::InvalidInstruction) {
-                onInvalidInstruction(m_computer->address());
+                invalidInstruction.emit(m_computer->address());
                 break;
             }
             if (result == ExecResult::RequireInput) {
@@ -97,8 +98,8 @@ void ComputerRunner::executeUntil(int address)
         while (m_computer->address() != address);
 
         m_isRunning = false;
-        onExecutionTerminated();
-        onStateChanged();
+        executionTerminated.emit();
+        stateChanged.emit();
     });
 }
 
@@ -107,7 +108,7 @@ void ComputerRunner::terminateExecution()
     m_isRunning.store(false);
     if (m_runner.joinable())
         m_runner.join();
-    onStateChanged();
+    stateChanged.emit();
 }
 
 void ComputerRunner::resetComputer()
@@ -117,5 +118,5 @@ void ComputerRunner::resetComputer()
         m_runner.join();
 
     m_computer->resetComputer();
-    onStateChanged();
+    stateChanged.emit();
 }

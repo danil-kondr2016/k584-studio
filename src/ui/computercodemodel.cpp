@@ -33,7 +33,7 @@
 #include "computercodeitemdelegate.h"
 #include "data/qtiodevice.h"
 
-ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *runner, QObject *parent)
+ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunner *runner, QObject *parent)
     : QAbstractItemModel{parent}
     , m_Computer(computer)
     , m_Runner(runner)
@@ -42,8 +42,8 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunnerQtImpl *r
     , m_DataAdapter(new K584DataAdapter(m_ROM, m_Decoder))
     , m_insertMode(false)
 {
-    connect(m_Runner, &ComputerRunnerQtImpl::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
-    connect(m_Runner, &ComputerRunnerQtImpl::stateChanged, this, &ComputerCodeModel::onExecutionTerminated);
+    runner->executionTerminated.connect(sigc::mem_fun(*this, &ComputerCodeModel::onExecutionTerminated));
+    runner->stateChanged.connect(sigc::mem_fun(*this, &ComputerCodeModel::onExecutionTerminated));
     connect(this, &ComputerCodeModel::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
 }
 
@@ -214,7 +214,7 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
 
     if (index.column() == columnCount(QModelIndex())-1) {
         m_ROM->setComment(index.row(), value.toString().toStdString());
-        emit dataChanged(index, index);
+        Q_EMIT dataChanged(index, index);
         return true;
     }
 
@@ -233,7 +233,7 @@ bool ComputerCodeModel::setData(const QModelIndex &index, const QVariant &value,
         m_ROM->setOpcode(index.row(), m_Decoder, device, subDevice, value.toULongLong());
     }
 
-    emit dataChanged(index, index);
+    Q_EMIT dataChanged(index, index);
     return true;
 }
 
@@ -300,8 +300,8 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
         else {
             m_ROM->replaceInstructions(row, instructions);
         }
-        emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, columnCount(QModelIndex())-1, QModelIndex()));
-        emit linesPasted(address, count);
+        Q_EMIT dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, columnCount(QModelIndex())-1, QModelIndex()));
+        Q_EMIT linesPasted(address, count);
         return true;
     }
 
@@ -310,13 +310,13 @@ bool ComputerCodeModel::dropMimeData(const QMimeData *data, Qt::DropAction actio
 
 void ComputerCodeModel::onExecutionTerminated()
 {
-    emit dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()), {ComputerCode::CursorState});
+    Q_EMIT dataChanged(index(0, 0, QModelIndex()), index(N_INSTRUCTIONS-1, 0, QModelIndex()), {ComputerCode::CursorState});
 }
 
 void ComputerCodeModel::setOpcode(int address, ObjectID::ObjectID objectId, CodeWord opcode)
 {
     m_ROM->setOpcode(address, m_Decoder, objectId, opcode);
-    emit dataChanged(this->index(address, 0, QModelIndex()), this->index(address, columnCount(QModelIndex())-1, QModelIndex()));
+    Q_EMIT dataChanged(this->index(address, 0, QModelIndex()), this->index(address, columnCount(QModelIndex())-1, QModelIndex()));
 }
 
 void ComputerCodeModel::deleteItems(std::set<int> items)
@@ -328,7 +328,7 @@ void ComputerCodeModel::deleteItems(std::set<int> items)
         m_ROM->cleanInstructions(items, m_Decoder->defaultValue());
     }
 
-    emit dataChanged(this->index(0, 0, QModelIndex()), this->index(rowCount(QModelIndex())-1, columnCount(QModelIndex())-1, QModelIndex()));
+    Q_EMIT dataChanged(this->index(0, 0, QModelIndex()), this->index(rowCount(QModelIndex())-1, columnCount(QModelIndex())-1, QModelIndex()));
 }
 
 void ComputerCodeModel::copyItems(QList<int> items)
@@ -354,8 +354,8 @@ void ComputerCodeModel::clearCode()
     m_Runner->resetComputer();
     m_ROM->clearCode(m_Decoder->defaultValue());
 
-    emit codeLoaded();
-    emit fileLoaded("");
+    Q_EMIT codeLoaded();
+    Q_EMIT fileLoaded("");
 }
 
 
@@ -374,8 +374,8 @@ void ComputerCodeModel::loadFile(QString path)
     QtIODeviceImpl device(&file);
     m_DataAdapter->loadData(&device);
 
-    emit codeLoaded();
-    emit fileLoaded(path);
+    Q_EMIT codeLoaded();
+    Q_EMIT fileLoaded(path);
 }
 
 void ComputerCodeModel::saveIntoFile(QString path)
@@ -388,6 +388,6 @@ void ComputerCodeModel::saveIntoFile(QString path)
     m_DataAdapter->saveData(&device);
     file.commit();
 
-    emit codeLoaded();
-    emit fileLoaded(path);
+    Q_EMIT codeLoaded();
+    Q_EMIT fileLoaded(path);
 }

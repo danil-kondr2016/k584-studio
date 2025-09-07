@@ -26,6 +26,8 @@
 #include <condition_variable>
 #include <thread>
 
+#include <sigc++/sigc++.h>
+
 class ComputerRunner {
 private:
     bool get_input();
@@ -36,20 +38,21 @@ protected:
     std::thread m_runner;
     std::atomic_bool m_isRunning;
 
-    virtual void onInvalidInstruction(int address) = 0;
-    virtual void onExecutionTerminated() = 0;
-    virtual void onInputRequired() = 0;
-    virtual void onStateChanged() = 0;
 public:
     ComputerRunner(Computer *computer)
     : m_computer(computer)
     {
     }
 
+    sigc::signal<void(int)> invalidInstruction;
+    sigc::signal<void()> executionTerminated;
+    sigc::signal<void()> inputRequired;
+    sigc::signal<void()> stateChanged;    
+
     void setAddress(int newAddress)
     {
         m_computer->setAddress(newAddress);
-        onStateChanged();
+        stateChanged.emit();
     }
 
     void setInput(int inputValue)
@@ -70,7 +73,7 @@ public:
     void executeUntil(int address);
     void resetComputer();
     void terminateExecution();
-    
+
     virtual ~ComputerRunner() {
         if (m_runner.joinable())
             m_runner.join();
