@@ -59,6 +59,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     deviceStates->addComputerStateValue(computer->inputBus().lock());
     deviceStates->addComputerStateValue(computer->outputBus().lock());
+    deviceStates->addComputerStateValue(computer->externalBus().lock());
     deviceStates->addComputerStateValue(computer->addressBus().lock());
     deviceStates->addDevice(computer->busTransceiver().lock());
     deviceStates->addDevice(computer->processor().lock());

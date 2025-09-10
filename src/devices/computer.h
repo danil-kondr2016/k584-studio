@@ -86,12 +86,16 @@ public:
         return m_Output;
     }
 
+    std::weak_ptr<PinGroup> externalBus() const {
+        return m_External;
+    }
+
     std::weak_ptr<PinGroup> addressBus() const {
         return m_Address;
     }
 
     std::vector<std::shared_ptr<NamedValue>> computerState() const {
-        return {m_Input, m_Output, m_Address};
+        return {m_Input, m_Output, m_External, m_Address};
     }
 
     ReadOnlyMemory *rom() const {
