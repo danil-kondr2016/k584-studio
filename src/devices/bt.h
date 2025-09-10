@@ -31,6 +31,7 @@
 
 namespace ObjectID {
 const int Device_BT = 4;
+const ObjectID Device_BT_OE_Decoder = Create(Device_BT, Type::CommandFieldDecoder, 1);
 }
 
 class BusTransceiver : public Device
@@ -39,8 +40,10 @@ private:
     std::shared_ptr<Register> m_R1, m_R2;
     std::shared_ptr<PinGroup> m_M1, m_M2, m_M3;
     std::shared_ptr<PinGroup> m_MI;
+    std::shared_ptr<SinglePin> m_OE;
     std::shared_ptr<SinglePin> m_DTM, m_DRA;
 
+    std::shared_ptr<CommandDecoder> m_OEDecoder;
     std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
     bool executeNanoinstruction(BTCommand::Nanoinstruction &instr);
@@ -72,11 +75,11 @@ public:
     }
 
     std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const override {
-        return {m_MI};
+        return {m_OE, m_MI};
     }
 
     std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoders() const override {
-        return {m_CommandDecoder};
+        return {m_OEDecoder, m_CommandDecoder};
     }
 
     bool execute() override;
@@ -88,6 +91,7 @@ public:
         m_M3->reset();
         m_R1->reset();
         m_R2->reset();
+        m_OE->reset();
         m_DTM->reset();
         m_DRA->reset();
     }
@@ -106,6 +110,10 @@ public:
 
     std::shared_ptr<PinGroup> MI() const {
         return m_MI;
+    }
+
+    std::shared_ptr<SinglePin> outputEnable() const {
+        return m_OE;
     }
 
     std::shared_ptr<SinglePin> dataTransmissionMaintenance() const {

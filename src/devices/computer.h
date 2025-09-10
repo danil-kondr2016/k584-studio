@@ -53,7 +53,7 @@ private:
     std::unique_ptr<ReadOnlyMemory> m_ROM;
     std::unique_ptr<FullMicrocodeWordDecoder> m_Decoder;
 
-    ExecutionResult executeBT(unsigned opcode, bool takeInput=true);
+    ExecutionResult executeBT(unsigned opcode, bool outputEnable, bool takeInput=true);
     bool takeDataFromMPC(unsigned opcode);
     ExecutionResult executeMPC(unsigned opcode);
     ExecutionResult executeCPU(unsigned opcode, bool carry);
