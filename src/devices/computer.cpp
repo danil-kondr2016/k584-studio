@@ -97,6 +97,9 @@ Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool outputEnable
     }
     m_Input->setValue(M1->value());
     m_Output->setValue(M2->value());
+    if (outputEnable) {
+        m_External->setValue(M3->value());
+    }
     return ExecutionResult::Success;
 }
 
