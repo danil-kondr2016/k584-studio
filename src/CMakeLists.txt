@@ -15,6 +15,7 @@ set(PROJECT_SOURCES
         devices/computer.h devices/computer.cpp
         devices/computerrunner.h devices/computerrunner.cpp
         devices/readonlymemory.h devices/readonlymemory.cpp
+        devices/externalsystem.h devices/externalsystem.cpp
         # Command decoder classes
         devices/commanddecoder.h
         devices/cpucommand.h devices/cpucommand.cpp
