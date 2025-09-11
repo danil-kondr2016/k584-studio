@@ -29,6 +29,7 @@ void ExternalSystem::setData(unsigned data) {
     if (m_TX->value()) {
         m_DTA->setValue(true);
         m_Data->setValue(data);
+        hasOutput.emit(data);
     }
 }
 

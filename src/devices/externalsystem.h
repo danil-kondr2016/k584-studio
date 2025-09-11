@@ -5,6 +5,8 @@
 #include "device.h"
 #include "singlepin.h"
 
+#include <sigc++/signal.h>
+
 namespace ObjectID {
 const int Device_External = 5;
 const ObjectID Device_External_Ready_Decoder = Create(Device_External, Type::CommandFieldDecoder, 1);
@@ -113,6 +115,8 @@ public:
         m_DS->reset();
         m_Data->reset();
     }
+
+    sigc::signal<void(unsigned)> hasOutput;
 };
 
 #endif
