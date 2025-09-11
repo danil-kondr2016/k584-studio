@@ -24,7 +24,7 @@ void ExternalSystem::setData(unsigned data) {
         m_Data->setValue(data);
     }
 
-    // Если данные переданы на внешнюю систему на ЭВМ,
+    // Если данные переданы на внешнюю систему с ЭВМ,
     // ставим сигнал ППД
     if (m_TX->value()) {
         m_DTA->setValue(true);
