@@ -31,8 +31,10 @@ bool ExternalSystem::execute()
     // Выдача данных на ЭВМ по срезу сигнала ГТ
     if (!m_WantsInput) {
         m_WantsInput = m_ReadyPrev && !m_ReadyCurrent;
-        m_DS->reset();
-        m_Data->reset();
+        if (m_WantsInput) {
+            m_DS->reset();
+            m_Data->reset();
+        }
     }
 
     if (m_WantsInput) {
