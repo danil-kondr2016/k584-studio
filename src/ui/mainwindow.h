@@ -122,5 +122,13 @@ private Q_SLOTS:
     void about();
 
     void invalidInstruction(int IP);
+
+Q_SIGNALS:
+    void inputRequired();
+
+private:
+    void reemitInputRequired() {
+        Q_EMIT inputRequired();
+    }
 };
 #endif // MAINWINDOW_H
