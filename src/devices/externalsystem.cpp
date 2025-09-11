@@ -41,6 +41,7 @@ bool ExternalSystem::execute()
         if (m_DS->value() && m_DRA->value()) {
             m_DS->reset();
             m_Data->reset();
+            m_WantsInput = false;
         }
     }
 
