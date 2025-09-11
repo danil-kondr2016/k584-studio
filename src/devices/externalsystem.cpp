@@ -7,6 +7,7 @@ ExternalSystem::ExternalSystem()
 , m_Ready(new SinglePin("ГТ"))
 , m_TX(new SinglePin("ПД"))
 , m_DRA(new SinglePin("ППД"))
+, m_DTA(new SinglePin("ППД"))
 , m_DS(new SinglePin("СД"))
 , m_Data(new PinGroup("МВн", 16))
 , m_ReadyDecoder(new BooleanCommandDecoder(ObjectID::Device_External_Ready_Decoder))
@@ -18,8 +19,17 @@ ExternalSystem::ExternalSystem()
 void ExternalSystem::setData(unsigned data) {
     // Если данные пришли с внешней системы на ЭВМ,
     // ставим сигнал СД
-    m_DS->setValue(true);
-    m_Data->setValue(data);
+    if (m_WantsInput) {
+        m_DS->setValue(true);
+        m_Data->setValue(data);
+    }
+
+    // Если данные переданы на внешнюю систему на ЭВМ,
+    // ставим сигнал ППД
+    if (m_TX->value()) {
+        m_DTA->setValue(true);
+        m_Data->setValue(data);
+    }
 }
 
 bool ExternalSystem::execute()
@@ -45,6 +55,13 @@ bool ExternalSystem::execute()
             m_Data->reset();
             m_WantsInput = false;
         }
+    }
+
+    // Если данные переданы, машина их подтвердила и сняла
+    // сигнал ПД, то система снимает данные
+    if (!m_TX->value()) {
+        m_DTA->reset();
+        m_Data->reset();
     }
 
     return true;

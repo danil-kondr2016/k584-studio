@@ -23,6 +23,7 @@ private:
     std::shared_ptr<SinglePin> m_Ready;
     std::shared_ptr<SinglePin> m_TX;
     std::shared_ptr<SinglePin> m_DRA;
+    std::shared_ptr<SinglePin> m_DTA;
 
     std::shared_ptr<SinglePin> m_DS;
     std::shared_ptr<PinGroup> m_Data;
@@ -43,7 +44,7 @@ public:
     }
 
     std::vector<std::shared_ptr<SinglePin>> outputs() const override {
-        return {m_DS, m_Data};
+        return {m_DS, m_DTA, m_Data};
     }
 
     std::vector<std::shared_ptr<Register>> registers() const override {
@@ -75,6 +76,7 @@ public:
         m_DRA->reset();
         m_Data->reset();
         m_DS->reset();
+        m_DTA->reset();
     }
 
     std::shared_ptr<PinGroup> dataBus() const {
@@ -91,6 +93,10 @@ public:
 
     std::shared_ptr<SinglePin> dataReceivingAcknowledgement() const {
         return m_DRA;
+    }
+
+    std::shared_ptr<SinglePin> dataTransmissionAcknowledgement() const {
+        return m_DTA;
     }
 
     std::shared_ptr<SinglePin> dataStrobe() const {
