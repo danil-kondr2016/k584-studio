@@ -38,6 +38,7 @@ class BusTransceiver : public Device
 private:
     std::shared_ptr<Register> m_R1, m_R2;
     std::shared_ptr<PinGroup> m_M1, m_M2, m_M3;
+    std::shared_ptr<PinGroup> m_M2X, m_M3X;
     std::shared_ptr<PinGroup> m_MI;
     std::shared_ptr<SinglePin> m_DTM, m_DRA;
 
@@ -86,6 +87,8 @@ public:
         m_M1->reset();
         m_M2->reset();
         m_M3->reset();
+        m_M2X->reset();
+        m_M3X->reset();
         m_R1->reset();
         m_R2->reset();
         m_DTM->reset();
@@ -102,6 +105,14 @@ public:
 
     std::shared_ptr<PinGroup> M3() const {
         return m_M3;
+    }
+
+    std::shared_ptr<PinGroup> M2X() const {
+        return m_M2X;
+    }
+
+    std::shared_ptr<PinGroup> M3X() const {
+        return m_M3X;
     }
 
     std::shared_ptr<PinGroup> MI() const {
