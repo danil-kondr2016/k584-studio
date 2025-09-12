@@ -71,7 +71,7 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->logicalMuxer().lock());
     deviceCommands->addDevice(computer->microprogramController().lock());
 
-    runner->inputRequired.connect(sigc::mem_fun(*this, &MainWindow::provideInput));
+    runner->inputRequired.connect(sigc::mem_fun(*this, &MainWindow::reemitInputRequired));
     runner->executionTerminated.connect(sigc::mem_fun(*deviceStates, &ComputerStateModel::onExecutionTerminated));
     runner->executionTerminated.connect(sigc::mem_fun(*this, &MainWindow::onExecutionTerminated));
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
@@ -79,6 +79,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(rom, &ComputerCodeModel::fileLoaded, this, &MainWindow::onFileLoaded);
     connect(rom, &ComputerCodeModel::linesPasted, this, &MainWindow::selectCodeRows);
     connect(ui->about_qt, &QAction::triggered, &QApplication::aboutQt);
+    connect(this, &MainWindow::inputRequired, this, &MainWindow::provideInput);
     runner->invalidInstruction.connect(sigc::mem_fun(*this, &MainWindow::invalidInstruction));
 
     QClipboard *clipboard = QGuiApplication::clipboard();
