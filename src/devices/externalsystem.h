@@ -109,10 +109,15 @@ public:
         return m_WantsInput;
     }
 
+    bool takesData() const {
+        return m_DTA->value();
+    }
+
     void setData(unsigned data);
 
     void resetData() {
         m_DS->reset();
+        m_DTA->reset();
         m_Data->reset();
     }
 
