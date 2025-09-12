@@ -10,9 +10,9 @@ ExternalSystem::ExternalSystem()
 , m_DTA(new SinglePin("ППД"))
 , m_DS(new SinglePin("СД"))
 , m_Data(new PinGroup("МВн", 16))
-, m_ReadyDecoder(new BooleanCommandDecoder(ObjectID::Device_External_Ready_Decoder))
-, m_TXDecoder(new BooleanCommandDecoder(ObjectID::Device_External_TX_Decoder))
-, m_DRADecoder(new BooleanCommandDecoder(ObjectID::Device_External_DRA_Decoder))
+, m_ReadyDecoder(new BooleanCommandDecoder(ObjectID::Device_External_Ready_Decoder, "ГТ"))
+, m_TXDecoder(new BooleanCommandDecoder(ObjectID::Device_External_TX_Decoder, "ПД"))
+, m_DRADecoder(new BooleanCommandDecoder(ObjectID::Device_External_DRA_Decoder, "ППД"))
 {
 }
 
