@@ -44,13 +44,10 @@ Computer::Computer()
         new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 2), "ПД"));
     std::shared_ptr<BooleanCommandDecoder> signal_dra(
         new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 3), "ППД"));
-    std::shared_ptr<BooleanCommandDecoder> signal_outack(
-        new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 4), "РВ"));
 
     m_Decoder->addField(signal_ready);
     m_Decoder->addField(signal_dtx);
     m_Decoder->addField(signal_dra);
-    m_Decoder->addField(signal_outack);
 
     m_Decoder->addFields(m_BT->microcodeDecoders());
     m_Decoder->addFields(m_CPU->microcodeDecoders());
@@ -73,13 +70,15 @@ void Computer::cancelInput()
     m_inputValue.reset();
 }
 
-Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool takeInput)
+Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool outputEnable, bool takeInput)
 {
     std::shared_ptr<PinGroup> M1, M2, M3, MI;
+    std::shared_ptr<SinglePin> OE;
     M1 = m_BT->M1();
     M2 = m_BT->M2();
     M3 = m_BT->M3();
     MI = m_BT->MI();
+    OE = m_BT->outputEnable();
 
     if (takeInput && BTCommand::requiresInput(opcode)) {
         if (!m_inputValue)
@@ -92,11 +91,15 @@ Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool takeInput)
     M2->setValue(m_Output->value());
     M3->setValue(m_External->value());
     MI->setValue(opcode);
+    OE->setValue(outputEnable);
     if (!m_BT->execute()) {
         return ExecutionResult::InvalidInstruction;
     }
     m_Input->setValue(M1->value());
     m_Output->setValue(M2->value());
+    if (outputEnable) {
+        m_External->setValue(M3->value());
+    }
     return ExecutionResult::Success;
 }
 
@@ -208,7 +211,7 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     // ввод из М3, ничего не блокируем, значение уже введено и хранится
     // в отдельной переменной
 
-    auto bt_result = executeBT(values[bt_cmd_id]);
+    auto bt_result = executeBT(values[bt_cmd_id], values[ObjectID::Device_BT_OE_Decoder]);
     if (bt_result != ExecutionResult::Success) {
         return bt_result;
     }
@@ -225,7 +228,7 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     if (cpu_result != ExecutionResult::Success) {
         return cpu_result;
     }
-    executeBT(values[bt_cmd_id], false);
+    executeBT(values[bt_cmd_id], values[ObjectID::Device_BT_OE_Decoder], false);
 
     // 3. Исполняем команду для МЛУ. БМП отдал значения своих выходов
     auto lm_result = executeLM(values[lm_cmd_id]);
@@ -238,7 +241,7 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     if (mpc_result != ExecutionResult::Success) {
         return mpc_result;
     }
-    executeBT(values[bt_cmd_id], false);
+    executeBT(values[bt_cmd_id], values[ObjectID::Device_BT_OE_Decoder], false);
 
     return ExecutionResult::Success;
 }
