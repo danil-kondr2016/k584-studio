@@ -26,9 +26,7 @@ private:
     std::shared_ptr<SinglePin> m_TX;
     std::shared_ptr<SinglePin> m_DRA;
     std::shared_ptr<SinglePin> m_DTA;
-
     std::shared_ptr<SinglePin> m_DS;
-    std::shared_ptr<PinGroup> m_Data;
 
     std::shared_ptr<BooleanCommandDecoder> m_ReadyDecoder;
     std::shared_ptr<BooleanCommandDecoder> m_TXDecoder;
@@ -42,11 +40,11 @@ public:
     }
 
     std::vector<std::shared_ptr<SinglePin>> inputs() const override {
-        return {m_Ready, m_TX, m_DRA, m_Data};
+        return {m_Ready, m_TX, m_DRA};
     }
 
     std::vector<std::shared_ptr<SinglePin>> outputs() const override {
-        return {m_DS, m_DTA, m_Data};
+        return {m_DS, m_DTA};
     }
 
     std::vector<std::shared_ptr<Register>> registers() const override {
@@ -76,13 +74,8 @@ public:
         m_Ready->reset();
         m_TX->reset();
         m_DRA->reset();
-        m_Data->reset();
         m_DS->reset();
         m_DTA->reset();
-    }
-
-    std::shared_ptr<PinGroup> dataBus() const {
-        return m_Data;
     }
 
     std::shared_ptr<SinglePin> ready() const {
@@ -113,15 +106,14 @@ public:
         return m_DTA->value();
     }
 
-    void setData(unsigned data);
+    void setData();
 
     void resetData() {
         m_DS->reset();
         m_DTA->reset();
-        m_Data->reset();
     }
 
-    sigc::signal<void(unsigned)> hasOutput;
+    sigc::signal<void()> hasOutput;
 };
 
 #endif
