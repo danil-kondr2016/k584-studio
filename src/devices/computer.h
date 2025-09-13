@@ -122,6 +122,10 @@ public:
         return m_inputValue.has_value();
     }
 
+    bool wantsInput() const {
+        return m_ES->givesData();
+    }
+    
     ExecutionResult executeSingleInstruction();
 
 public:

@@ -31,7 +31,8 @@ bool ComputerRunner::get_input()
 
 void ComputerRunner::singleStep()
 {
-    m_computer->cancelInput();
+    if (!m_computer->wantsInput())
+        m_computer->cancelInput();
     std::thread(
         [this] {
             bool end = false;
@@ -79,7 +80,8 @@ void ComputerRunner::executeUntil(int address)
                 break;
 
             if (result != ExecResult::RequireInput)
-                m_computer->cancelInput();
+                if (!m_computer->wantsInput())
+                    m_computer->cancelInput();
 
             result = m_computer->executeSingleInstruction();
             if (result == ExecResult::InvalidInstruction) {
