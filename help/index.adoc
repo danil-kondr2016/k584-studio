@@ -51,6 +51,8 @@ include::k584vv1.adoc[]
 
 include::logicmux.adoc[]
 
+include::external.adoc[]
+
 include::user_interface.adoc[]
 
 include::how_to_use.adoc[]
