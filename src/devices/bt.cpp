@@ -29,6 +29,8 @@ BusTransceiver::BusTransceiver()
     , m_M1(new PinGroup("М1", 16))
     , m_M2(new PinGroup("М2", 16))
     , m_M3(new PinGroup("М3", 16))
+    , m_M2X(new PinGroup("M2X", 8))
+    , m_M3X(new PinGroup("M3X", 8))
     , m_MI(new PinGroup("МИ", 8, 0x10))
     , m_OE(new SinglePin("РВ"))
     , m_DTM(new SinglePin("СД"))
@@ -46,15 +48,11 @@ bool BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
         return true;
 
     BaseValue value;
-    // имитация работы внешней системы - в роли внешней системы
-    // выступает пользователь, который вводит число
-    if (instr.source == BUS::M3) {
-        m_DTM->setValue(true);
-    }
+    BaseValue valueX;
 
     switch (instr.source) {
     case BUS::M1: value = m_M1->value(); break;
-    case BUS::M2: value = m_M2->value(); break;
+    case BUS::M2: value = m_M2->value(); valueX = m_M2X->value(); break;
     case BUS::M3: value = m_M3->value(); break;
     case BUS::R1: value = m_R1->value(); break;
     case BUS::R2: value = m_R2->value(); break;
@@ -69,16 +67,16 @@ bool BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
         }
     }
 
-    // имитация работы внешней системы
-    if (instr.dest == BUS::M3) {
-        if (m_OE->value())
-            m_DRA->setValue(true);
-    }
-
     switch (instr.dest) {
     case BUS::M1: m_M1->setValue(value); break;
     case BUS::M2: m_M2->setValue(value); break;
-    case BUS::M3: if (m_OE->value()) m_M3->setValue(value); break;
+    case BUS::M3:
+        if (m_OE->value()) {
+            m_M3->setValue(value);
+            if (instr.source == BUS::M2)
+                m_M3X->setValue(valueX);
+        }
+        break;
     case BUS::R1: m_R1->setValue(value); break;
     case BUS::R2: m_R2->setValue(value); break;
     default: throw std::logic_error("invalid value of destination");
@@ -89,9 +87,6 @@ bool BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
 
 bool BusTransceiver::execute()
 {
-    m_DTM->reset();
-    m_DRA->reset();
-
     if (m_MI->value() == BTCommand::FORBIDDEN_OPCODE) {
         // Запрещена выдача команды М2 := М1, М1 := М2
         return false;

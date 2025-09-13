@@ -24,6 +24,7 @@
 #include "mpc.h"
 #include "lm.h"
 #include "bt.h"
+#include "externalsystem.h"
 
 #include "namedvalue.h"
 #include "singlepin.h"
@@ -48,8 +49,10 @@ private:
     std::shared_ptr<MicroprogramController> m_MPC;
     std::shared_ptr<LogicalMuxer> m_LM;
     std::shared_ptr<BusTransceiver> m_BT;
+    std::shared_ptr<ExternalSystem> m_ES;
 
     std::shared_ptr<PinGroup> m_Input, m_Output, m_External, m_Address;
+    std::shared_ptr<PinGroup> m_Control, m_ExternalCtl;
     std::unique_ptr<ReadOnlyMemory> m_ROM;
     std::unique_ptr<FullMicrocodeWordDecoder> m_Decoder;
 
@@ -58,6 +61,7 @@ private:
     ExecutionResult executeMPC(unsigned opcode);
     ExecutionResult executeCPU(unsigned opcode, bool carry);
     ExecutionResult executeLM(unsigned opcode);
+    ExecutionResult executeES();
 
 public:
     Computer();
@@ -76,6 +80,10 @@ public:
 
     std::weak_ptr<BusTransceiver> busTransceiver() const {
         return m_BT;
+    }
+
+    std::weak_ptr<ExternalSystem> externalSystem() const {
+        return m_ES;
     }
 
     std::weak_ptr<PinGroup> inputBus() const {
@@ -114,6 +122,10 @@ public:
         return m_inputValue.has_value();
     }
 
+    bool wantsInput() const {
+        return m_ES->givesData();
+    }
+    
     ExecutionResult executeSingleInstruction();
 
 public:

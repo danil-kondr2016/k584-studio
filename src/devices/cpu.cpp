@@ -78,6 +78,8 @@ bool MicroprocessorUnit::execute()
     const Command &cmd = CPUCommand::lookup_table[opcode];
 
     m_OutFlags->reset();
+    m_DO->reset();
+    m_DA->reset();
     BaseValue old_wr = m_WR->value();
     // выполняем операцию в зависимости от типа
     switch (cmd.operation) {
