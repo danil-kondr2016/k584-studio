@@ -72,8 +72,9 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->microprogramController().lock());
 
     runner->inputRequired.connect(sigc::mem_fun(*this, &MainWindow::reemitInputRequired));
-    runner->executionTerminated.connect(sigc::mem_fun(*deviceStates, &ComputerStateModel::onExecutionTerminated));
-    runner->executionTerminated.connect(sigc::mem_fun(*this, &MainWindow::onExecutionTerminated));
+    runner->executionTerminated.connect(sigc::mem_fun(*this, &MainWindow::reemitExecutionTerminated));
+    connect(this, &MainWindow::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
+    connect(this, &MainWindow::executionTerminated, this, &MainWindow::onExecutionTerminated);
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
     connect(rom, &ComputerCodeModel::codeLoaded, this, &MainWindow::onCodeLoaded);
     connect(rom, &ComputerCodeModel::fileLoaded, this, &MainWindow::onFileLoaded);

@@ -125,10 +125,15 @@ private Q_SLOTS:
 
 Q_SIGNALS:
     void inputRequired();
+    void executionTerminated();
 
 private:
     void reemitInputRequired() {
         Q_EMIT inputRequired();
+    }
+
+    void reemitExecutionTerminated() {
+        Q_EMIT executionTerminated();
     }
 };
 #endif // MAINWINDOW_H
