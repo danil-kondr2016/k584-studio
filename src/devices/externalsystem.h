@@ -21,6 +21,7 @@ private:
     bool m_ReadyCurrent = false;
 
     bool m_WantsInput = false;
+    bool m_Lock = false;
 
     std::shared_ptr<SinglePin> m_Ready;
     std::shared_ptr<SinglePin> m_TX;
@@ -111,6 +112,10 @@ public:
     void resetData() {
         m_DS->reset();
         m_DTA->reset();
+    }
+
+    void lockReady() {
+        m_Lock = true;
     }
 
     sigc::signal<void()> hasOutput;

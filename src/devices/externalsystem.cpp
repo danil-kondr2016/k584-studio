@@ -33,8 +33,12 @@ void ExternalSystem::setData() {
 bool ExternalSystem::execute()
 {
     // Обнаружение фронта и среза
-    m_ReadyPrev = m_ReadyCurrent;
-    m_ReadyCurrent = m_Ready->value();
+    if (!m_Lock) {
+        m_ReadyPrev = m_ReadyCurrent;
+        m_ReadyCurrent = m_Ready->value();
+    }
+
+    m_Lock = false;
 
     // Выдача данных на ЭВМ по срезу сигнала ГТ
     if (!m_WantsInput) {
