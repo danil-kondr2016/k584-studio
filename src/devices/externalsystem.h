@@ -72,6 +72,8 @@ public:
 
     void reset() override {
         m_ReadyPrev = m_ReadyCurrent = false;
+        m_Lock = false;
+        m_WantsInput = false;
         m_Ready->reset();
         m_TX->reset();
         m_DRA->reset();
