@@ -91,16 +91,9 @@ Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool outputEnable
     }
     m_Input->setValue(M1->value());
     m_Output->setValue(M2->value());
-    if (outputEnable) {
-        m_External->setValue(M3->value());
-    }
+    m_External->setValue(M3->value());
     m_Control->setValue(M2X->value());
-    if (outputEnable) {
-        m_ExternalCtl->setValue(M3X->value());
-    }
-    else {
-        m_ExternalCtl->reset();
-    }
+    m_ExternalCtl->setValue(M3X->value());
 
     return ExecutionResult::Success;
 }
@@ -230,6 +223,9 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     m_Control->reset();
     if (m_inputValue) {
         m_External->setValue(*m_inputValue);
+    }
+    else {
+        m_External->reset();
     }
     m_ExternalCtl->reset();
 
