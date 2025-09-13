@@ -225,6 +225,14 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     ObjectID::ObjectID cpu_ci_id = m_CPU->carryInputDecoder()->objectId();
     ObjectID::ObjectID lm_cmd_id = m_LM->command()->objectId();
 
+    m_Input->reset();
+    m_Output->reset();
+    m_Control->reset();
+    if (m_inputValue) {
+        m_External->setValue(*m_inputValue);
+    }
+    m_ExternalCtl->reset();
+
     // 0. Берём сигналы ГТ, ПД, ППД и загружаем их во внешнюю систему
     BaseValue signals = 0;
     signals |= (values[ObjectID::Device_External_Ready_Decoder]) ? 1 : 0;
