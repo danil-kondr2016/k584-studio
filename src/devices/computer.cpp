@@ -184,6 +184,9 @@ Computer::ExecutionResult Computer::executeES()
     TX->setValue((value & 2) != 0);
     DRA->setValue((value & 4) != 0);
 
+    if (TX->value())
+        m_ES->setData();
+
     m_ES->execute();
     if (m_ES->givesData() && !m_ES->hasInput())
         return ExecutionResult::RequireInput;
