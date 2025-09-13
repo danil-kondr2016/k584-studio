@@ -103,6 +103,10 @@ public:
         return m_WantsInput;
     }
 
+    bool hasInput() const {
+        return m_DS->value();
+    }
+
     bool takesData() const {
         return m_DTA->value();
     }
