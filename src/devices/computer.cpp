@@ -19,8 +19,8 @@
 
 #include "computer.h"
 
+#include "devices/externalsystem.h"
 #include "mpccommand.h"
-#include "btcommand.h"
 
 #include "objectid.h"
 
@@ -31,24 +31,20 @@ Computer::Computer()
     , m_MPC(new MicroprogramController)
     , m_LM(new LogicalMuxer)
     , m_BT(new BusTransceiver)
+    , m_ES(new ExternalSystem)
     , m_Input(new PinGroup("МВх", 16))
     , m_Output(new PinGroup("МВ", 16))
     , m_External(new PinGroup("ВнМ", 16))
     , m_Address(new PinGroup("МА", 10))
+    , m_Control(new PinGroup("МВ2", 8))
+    , m_ExternalCtl(new PinGroup("ВнМ2", 8))
     , m_ROM(new ReadOnlyMemory)
     , m_Decoder(new FullMicrocodeWordDecoder)
 {
-    std::shared_ptr<BooleanCommandDecoder> signal_ready(
-        new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 1), "ГТ"));
-    std::shared_ptr<BooleanCommandDecoder> signal_dtx(
-        new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 2), "ПД"));
-    std::shared_ptr<BooleanCommandDecoder> signal_dra(
-        new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 3), "ППД"));
+    std::shared_ptr<BooleanCommandDecoder> signal_outack(
+        new BooleanCommandDecoder(ObjectID::Create(0, ObjType::CommandFieldDecoder, 4), "РВ"));
 
-    m_Decoder->addField(signal_ready);
-    m_Decoder->addField(signal_dtx);
-    m_Decoder->addField(signal_dra);
-
+    m_Decoder->addFields(m_ES->microcodeDecoders());
     m_Decoder->addFields(m_BT->microcodeDecoders());
     m_Decoder->addFields(m_CPU->microcodeDecoders());
     m_Decoder->addFields(m_LM->microcodeDecoders());
@@ -63,6 +59,7 @@ void Computer::setAddress(int newAddress)
 void Computer::setInput(int inputValue)
 {
     m_inputValue = inputValue;
+    m_ES->setData();
 }
 
 void Computer::cancelInput()
@@ -70,26 +67,23 @@ void Computer::cancelInput()
     m_inputValue.reset();
 }
 
-Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool outputEnable, bool takeInput)
+Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool outputEnable, bool)
 {
-    std::shared_ptr<PinGroup> M1, M2, M3, MI;
+    std::shared_ptr<PinGroup> M1, M2, M3, MI, M2X, M3X;
     std::shared_ptr<SinglePin> OE;
     M1 = m_BT->M1();
     M2 = m_BT->M2();
     M3 = m_BT->M3();
+    M2X = m_BT->M2X();
+    M3X = m_BT->M3X();
     MI = m_BT->MI();
     OE = m_BT->outputEnable();
 
-    if (takeInput && BTCommand::requiresInput(opcode)) {
-        if (!m_inputValue)
-            return ExecutionResult::RequireInput;
-    }
-    if (m_inputValue) {
-        m_External->setValue(*m_inputValue);
-    }
     M1->setValue(m_Input->value());
     M2->setValue(m_Output->value());
     M3->setValue(m_External->value());
+    M2X->setValue(m_Control->value());
+    M3X->setValue(m_ExternalCtl->value());
     MI->setValue(opcode);
     OE->setValue(outputEnable);
     if (!m_BT->execute()) {
@@ -100,6 +94,14 @@ Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool outputEnable
     if (outputEnable) {
         m_External->setValue(M3->value());
     }
+    m_Control->setValue(M2X->value());
+    if (outputEnable) {
+        m_ExternalCtl->setValue(M3X->value());
+    }
+    else {
+        m_ExternalCtl->reset();
+    }
+
     return ExecutionResult::Success;
 }
 
@@ -150,8 +152,8 @@ Computer::ExecutionResult Computer::executeLM(unsigned int opcode)
         inputs[i]->setValue(outputFlags[i]->value());
     }
 
-    inputs[12]->setValue(m_BT->dataTransmissionMaintenance()->value());
-    inputs[13]->setValue(m_BT->dataReceivingAcknowledgement()->value());
+    inputs[12]->setValue(m_ES->dataStrobe()->value());
+    inputs[13]->setValue(m_ES->dataTransmissionAcknowledgement()->value());
 
     m_LM->MI()->setValue(opcode);
     if (!m_LM->execute()) {
@@ -172,6 +174,26 @@ Computer::ExecutionResult Computer::executeMPC(unsigned int opcode)
         return ExecutionResult::InvalidInstruction;
     }
     m_Address->setValue(m_MPC->addressBus()->value());
+
+    return ExecutionResult::Success;
+}
+
+Computer::ExecutionResult Computer::executeES()
+{
+    BaseValue value = m_ExternalCtl->value();
+    std::shared_ptr<SinglePin> RD, TX, DRA;
+
+    RD = m_ES->ready();
+    TX = m_ES->dataTransmission();
+    DRA = m_ES->dataReceivingAcknowledgement();
+
+    RD->setValue((value & 1) != 0);
+    TX->setValue((value & 2) != 0);
+    DRA->setValue((value & 4) != 0);
+
+    m_ES->execute();
+    if (m_ES->givesData() && !m_ES->hasInput())
+        return ExecutionResult::RequireInput;
 
     return ExecutionResult::Success;
 }
@@ -203,6 +225,13 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     ObjectID::ObjectID cpu_ci_id = m_CPU->carryInputDecoder()->objectId();
     ObjectID::ObjectID lm_cmd_id = m_LM->command()->objectId();
 
+    // 0. Берём сигналы ГТ, ПД, ППД и загружаем их во внешнюю систему
+    BaseValue signals = 0;
+    signals |= (values[ObjectID::Device_External_Ready_Decoder]) ? 1 : 0;
+    signals |= (values[ObjectID::Device_External_TX_Decoder])    ? 2 : 0;
+    signals |= (values[ObjectID::Device_External_DRA_Decoder])   ? 4 : 0;
+    m_Control->setValue(signals);
+
     // 1. Исполняем команду для БМПП (мы так будем постоянно делать)
     // Если команда предполагает ввод из М3, то:
     //   1) посылаем сигнал о запросе ввода
@@ -214,6 +243,13 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     auto bt_result = executeBT(values[bt_cmd_id], values[ObjectID::Device_BT_OE_Decoder]);
     if (bt_result != ExecutionResult::Success) {
         return bt_result;
+    }
+
+    // Выполняем команды внешней системы
+    auto es_result = executeES();
+    if (es_result != ExecutionResult::Success) {
+        m_ES->lockReady();
+        return es_result;
     }
 
     // Если команда для БМУ предполагает выдачу РКМ на шину данных,
@@ -255,5 +291,8 @@ void Computer::resetComputer()
     m_Input->reset();
     m_Output->reset();
     m_Address->reset();
+    m_External->reset();
+    m_Control->reset();
+    m_ExternalCtl->reset();
     m_inputValue.reset();
 }
