@@ -80,3 +80,6 @@ CMakeLists.txt.user*
 .uic/
 /build*/
 /winbuild/
+
+# Temporary files
+.$*.drawio.bkp
