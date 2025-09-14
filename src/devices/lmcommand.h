@@ -43,7 +43,7 @@ public:
         ArgumentTypeCount
     };
 
-    virtual int width() const override {return 10;}
+    virtual int width() const override {return 8;}
 
     virtual int fieldCount() const override {return 1;}
 
@@ -76,9 +76,9 @@ public:
         case RepresentationType::Decimal:
             return std::to_string(value);
         case RepresentationType::Hexadecimal:
-            return fmt::format("{1:0{0}x}", 3, value);
+            return fmt::format("{1:0{0}x}", 2, value);
         case RepresentationType::Binary:
-            return fmt::format("{1:0{0}b}", 10, value);
+            return fmt::format("{1:0{0}b}", 8, value);
         }
 
         throw std::logic_error("invalid type");

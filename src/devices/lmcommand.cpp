@@ -45,8 +45,8 @@ static std::map<ArgumentType, std::string> names
 
 std::string LMCommand::mnemonics(unsigned int opcode, bool formatM1)
 {
-    int m0 = (opcode >> 5) & 0x1F;
-    int m1 = (opcode) & 0x1F;
+    int m0 = (opcode >> 4) & 0x0F;
+    int m1 = (opcode) & 0x0F;
 
     if (m0 > ArgumentTypeCount || m1 > ArgumentTypeCount)
         return "???";
