@@ -67,10 +67,10 @@ std::shared_ptr<CommandTree> LMCommand::commandTree() const
 
     CommandTree::Node *root = result->root();
     for (int i = Zero; i < ArgumentTypeCount; i++) {
-        std::string title = mnemonics(i << 5, false);
+        std::string title = mnemonics(i << 4, false);
         std::unique_ptr<CommandTree::Group> group(new CommandTree::Group(title, objectId(), root));
         for (int j = Zero; j < ArgumentTypeCount; j++) {
-            unsigned opcode = (i << 5) | j;
+            unsigned opcode = (i << 4) | j;
             std::string title = mnemonics(opcode);
             std::unique_ptr<CommandTree::Leaf> cmd(new CommandTree::Leaf(title, opcode, objectId(), group.get()));
             group->addChild(std::move(cmd));
