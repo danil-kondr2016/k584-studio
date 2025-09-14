@@ -53,6 +53,8 @@ include::logicmux.adoc[]
 
 include::external.adoc[]
 
+include::microcommands.adoc[]
+
 include::user_interface.adoc[]
 
 include::how_to_use.adoc[]
