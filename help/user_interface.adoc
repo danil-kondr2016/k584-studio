@@ -57,7 +57,9 @@ image::images/toolbar.png[Панель инструментов]
 
 13. <<cmd-reset,Кнопка &laquo;Сброс&raquo;>>
 
-14. <<cmd-about,Кнопка &laquo;О программе&raquo;>>
+14. <<cmd-help,Кнопка &laquo;Справка&raquo;>>
+
+15. <<cmd-about,Кнопка &laquo;О программе&raquo;>>
 
 [#microcode-edit]
 == Окно редактирования микрокода
