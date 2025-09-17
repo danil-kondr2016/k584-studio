@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg height="128px" viewBox="0 0 128 128" width="128px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <linearGradient id="a" gradientTransform="matrix(0.232143 0 0 0.328947 -8.566925 263.826965)" gradientUnits="userSpaceOnUse" x1="88.595886" x2="536.595886" y1="-449.394012" y2="-449.394012">
+        <stop offset="0" stop-color="#26a269"/>
+        <stop offset="0.0384615" stop-color="#57e389"/>
+        <stop offset="0.0768555" stop-color="#2ec27e"/>
+        <stop offset="0.923077" stop-color="#2ec27e"/>
+        <stop offset="0.961538" stop-color="#57e389"/>
+        <stop offset="1" stop-color="#26a269"/>
+    </linearGradient>
+    <linearGradient id="b" gradientTransform="matrix(0.196428 0 0 0.342105 2.59729 299.740051)" gradientUnits="userSpaceOnUse" x1="88.595886" x2="536.595886" y1="-449.394012" y2="-449.394012">
+        <stop offset="0" stop-color="#241f31"/>
+        <stop offset="0.0500001" stop-color="#5e5c64"/>
+        <stop offset="0.099807" stop-color="#3d3846"/>
+        <stop offset="0.900001" stop-color="#3d3846"/>
+        <stop offset="0.950001" stop-color="#5e5c64"/>
+        <stop offset="1" stop-color="#241f31"/>
+    </linearGradient>
+    <path d="m 20 16 h 88 c 4.417969 0 8 3.582031 8 8 v 84 c 0 4.417969 -3.582031 8 -8 8 h -88 c -4.417969 0 -8 -3.582031 -8 -8 v -84 c 0 -4.417969 3.582031 -8 8 -8 z m 0 0" fill="url(#a)"/>
+    <path d="m 20 12 h 88 c 4.417969 0 8 3.582031 8 8 v 84 c 0 4.417969 -3.582031 8 -8 8 h -88 c -4.417969 0 -8 -3.582031 -8 -8 v -84 c 0 -4.417969 3.582031 -8 8 -8 z m 0 0" fill="#8ff0a4"/>
+    <path d="m 28 16 h 8 v 24 h -8 z m 0 0" fill="#e5a50a"/>
+    <path d="m 44 16 h 8 v 24 h -8 z m 0 0" fill="#e5a50a"/>
+    <path d="m 60 16 h 8 v 24 h -8 z m 0 0" fill="#e5a50a"/>
+    <path d="m 76 16 h 8 v 24 h -8 z m 0 0" fill="#e5a50a"/>
+    <path d="m 92 16 h 8 v 24 h -8 z m 0 0" fill="#e5a50a"/>
+    <path d="m 28 42 h 72 c 4.417969 0 8 3.582031 8 8 v 30 c 0 4.417969 -3.582031 8 -8 8 h -72 c -4.417969 0 -8 -3.582031 -8 -8 v -30 c 0 -4.417969 3.582031 -8 8 -8 z m 0 0" fill="url(#b)"/>
+    <path d="m 28 32 h 72 c 4.417969 0 8 3.582031 8 8 v 32 c 0 4.417969 -3.582031 8 -8 8 h -72 c -4.417969 0 -8 -3.582031 -8 -8 v -32 c 0 -4.417969 3.582031 -8 8 -8 z m 0 0" fill="#77767b"/>
+    <g fill="#e5a50a">
+        <path d="m 28 84 h 8 v 24 h -8 z m 0 0"/>
+        <path d="m 44 84 h 8 v 24 h -8 z m 0 0"/>
+        <path d="m 60 84 h 8 v 24 h -8 z m 0 0"/>
+        <path d="m 76 84 h 8 v 24 h -8 z m 0 0"/>
+        <path d="m 92 84 h 8 v 24 h -8 z m 0 0"/>
+        <path d="m 80 56 c 0 8.835938 -7.164062 16 -16 16 s -16 -7.164062 -16 -16 s 7.164062 -16 16 -16 s 16 7.164062 16 16 z m 0 0"/>
+    </g>
+</svg>
