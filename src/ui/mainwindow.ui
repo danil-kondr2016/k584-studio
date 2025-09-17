@@ -26,7 +26,7 @@
    <string>K584 Studio[*]</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="../resources.qrc">
+   <iconset theme="ru.danilakondr.K584Studio" resource="../resources.qrc">
     <normaloff>:/icons/k584_studio.ico</normaloff>:/icons/k584_studio.ico</iconset>
   </property>
   <widget class="QWidget" name="centralwidget">

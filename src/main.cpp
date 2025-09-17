@@ -18,6 +18,7 @@
  */
 
 #include "ui/mainwindow.h"
+#include "version.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -29,6 +30,12 @@
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
+    a.setApplicationName("K584Studio");
+    a.setApplicationDisplayName("K584 Studio");
+    a.setApplicationVersion(K584StudioVersionString);
+    a.setOrganizationDomain("danilakondr.ru");
+    a.setDesktopFileName("ru.danilakondr.K584Studio");
+
     QOperatingSystemVersion currentVersion = QOperatingSystemVersion::current();
     if (currentVersion.type() == QOperatingSystemVersion::Windows) {
         QStyle *style = nullptr;
@@ -58,7 +65,6 @@ int main(int argc, char *argv[])
     QIcon::setThemeName("breeze");
 
     MainWindow w;
-    w.setWindowIcon(QIcon(":/icons/k584_studio.ico"));
     w.loadFile(filePath);
     w.show();
 
