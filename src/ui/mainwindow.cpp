@@ -81,7 +81,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(rom, &ComputerCodeModel::linesPasted, this, &MainWindow::selectCodeRows);
     connect(ui->about_qt, &QAction::triggered, &QApplication::aboutQt);
     connect(this, &MainWindow::inputRequired, this, &MainWindow::provideInput);
-    runner->invalidInstruction.connect(sigc::mem_fun(*this, &MainWindow::invalidInstruction));
+    runner->invalidInstruction.connect(sigc::mem_fun(*this, &MainWindow::reemitInvalidInstruction));
+    connect(this, &MainWindow::invalidInstruction, this, &MainWindow::onInvalidInstruction);
 
     QClipboard *clipboard = QGuiApplication::clipboard();
     connect(clipboard, &QClipboard::changed, this, &MainWindow::enablePasteButton);
@@ -522,7 +523,7 @@ void MainWindow::selectCodeRows(int start, int count)
     }
 }
 
-void MainWindow::invalidInstruction(int IP)
+void MainWindow::onInvalidInstruction(int IP)
 {
     QString message = QString("Неправильная инструкция по адресу %1").arg(IP);
     QMessageBox::critical(this, QString("Ошибка"), message);

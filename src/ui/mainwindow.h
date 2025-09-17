@@ -121,11 +121,12 @@ private Q_SLOTS:
     void openHelp();
     void about();
 
-    void invalidInstruction(int IP);
+    void onInvalidInstruction(int IP);
 
 Q_SIGNALS:
     void inputRequired();
     void executionTerminated();
+    void invalidInstruction(int IP);
 
 private:
     void reemitInputRequired() {
@@ -134,6 +135,10 @@ private:
 
     void reemitExecutionTerminated() {
         Q_EMIT executionTerminated();
+    }
+
+    void reemitInvalidInstruction(int IP) {
+        Q_EMIT invalidInstruction(IP);
     }
 };
 #endif // MAINWINDOW_H
