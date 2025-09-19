@@ -25,41 +25,237 @@
 
 #include <map>
 
+/**
+ * \brief Декодер микрокоманды блока микропроцессоров.
+ */
 class CPUCommand : public CommandDecoder
 {
     using ObjID = ObjectID::ObjectID;
 public:
+    /**
+     * Конструктор декодера микрокоманды БМП.
+     * \param deviceId идентификатор декодера
+     */
     CPUCommand(ObjID deviceId) : CommandDecoder(deviceId)
     {}
 
+    /**
+     * \brief Наноинструкция блока микропроцессоров.
+     */
     struct Nanoinstruction {
+        /**
+         * \brief Операция
+         */
         enum class Operation : std::uint8_t {
-            NOP, SET_NC, ADD, AND, OR, XOR, NXOR,
-            SUM, SET,
-            LSL, LSR, ASL, ASR, RSL, RSR,
+            /**
+             * Нет операции.
+             */
+            NOP, 
+            /**
+             * Установка всех битов в инверсный входной перенос.
+             */
+            SET_NC, 
+            /**
+             * Сложение (инструкции АЛУ).
+             */
+            ADD, 
+            /**
+             * Побитовое И.
+             */
+            AND, 
+            /**
+             * Побитовое ИЛИ.
+             */
+            OR, 
+            /**
+             * Побитовое Исключающее ИЛИ.
+             */
+            XOR, 
+            /**
+             * Побитовое Исключающее ИЛИ-НЕ.
+             */
+            NXOR,
+            /**
+             * Сложение (прочие инструкции).
+             */
+            SUM,
+            /**
+             * Запись значения.
+             */
+            SET,
+            /**
+             * Сдвиг логический левый.
+             */
+            LSL, 
+            /**
+             * Сдвиг логический правый.
+             */
+            LSR, 
+            /**
+             * Сдвиг арифметический левый.
+             */
+            ASL, 
+            /**
+             * Сдвиг арифметический правый.
+             */
+            ASR, 
+            /**
+             * Сдвиг циклический левый.
+             */
+            RSL, 
+            /**
+             * Сдвиг циклический правый.
+             */
+            RSR,
         };
 
+        /**
+         * \brief Переменная (регистр, шина).
+         */
         enum class Variable : std::uint8_t {
-            NONE, RF0, RF1, RF2,
-            RF3, RF4, RF5, RF6,
-            RF7, WR, XWR, DO,
+            /**
+             * Ничего.
+             */
+            NONE, 
+            /**
+             * РОН0.
+             */
+            RF0, 
+            /**
+             * РОН1.
+             */
+            RF1, 
+            /**
+             * РОН2.
+             */
+            RF2,
+            /**
+             * РОН3.
+             */
+            RF3, 
+            /**
+             * РОН4.
+             */
+            RF4, 
+            /**
+             * РОН5.
+             */
+            RF5, 
+            /**
+             * РОН6.
+             */
+            RF6,
+            /**
+             * РОН7.
+             */
+            RF7,
+            /**
+             * РР.
+             */
+            WR, 
+            /**
+             * РРР.
+             */
+            XWR, 
+            /**
+             * Шина выхода (ШИНвх).
+             */
+            DO,
+            /**
+             * (РР,РРР).
+             */
             WR_XWR,
         };
 
+        /**
+         * \brief Аргумент (регистр, шина).
+         */
         enum class Argument : std::uint8_t {
-            NONE, RF0, RF1, RF2,
-            RF3, RF4, RF5, RF6,
-            RF7, WR, XWR, DI
+            /**
+             * Ничего.
+             */
+            NONE,
+            /**
+             * РОН0.
+             */
+            RF0, 
+             /**
+             * РОН1.
+             */
+            RF1,
+            /**
+             * РОН2.
+             */
+            RF2,
+            /**
+             * РОН3.
+             */
+            RF3, 
+            /**
+             * РОН4.
+             */
+            RF4, 
+            /**
+             * РОН5.
+             */
+            RF5, 
+            /**
+             * РОН6.
+             */
+            RF6,
+            /**
+             * РОН7.
+             */
+            RF7, 
+            /**
+             * РР.
+             */
+            WR, 
+            /**
+             * РРР.
+             */
+            XWR, 
+            /**
+             * Шина входа (ШИНвх).
+             */
+            DI
         };
 
+        /**
+         * \brief Операция
+         */
         Operation operation;
+        /**
+         * \brief Приёмник
+         */
         Variable target;
+        /**
+         * \brief Аргумент 1
+         */
         Argument arg1 : 4;
+        /**
+         * \brief Аргумент 2
+         */
         Argument arg2 : 4;
+        /**
+         * \brief Инверсия аргумента 1
+         */
         bool inv_arg1 : 1;
+        /**
+         * \brief Инверсия аргумента 2
+         */
         bool inv_arg2 : 1;
+        /**
+         * \brief Запись РР или РРР на шину адреса
+         */
         bool wr_to_da : 1;
 
+        /**
+         * \brief Преобразовать аргумент в строку.
+         * \param arg аргумент
+         * \param formatRF форматирование номера РОН
+         * \result название аргумента в кодировке UTF-8
+         */
         static std::string argumentToString(Argument arg, bool formatRF=true) {
             static std::map<Argument, std::string> argumentNames = {
                 {Argument::NONE, ""},
@@ -94,6 +290,12 @@ public:
             return formatRF ? argumentNames[arg] : argumentNamesNoRFNumber[arg];
         }
 
+        /**
+         * \brief Преобразовать переменную в строку.
+         * \param var переменная
+         * \param formatRF форматирование номера РОН
+         * \result название переменной в кодировке UTF-8
+         */
         static std::string variableToString(Variable var, bool formatRF=true) {
             static std::map<Variable, std::string> variableNames = {
                 {Variable::NONE, ""},
@@ -131,48 +333,187 @@ public:
         }
     };
 
+    /**
+     * \brief Описание инструкции для создания дерева микроинструкций и 
+     * таблицы наноинструкций. 
+     */
     struct InstructionDescription {
         enum class Operation  {
-            ALU, SUM, SET, LSL, LSR, ASL, ASR, RSL, RSR
+            /**
+             * Инструкция АЛУ.
+             */
+            ALU, 
+            /**
+             * Сумма.
+             */
+            SUM, 
+            /**
+             * Запись значения.
+             */
+            SET, 
+            /**
+             * Сдвиг логический левый.
+             */
+            LSL, 
+            /**
+             * Сдвиг логический правый.
+             */
+            LSR, 
+            /**
+             * Сдвиг арифметический левый.
+             */
+            ASL, 
+            /**
+             * Сдвиг арифметический правый.
+             */
+            ASR, 
+            /**
+             * Сдвиг циклический левый.
+             */
+            RSL, 
+            /**
+             * Сдвиг циклический правый.
+             */
+            RSR,
         };
 
+        /**
+         * \brief Аргумент.
+         */
         enum class Argument {
-            NONE, REG, WR, XWR, DI
+            /**
+             * Ничего.
+             */
+            NONE, 
+            /**
+             * Регистр общего назначения.
+             */
+            REG,
+            /**
+             * Рабочий регистр (РР).
+             */
+            WR, 
+            /**
+             * Расширенный рабочий регистр (РРР).
+             */
+            XWR, 
+            /**
+             * Шина входа (ШИНвх).
+             */
+            DI
         };
 
         enum class Variable {
-            REG, WR, XWR, DO, WR_XWR
+            /**
+             * Регистр общего назначения.
+             */
+            REG,
+            /**
+             * Рабочий регистр (РР).
+             */
+            WR, 
+            /**
+             * Расширенный рабочий регистр (РРР).
+             */
+            XWR,
+            /**
+             * Шина выхода (ШИНвых).
+             */
+            DO, 
+            /**
+             * (РР,РРР).
+             */
+            WR_XWR
         };
 
+        /**
+         * \brief Операция.
+         */
         Operation operation;
-        Argument arg1, arg2;
+        /**
+         * \brief Аргумент 1.
+         */
+        Argument arg1;
+        /**
+         * \brief Аргумент 2.
+         */
+        Argument arg2;
+        /**
+         * \brief Переменная.
+         */
         Variable target;
-        bool inv_arg1, inv_arg2;
+        /**
+         * \brief Инверсия аргумента 1.
+         */
+        bool inv_arg1;
+        /**
+         * \brief Инверсия аргумента 1.
+         */
+        bool inv_arg2;
+        /**
+         * \brief Битовое поле в текстовом виде.
+         */
         wchar_t bit_field[10];
+        /**
+         * \brief Запись РР или РРР на шину адреса
+         */
         bool wr_to_da;
         wchar_t help[128];
-        unsigned bit_value = 0, bit_mask = 0;
+        /**
+         * \brief Значение опкода инструкции.
+         */
+        unsigned bit_value = 0;
+        /**
+         * \brief Битовая маска инструкции.
+         */
+        unsigned bit_mask = 0;
     };
 
+    /**
+     * \brief Количество типов инструкций.
+     */
     static const int instruction_kinds = 50;
 
+    /**
+     * \brief Таблица описания инструкций.
+     */
     class InstructionDescriptionTable : public std::array<InstructionDescription, instruction_kinds>
     {
     public:
         InstructionDescriptionTable(std::initializer_list<InstructionDescription> array);
     };
 
+    /**
+     * \brief Таблица наноинструкций.
+     */
     class NanoinstructionTable : public std::array<Nanoinstruction, 512>
     {
     private:
+        /**
+         * \brief Сгенерировать наноинструкции по описанию.
+         * \param descr описание наноинструкции
+         */
         void generateNanoinstruction(InstructionDescription &descr);
     public:
         NanoinstructionTable(InstructionDescriptionTable &table);
     };
 
+    /**
+     * \brief Набор инструкции
+     */
     static InstructionDescriptionTable instruction_set;
+    /**
+     * \brief Таблица наноинструкций
+     */
     static const NanoinstructionTable lookup_table;
 
+    /**
+     * \brief Получить мнемокод инструкции.
+     * \param command опкод инструкции
+     * \param formatRF форматирование номера РОН
+     * \param formatOp форматирование оператора для операций АЛУ
+     * \result мнемокод инструкции в кодировке UTF-8
+     */
     static std::string mnemonics(unsigned command, bool formatRF=true, bool formatOp=true);
 
     virtual int fieldCount() const override {

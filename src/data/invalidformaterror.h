@@ -23,6 +23,9 @@
 #include <stdexcept>
 #include <string>
 
+/**
+ * \brief Исключение "Неверный формат файла".
+ */
 class InvalidFormatError : public std::runtime_error
 {
 public:

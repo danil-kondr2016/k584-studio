@@ -24,11 +24,31 @@
 
 #include "devices/codeword.h"
 
+/**
+ * \brief Структура, описывающая одну инструкцию. 
+ *
+ * Используется при передаче инструкций между буфером обмена и 
+ * приложением.
+ */
 struct Instruction {
+    /**
+     * Кодовое слово.
+     */
     CodeWord code;
+    
+    /**
+     * Комментарий в кодировке UTF-8.
+     */
     std::string comment;
+    
+    /**
+     * Флаг останова.
+     */
     bool breakpoint;
 
+    /**
+     * Конструктор структуры.
+     */
     Instruction(CodeWord code, std::string comment, bool breakpoint)
     : code(code), comment(comment), breakpoint(breakpoint)
     {}

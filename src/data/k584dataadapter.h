@@ -29,41 +29,175 @@
 
 #include <map>
 
+/**
+ * \brief Класс-адаптер для импорта и экспорта файлов в формате K584.
+ *
+ * Файлы K584 являются объектами CBOR и описываются схемой CDDL:
+ * \verbatim
+ * ; CDDL scheme for K584 file format
+ * FILE = #6.55799(k584-data)
+ *
+ * ta-uint64le = #6.71(bstr)
+ * address = 0..1023
+ * k584-data = [k584-header, * any, k584-packing, * any, k584-code, * any]
+ * k584-header = #6.7725142533564883300({version: uint .ge 1})   ; 'k584head' tag
+ * k584-packing = #6.7725142533497774880({uint => [uint, uint]}) ; 'k584dec ' tag
+ * k584-code = #6.7725142533481653349({                          ; 'k584code' tag
+ *   code: (ta-uint64le / bytes) .size 0..8192,
+ *   ? comments: {* address => text},
+ *   ? breakpoints: [* address]
+ * })
+ * \endverbatim
+ */
 class K584DataAdapter
 {
     using ObjID = ObjectID::ObjectID;
+    /**
+     * \brief Описатель упаковки команды для устройства в одно кодовое 
+     * слово.
+     */
     struct PackingDescriptor {
         CodeWord mask;
         int shift;
     };
 
+    /**
+     * ПЗУ, с которым работает адаптер.
+     */
     ReadOnlyMemory *m_ROM;
+    
+    /**
+     * Декодер микрокоманд, с которым будет работать адаптер.
+     */
     FullMicrocodeWordDecoder *m_Decoder;
+    
+    /**
+     * Версия формата.
+     */
     uint64_t m_version;
+    
+    /**
+     * Описатели упаковки команд для каждого из устройств.
+     */
     std::map<ObjID, PackingDescriptor> m_packingDescriptors;
 
+    /**
+     * Загрузить все секции файла из элемента CBOR.
+     *
+     * \param item элемент CBOR
+     */
     void loadAllSections(cbor_item_t *item);
 
+    /**
+     * Загрузить заголовок из элемента CBOR.
+     *
+     * \param item элемент CBOR
+     */
     void loadHeader(cbor_item_t *item);
+    
+    /**
+     * Загрузить описатели упаковки команд из элемента CBOR.
+     *
+     * \param item элемент CBOR
+     */
     void loadPackingDescriptors(cbor_item_t *item);
+    
+    /**
+     * Загрузить секцию кода из элемента CBOR.
+     *
+     * \param item элемент CBOR
+     */
     void loadCodeSection(cbor_item_t *item);
 
+    /**
+     * Загрузить микрокод из элемента CBOR.
+     *
+     * \param item элемент CBOR
+     */
     void loadMicrocode(cbor_item_t *item);
+    
+    /**
+     * Загрузить комментарии из элемента CBOR.
+     *
+     * \param item элемент CBOR
+     */
     void loadComments(cbor_item_t *item);
+    
+    /**
+     * Загрузить точки останова из элемента CBOR.
+     *
+     * \param item элемент CBOR
+     */
     void loadBreakpoints(cbor_item_t *item);
 
+    /**
+     * Записать заголовок в файл.
+     *
+     * \param output файл или устройство
+     */
     void saveHeader(IODevice *output);
+    
+    /**
+     * Записать описатели упаковки команд в файл.
+     *
+     * \param output файл или устройство
+     */
     void savePackingDescriptors(IODevice *output);
+    
+    /**
+     * Записать секцию кода в файл.
+     *
+     * \param output файл или устройство
+     */
     void saveCodeSection(IODevice *output);
 
+    /**
+     * Записать микрокод в файл.
+     *
+     * \param output файл или устройство
+     */
     void saveMicrocode(IODevice *output);
+    
+    /**
+     * Записать комментарии в файл.
+     *
+     * \param output файл или устройство
+     */
     void saveComments(IODevice *output);
+    
+    /**
+     * Записать точки останова в файл.
+     *
+     * \param output файл или устройство
+     */
     void saveBreakpoints(IODevice *output);
 
 public:
+    /**
+     * Конструктор адаптера.
+     *
+     * \param rom ПЗУ
+     * \param decoder декодер команд
+     */
     K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder);
 
+    /**
+     * Загрузить данные из файла.
+     *
+     * \todo при отделении библиотеки из состава K584 Studio никаких 
+     * исключений не выбрасывать за бинарную границу
+     *
+     * \param input файл
+     * \throw InvalidFormatError если формат файла неверный
+     * \throw TooBigFileError если размер файла превышает 100 МБ
+     */
     void loadData(IODevice *input);
+    
+    /**
+     * Сохранить данные в файл.
+     *
+     * \param output файл
+     */
     void saveData(IODevice *output);
 };
 

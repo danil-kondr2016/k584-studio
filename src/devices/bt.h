@@ -34,21 +34,88 @@ const int Device_BT = 4;
 const ObjectID Device_BT_OE_Decoder = Create(Device_BT, Type::CommandFieldDecoder, 1);
 }
 
+/**
+ * \brief Блок магистрального приёмопередатчика.
+ *
+ * Реализован на базе трёх К584ВВ1: два К584ВВ1 отвечают за передачу
+ * данных между шинами, один - за передачу управляющих сигналов от
+ * микроЭВМ к внешней системе.
+ *
+ * Описание микросхемы К584ВВ1 дано в книге Хвоща С. Т. "Инжекционные
+ * микропроцессоры в управлении промышленным оборудованием", а также
+ * в справочнике Хвоща "Микропроцессоры и микроЭВМ в системах 
+ * автоматического управления".
+ */
 class BusTransceiver : public Device
 {
 private:
-    std::shared_ptr<Register> m_R1, m_R2;
-    std::shared_ptr<PinGroup> m_M1, m_M2, m_M3;
-    std::shared_ptr<PinGroup> m_M2X, m_M3X;
+    /**
+     * Регистр РР1.
+     */
+    std::shared_ptr<Register> m_R1;
+
+    /**
+     * Регистр РР2.
+     */
+    std::shared_ptr<Register> m_R2;
+    
+    /**
+     * Магистраль М1.
+     */
+    std::shared_ptr<PinGroup> m_M1;
+    
+    /**
+     * Магистраль М2.
+     */
+    std::shared_ptr<PinGroup> m_M2;
+    
+    /**
+     * Магистраль М3, соединяется с внешней системой.
+     */
+    std::shared_ptr<PinGroup> m_M3;
+    
+    /**
+     * \brief Магистраль М2 (старшие 8 бит, отвечает за управляющие 
+     * сигналы от системы).
+     */
+    std::shared_ptr<PinGroup> m_M2X;
+    
+    /**
+     * \brief Магистраль М3 (старшие 8 бит, отвечает за управляющие 
+     * сигналы от системы).
+     */
+    std::shared_ptr<PinGroup> m_M3X;
+    
+    /**
+     * Шина микроинструкций.
+     */
     std::shared_ptr<PinGroup> m_MI;
+    
+    /**
+     * Сигнал "Разрешение вывода". При его установке осуществляется вывод
+     * на магистраль М3.
+     */
     std::shared_ptr<SinglePin> m_OE;
     std::shared_ptr<SinglePin> m_DTM, m_DRA;
 
+    /**
+     * Декодер для сигнала "Разрешение вывода".
+     */
     std::shared_ptr<CommandDecoder> m_OEDecoder;
+    
+    /**
+     * Декодер для микрокоманды БМПП.
+     */
     std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
+    /**
+     * Выполнить \a наноинструкцию.
+     */
     bool executeNanoinstruction(BTCommand::Nanoinstruction &instr);
 public:
+    /**
+     * Конструктор БМПП.
+     */
     BusTransceiver();
 
     std::string name() const override {
@@ -99,30 +166,51 @@ public:
         m_DRA->reset();
     }
 
+    /**
+     * Получить доступ к магистрали М1.
+     */
     std::shared_ptr<PinGroup> M1() const {
         return m_M1;
     }
 
+    /**
+     * Получить доступ к магистрали М2.
+     */
     std::shared_ptr<PinGroup> M2() const {
         return m_M2;
     }
 
+    /**
+     * Получить доступ к магистрали М3.
+     */
     std::shared_ptr<PinGroup> M3() const {
         return m_M3;
     }
 
+    /**
+     * Получить доступ к старшим битам магистрали М2.
+     */
     std::shared_ptr<PinGroup> M2X() const {
         return m_M2X;
     }
 
+    /**
+     * Получить доступ к старшим битам магистрали М3.
+     */
     std::shared_ptr<PinGroup> M3X() const {
         return m_M3X;
     }
 
+    /**
+     * Получить доступ к шине микроинструкций.
+     */
     std::shared_ptr<PinGroup> MI() const {
         return m_MI;
     }
 
+    /**
+     * Получить доступ к сигналу "Разрешение вывода".
+     */
     std::shared_ptr<SinglePin> outputEnable() const {
         return m_OE;
     }

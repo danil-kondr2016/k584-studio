@@ -31,33 +31,91 @@
 #include "commanddecoder.h"
 #include "objectid.h"
 
+/**
+ * \brief Абстрактный класс, описывающий устройство микроЭВМ.
+ */
 class Device
 {
 private:
     using ObjID = ObjectID::ObjectID;
+    /**
+     * \brief Идентификатор объекта.
+     */
     ObjID m_objectId;
 public:
+    /**
+     * Конструктор устройства.
+     * 
+     * \warning Используется только при конструировании классов-наследников.
+     * При наследовании необходимо указывать идентификатор устройства 
+     * \p objectId, который для каждого из типа устройств является постоянным.
+     *
+     * \param objectId идентификатор устройства
+     */
     Device(ObjID objectId) : m_objectId(objectId)
     {}
 
+    /**
+     * \brief Получить идентификатор устройства.
+     */
     ObjID objectId() const {
         return m_objectId;
     }
 
+    /**
+     * \brief Получить название устройства в кодировке UTF-8.
+     */
     virtual std::string name() const = 0;
+    
+    /**
+     * \brief Получить список входов устройства.
+     */
     virtual std::vector<std::shared_ptr<SinglePin>> inputs() const = 0;
+    
+    /**
+     * \brief Получить список выходов устройства.
+     */
     virtual std::vector<std::shared_ptr<SinglePin>> outputs() const = 0;
+    
+    /**
+     * \brief Получить список регистров устройства.
+     */
     virtual std::vector<std::shared_ptr<Register>> registers() const = 0;
 
+    /**
+     * \brief Получить команду устройства.
+     */
     virtual std::shared_ptr<CommandDecoder> command() const = 0;
 
+    /**
+     * \brief Получить список значений, описывающих состояние устройства.
+     */
     virtual std::vector<std::shared_ptr<NamedValue>> deviceState() const = 0;
+    
+    /**
+     * \brief Получить список входов для микроинструкции устройства.
+     */
     virtual std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const = 0;
+    
+    /**
+     * \brief Получить список декодеров для микроинструкции устройства.
+     */
     virtual std::vector<std::shared_ptr<CommandDecoder>> microcodeDecoders() const = 0;
 
+    /**
+     * \brief Выполнить текущую микроинструкцию.
+     * \return true, если выполнение прошло успешно, false - если возникла ошибка
+     */
     virtual bool execute() = 0;
+    
+    /**
+     * \brief Восстановить состояние устройства.
+     */
     virtual void reset() = 0;
 
+    /**
+     * Виртуальный деструктор по умолчанию.
+     */
     virtual ~Device() = default;
 };
 

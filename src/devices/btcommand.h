@@ -29,22 +29,88 @@
 
 #include <fmt/format.h>
 
+/**
+ * \brief Декодер команды для блока магистрального приёмопередатчика.
+ */
 class BTCommand : public CommandDecoder
 {
     using ObjID = ObjectID::ObjectID;
 public:
+    /**
+     * Конструктор декодера микрокоманд.
+     *
+     * \param deviceId идентификатор микрокоманды
+     */
     BTCommand(ObjID deviceId) : CommandDecoder(deviceId)
     {}
 
+    /**
+     * \brief Запрещённый опкод.
+     * \details Согласно Хвощу, одновременная выдача М1 := М2 и М2 := М1
+     * запрещена. Такой выдаче соответствует код 0b01100110.
+     */
     static const CodeWord FORBIDDEN_OPCODE = 0x66;
 
+    /**
+     * \brief Наноинструкция БМПП.
+     */
     struct Nanoinstruction {
+        /**
+         * \brief Обозначение источника или приёмника.
+         */
         enum class Bus : std::uint8_t {
-            NONE, M1, M2, M3, R1, R2
+            /**
+             * Ничего.
+             */
+            NONE, 
+            
+            /**
+             * Магистраль М1.
+             */
+            M1, 
+            
+            /**
+             * Магистраль М2.
+             */
+            M2, 
+            
+            /**
+             * Магистраль М3.
+             */
+            M3, 
+            
+            /**
+             * Регистр РР1.
+             */
+            R1, 
+            
+            /**
+             * Регистр РР2.
+             */
+            R2
         };
 
-        Bus source, temp, dest;
+        /**
+         * Источник.
+         */
+        Bus source;
+        
+        /**
+         * Промежуточное хранилище.
+         */
+        Bus temp;
+        
+        /**
+         * Приёмник.
+         */
+        Bus dest;
 
+        /**
+         * Получить название источника или приёмника.
+         *
+         * \param bus источник или приёмник
+         * \return название
+         */
         static std::string busToString(Bus bus) {
             static std::map<Bus, std::string> names
             {
@@ -60,9 +126,19 @@ public:
         }
     };
 
+    /**
+     * \brief Таблица наноинструкций для первого подканала БМПП.
+     */
     static std::array<Nanoinstruction, 16> lookup_table_1;
+    
+    /**
+     * \brief Таблица наноинструкций для второго подканала БМПП.
+     */
     static std::array<Nanoinstruction, 16> lookup_table_2;
 
+    /**
+     * \brief Подготовленное дерево микрокоманд.
+     */
     static std::map<std::uint8_t, std::vector<std::uint8_t>> tree_gen;
 
     virtual int width() const override {return 8;}

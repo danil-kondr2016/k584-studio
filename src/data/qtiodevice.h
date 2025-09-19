@@ -25,7 +25,9 @@
 #include <QIODevice>
 
 /**
- * Abstraction for IO devices
+ * \brief Реализация интерфейса IODevice для Qt.
+ *
+ * \see IODevice
  */
 class QtIODeviceImpl : public IODevice
 {

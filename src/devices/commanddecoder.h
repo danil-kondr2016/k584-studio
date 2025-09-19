@@ -31,50 +31,178 @@
 
 #include "codeword.h"
 
+/**
+ * \brief Декодер микрокоманд.
+ */
 class CommandDecoder
 {
 private:
     using ObjID = ObjectID::ObjectID;
+    /**
+     * Идентификатор объекта.
+     */
     ObjID m_objectId;
 public:
+    /**
+     * Конструктор декодера микрокоманд.
+     * \warning Используется только при конструировании классов-наследников.
+     *
+     * \param objectId идентификатор устройства
+     */
     CommandDecoder(ObjID objectId) : m_objectId(objectId)
     {}
 
+    /**
+     * \brief Тип поля микрокоманды.
+     */
     enum class FieldType {
-        Numeric, Boolean, Mnemonic
+        /**
+         * Числовое поле микрокоманды.
+         */
+        Numeric, 
+        
+        /**
+         * Булево поле микрокоманды.
+         */
+        Boolean, 
+        
+        /**
+         * Мнемоническое поле микрокоманды.
+         */
+        Mnemonic
     };
 
+    /**
+     * Получить идентификатор декодера микрокоманд.
+     */
     ObjID objectId() const {
         return m_objectId;
     }
 
+    /**
+     * Получить ширину микрокоманды.
+     */
     virtual int width() const = 0;
 
+    /**
+     * Получить количество полей микрокоманды.
+     */
     virtual int fieldCount() const = 0;
+    
+    /**
+     * Получить название поля микрокоманды.
+     *
+     * \param index номер поля
+     * \return название поля
+     */
     virtual std::string fieldName(int index) const = 0;
+    
+    /**
+     * Получить тип поля микрокоманды.
+     *
+     * \param index номер поля
+     * \return тип поля
+     */
     virtual FieldType fieldType(int index) const = 0;
+    
+    /**
+     * Получить номер главного поля микрокоманды.
+     */
     virtual int mainField() const = 0;
 
+    /**
+     * \brief Тип представления значения поля микрокоманды.
+     */
     enum class RepresentationType {
-        Default, Decimal, Binary, Hexadecimal, Mnemonic
+        /**
+         * По умолчанию.
+         */
+        Default, 
+        
+        /**
+         * Десятичное представление.
+         */
+        Decimal, 
+        
+        /**
+         * Двоичное представление.
+         */
+        Binary, 
+        
+        /**
+         * Шестнадцатеричное представление.
+         */
+        Hexadecimal, 
+        
+        /**
+         * Мнемоническое представление.
+         */
+        Mnemonic
     };
 
+    /**
+     * \brief Представить значение поля микрокоманды в виде строки.
+     *
+     * \todo реализовать возможность настройки представления полей
+     *
+     * \param index номер поля микрокоманды
+     * \param value значение поля микрокоманды
+     * \param type тип представления поля микрокоманды
+     * \return представление значения в кодировке UTF-8.
+     */
     virtual std::string fieldRepresentation(int index, CodeWord value, RepresentationType type=RepresentationType::Default) const = 0;
+    
+    /**
+     * Упаковать значения полей микрокоманды в микрокоманду.
+     *
+     * \param fieldValues значения полей
+     * \return микрокоманда для устройства
+     */
     virtual CodeWord value(const std::vector<CodeWord> &fieldValues) const = 0;
+    
+    /**
+     * Значение поля по умолчанию.
+     */
     virtual CodeWord defaultValue() const = 0;
 
+    /**
+     * Распаковать значение микрокоманды.
+     *
+     * \param value значение микрокоманды
+     * \return массив значения полей микрокоманды
+     */
     virtual std::vector<CodeWord> fieldValues(CodeWord value) const = 0;
+    
+    /**
+     * Получить дерево микрокоманд.
+     */
     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
 
+    /**
+     * Виртуальный деструктор по умолчанию.
+     */
     virtual ~CommandDecoder() = default;
 };
 
+/**
+ * \brief Декодер булевого значения.
+ */
 class BooleanCommandDecoder : public CommandDecoder
 {
 private:
     using ObjID = ObjectID::ObjectID;
+    
+    /**
+     * Название булевого значения.
+     */
     std::string m_name;
 public:
+    /**
+     * Конструктор декодера булевого значения.
+     * 
+     * \param deviceId идентификатор декодера
+     * \param name название декодера
+     */
     BooleanCommandDecoder(ObjID deviceId, std::string name="")
         : CommandDecoder(deviceId), m_name(name)
     {}

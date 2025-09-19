@@ -23,6 +23,9 @@
 #include <stdexcept>
 #include <string>
 
+/**
+ * \brief Исключение "Слишком большой файл".
+ */
 class TooBigFileError : public std::runtime_error
 {
 public:

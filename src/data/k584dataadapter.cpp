@@ -34,22 +34,14 @@ constexpr uint64_t TAG_K584_CODE = 0x6B353834636F6465ULL;
 constexpr uint64_t TAG_CBOR = 55799ULL;
 constexpr uint64_t TAG_UINT64LE_ARRAY = 71ULL;
 
-/*
- * ; CDDL scheme for K584 file format
- * FILE = #6.55799(k584-data)
+/**
+ * Преобразовать массив из 8 байт в 64-битное целое беззнаковое число.
  *
- * ta-uint64le = #6.71(bstr)
- * address = 0..1023
- * k584-data = [k584-header, * any, k584-packing, * any, k584-code, * any]
- * k584-header = #6.7725142533564883300({version: uint .ge 1})   ; 'k584head' tag
- * k584-packing = #6.7725142533497774880({uint => [uint, uint]}) ; 'k584dec ' tag
- * k584-code = #6.7725142533481653349({                          ; 'k584code' tag
- *   code: (ta-uint64le / bytes) .size 0..8192,
- *   ? comments: {* address => text},
- *   ? breakpoints: [* address]
- * })
+ * \todo оптимизировать преобразование чисел из формата little-endian
+ *
+ * \param arr массив байт, описывающих число в формате little-endian
+ * \result целое беззнаковое 64-битное число
  */
-
 static inline uint64_t array_to_uint64(const std::array<uint8_t, 8> &arr)
 {
 #if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
@@ -65,6 +57,14 @@ static inline uint64_t array_to_uint64(const std::array<uint8_t, 8> &arr)
 #endif
 }
 
+/**
+ * Преобразовать 64-битное целое беззнаковое число в массив.
+ *
+ * \todo оптимизировать преобразование чисел в формат little-endian
+ *
+ * \param x число, которое необходимо преобразовать
+ * \result массив из 8 байт, описывающих число в формате little-endian
+ */
 static inline std::array<uint8_t, 8> uint64_to_array(uint64_t x)
 {
     std::array<uint8_t, 8> result;
@@ -91,6 +91,12 @@ K584DataAdapter::K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *
     , m_Decoder(decoder)
 {}
 
+/**
+ * Получить строку из элемента CBOR.
+ *
+ * \param item элемент CBOR
+ * \result строка в формате UTF-8
+ */
 static std::string get_string_from_item(cbor_item_t *item)
 {
     std::ostringstream stringData;
