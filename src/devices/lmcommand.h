@@ -25,20 +25,39 @@
 #include "commanddecoder.h"
 #include "objectid.h"
 
+/**
+ * \brief Декодер команды для мультиплексора логических условий.
+ */
 class LMCommand : public CommandDecoder
 {
     using ObjID = ObjectID::ObjectID;
 public:
+    /// Конструктор декодера.
+    /// \param deviceId идентификатор декодера команды
     LMCommand(ObjID deviceId)
         : CommandDecoder(deviceId)
     {}
 
+    /**
+     * \brief Тип аргумента.
+     */
     enum ArgumentType {
-        Zero, One,
-        InvCO3, InvCO2, InvCO1, InvCO0,
-        InvWRLFT, InvWRRT, InvXWRLFT, InvXWRRT,
-        InvXWR0, InvXWR3, InvA15, InvB15,
-        InvDTM, InvDRA,
+        Zero, ///< 0
+        One,  ///< 1
+        InvCO3, ///< !ПАЛУ3
+        InvCO2, ///< !ПАЛУ2
+        InvCO1, ///< !ПАЛУ1
+        InvCO0, ///< !ПАЛУ0
+        InvWRLFT, ///< !СДЛ1
+        InvWRRT, ///< !СДП1
+        InvXWRLFT, ///< !СДЛ2
+        InvXWRRT, ///< !СДП2
+        InvXWR0, ///< !РРР0
+        InvXWR3, ///< !РРР3
+        InvA15, ///< !A15
+        InvB15, ///< !B15
+        InvDTM, ///< !СД
+        InvDRA, ///< !ППД2
 
         ArgumentTypeCount
     };
