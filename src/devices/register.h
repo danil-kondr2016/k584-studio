@@ -25,19 +25,35 @@
 
 #include "namedvalue.h"
 
+/**
+ * \brief Регистр устройства.
+ */
 class Register: public NamedValue
 {
 private:
-    int m_width;
-    BaseValue m_mask;
-    BaseValue m_defaultValue;
-    BaseValue m_value;
+    int m_width; ///< ширина регистра
+    BaseValue m_mask; ///< маска значения регистра
+    BaseValue m_defaultValue; ///< значение регистра по умолчанию
+    BaseValue m_value; ///< текущее значение регистра
 public:
+    /**
+     * Конструктор регистра.
+     * \param name название регистра
+     * \param width ширина регистра
+     * \param defaultValue значение по умолчанию
+     * \param value значение регистра
+     */
     Register(std::string name, int width, BaseValue defaultValue, BaseValue value)
         : NamedValue(name), m_width(width), m_mask((1 << width) - 1),
         m_defaultValue(defaultValue & m_mask), m_value(value & m_mask)
     {}
 
+    /**
+     * Конструктор регистра.
+     * \param name название регистра
+     * \param width ширина регистра
+     * \param defaultValue значение по умолчанию
+     */
     Register(std::string name, int width, BaseValue defaultValue=0)
         : Register(name, width, defaultValue, defaultValue)
     {}
@@ -46,18 +62,22 @@ public:
         return Type::Numeric;
     }
 
+    /// Получить ширину регистра.
     int width() const override {
         return m_width;
     }
 
+    /// Получить значение регистра.
     BaseValue value() const override {
         return m_value;
     }
 
+    /// Выставить значение регистра.
     void setValue(BaseValue newValue) override {
         m_value = newValue & m_mask;
     }
 
+    /// Сбросить регистр.
     void reset() override {
         m_value = m_defaultValue;
     }
