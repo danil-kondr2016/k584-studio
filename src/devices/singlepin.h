@@ -29,15 +29,31 @@
 
 class PinGroup;
 
+/**
+ * \brief Одиночный вывод (пин).
+ */
 class SinglePin : public NamedValue
 {
-    bool m_defaultValue : 1;
-    bool m_value        : 1;
+    bool m_defaultValue : 1; ///< значение по умолчанию
+    bool m_value        : 1; ///< текущее значение
 public:
+    /**
+     * Конструктор одиночного вывода.
+     *
+     * \param name название вывода
+     * \param defaultValue значение по умолчанию
+     * \param value текущее значение вывода
+     */
     SinglePin(std::string name, bool defaultValue, bool value)
         : NamedValue(name), m_defaultValue(defaultValue), m_value(value)
     {}
 
+    /**
+     * Конструктор одиночного вывода.
+     *
+     * \param name название вывода
+     * \param defaultValue значение по умолчанию
+     */
     SinglePin(std::string name, bool defaultValue=false)
         : NamedValue(name), m_defaultValue(defaultValue), m_value(defaultValue)
     {}
@@ -58,6 +74,9 @@ public:
         return Type::Boolean;
     }
 
+    /**
+     * \brief Добавить вывод.
+     */
     virtual void addPin(std::shared_ptr<SinglePin>) {
         throw std::runtime_error("you cannot add a pin to single pin");
     }
@@ -67,13 +86,29 @@ public:
     }
 };
 
+/**
+ * \brief Выходной вывод устройства.
+ */
 class OutputFlag : public SinglePin
 {
 public:
+    /**
+     * Конструктор выходного вывода.
+     *
+     * \param name название вывода
+     * \param defaultValue значение по умолчанию
+     * \param value текущее значение вывода
+     */
     OutputFlag(std::string name, bool defaultValue, bool value)
         : SinglePin(name, defaultValue, value)
     {}
 
+    /**
+     * Конструктор выходного вывода.
+     *
+     * \param name название вывода
+     * \param defaultValue значение по умолчанию
+     */
     OutputFlag(std::string name, bool defaultValue=false)
         : SinglePin(name, defaultValue)
     {}
@@ -83,10 +118,25 @@ public:
     }
 };
 
+/**
+ * \brief Группа выводов или шина.
+ *
+ * Максимальная ширина группы выводов - 64 бита.
+ */
 class PinGroup : public SinglePin
 {
+    /// выводы или группы выводов
     std::vector<std::shared_ptr<SinglePin>> m_pins;
 public:
+    /**
+     * Конструктор группы выводов. Создаёт группу из \p width одиночных
+     * выводов.
+     *
+     * \param name название группы выводов
+     * \param width ширина группы выводов
+     * \param defaultValue значение по умолчанию
+     * \param value значение группы выводов
+     */
     PinGroup(std::string name, int width, BaseValue defaultValue, BaseValue value)
         : SinglePin(name, false)
     {
@@ -103,6 +153,14 @@ public:
         }
     }
 
+    /**
+     * Конструктор группы выводов. Создаёт группу из \p width одиночных
+     * выводов.
+     *
+     * \param name название группы выводов
+     * \param width ширина группы выводов
+     * \param defaultValue значение по умолчанию
+     */
     PinGroup(std::string name, int width=0, BaseValue defaultValue=0)
         : PinGroup(name, width, defaultValue, defaultValue)
     {
@@ -139,6 +197,10 @@ public:
         return width;
     }
 
+    /**
+     * \brief Добавить вывод в группу.
+     * \param pin одиночный вывод или группа выводов
+     */
     virtual void addPin(std::shared_ptr<SinglePin> pin) override {
         if (width() + pin->width() > 64)
             throw std::runtime_error("width of pin group should not exceed 64");
