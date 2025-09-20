@@ -39,7 +39,7 @@ class CommandDecoder
 private:
     using ObjID = ObjectID::ObjectID;
     /**
-     * Идентификатор объекта.
+     * \brief Идентификатор объекта.
      */
     ObjID m_objectId;
 public:
@@ -56,41 +56,30 @@ public:
      * \brief Тип поля микрокоманды.
      */
     enum class FieldType {
-        /**
-         * Числовое поле микрокоманды.
-         */
-        Numeric, 
-        
-        /**
-         * Булево поле микрокоманды.
-         */
-        Boolean, 
-        
-        /**
-         * Мнемоническое поле микрокоманды.
-         */
-        Mnemonic
+        Numeric, ///< числовое поле
+        Boolean, ///< булево поле
+        Mnemonic ///< мнемоническое поле
     };
 
     /**
-     * Получить идентификатор декодера микрокоманд.
+     * \brief Получить идентификатор декодера микрокоманд.
      */
     ObjID objectId() const {
         return m_objectId;
     }
 
     /**
-     * Получить ширину микрокоманды.
+     * \brief Получить ширину микрокоманды.
      */
     virtual int width() const = 0;
 
     /**
-     * Получить количество полей микрокоманды.
+     * \brief Получить количество полей микрокоманды.
      */
     virtual int fieldCount() const = 0;
     
     /**
-     * Получить название поля микрокоманды.
+     * \brief Получить название поля микрокоманды.
      *
      * \param index номер поля
      * \return название поля
@@ -98,7 +87,7 @@ public:
     virtual std::string fieldName(int index) const = 0;
     
     /**
-     * Получить тип поля микрокоманды.
+     * \brief Получить тип поля микрокоманды.
      *
      * \param index номер поля
      * \return тип поля
@@ -106,7 +95,7 @@ public:
     virtual FieldType fieldType(int index) const = 0;
     
     /**
-     * Получить номер главного поля микрокоманды.
+     * \brief Получить номер главного поля микрокоманды.
      */
     virtual int mainField() const = 0;
 
@@ -114,30 +103,11 @@ public:
      * \brief Тип представления значения поля микрокоманды.
      */
     enum class RepresentationType {
-        /**
-         * По умолчанию.
-         */
-        Default, 
-        
-        /**
-         * Десятичное представление.
-         */
-        Decimal, 
-        
-        /**
-         * Двоичное представление.
-         */
-        Binary, 
-        
-        /**
-         * Шестнадцатеричное представление.
-         */
-        Hexadecimal, 
-        
-        /**
-         * Мнемоническое представление.
-         */
-        Mnemonic
+        Default, ///< по умолчанию
+        Decimal, ///< десятичное представление
+        Binary,  ///< двочиное представление
+        Hexadecimal, ///< шестнадцатеричное представление
+        Mnemonic ///< мнемоническое представление
     };
 
     /**
@@ -153,7 +123,7 @@ public:
     virtual std::string fieldRepresentation(int index, CodeWord value, RepresentationType type=RepresentationType::Default) const = 0;
     
     /**
-     * Упаковать значения полей микрокоманды в микрокоманду.
+     * \brief Упаковать значения полей микрокоманды в микрокоманду.
      *
      * \param fieldValues значения полей
      * \return микрокоманда для устройства
@@ -161,12 +131,12 @@ public:
     virtual CodeWord value(const std::vector<CodeWord> &fieldValues) const = 0;
     
     /**
-     * Значение поля по умолчанию.
+     * \brief Значение поля по умолчанию.
      */
     virtual CodeWord defaultValue() const = 0;
 
     /**
-     * Распаковать значение микрокоманды.
+     * \brief Распаковать значение микрокоманды.
      *
      * \param value значение микрокоманды
      * \return массив значения полей микрокоманды
@@ -174,7 +144,7 @@ public:
     virtual std::vector<CodeWord> fieldValues(CodeWord value) const = 0;
     
     /**
-     * Получить дерево микрокоманд.
+     * \brief Получить дерево микрокоманд.
      */
     virtual std::shared_ptr<CommandTree> commandTree() const = 0;
 
@@ -198,7 +168,7 @@ private:
     std::string m_name;
 public:
     /**
-     * Конструктор декодера булевого значения.
+     * \brief Конструктор декодера булевого значения.
      * 
      * \param deviceId идентификатор декодера
      * \param name название декодера

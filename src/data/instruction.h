@@ -31,20 +31,9 @@
  * приложением.
  */
 struct Instruction {
-    /**
-     * Кодовое слово.
-     */
-    CodeWord code;
-    
-    /**
-     * Комментарий в кодировке UTF-8.
-     */
-    std::string comment;
-    
-    /**
-     * Флаг останова.
-     */
-    bool breakpoint;
+    CodeWord code; ///< кодовое слово
+    std::string comment; ///< комментарий в кодировке UTF-8
+    bool breakpoint; ///< флаг останова
 
     /**
      * Конструктор структуры.

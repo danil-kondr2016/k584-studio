@@ -41,9 +41,7 @@ public:
     class Node
     {
     private:
-        /**
-         * Идентификатор объекта.
-         */
+        /// Идентификатор объекта.
         ObjID m_objectId;
     public:
         /**
@@ -56,50 +54,50 @@ public:
         {}
 
         /**
-         * Получить идентификатор декодера команд.
+         * \brief Получить идентификатор декодера команд.
          */
         ObjID objectId() const {
             return m_objectId;
         }
 
         /**
-         * Название узла дерева.
+         * \brief Название узла дерева.
          */
         virtual std::string name() const = 0;
         
         /**
-         * Опкод узла дерева.
+         * \brief Опкод узла дерева.
          */
         virtual CodeWord opcode() const = 0;
         
         /**
-         * Наличие опкода узла дерева.
+         * \brief Наличие опкода узла дерева.
          *
          * \return true, если есть (узел является листом), false - если нет.
          */
         virtual bool hasOpcode() const = 0;
         
         /**
-         * Количество потомков.
+         * \brief Количество потомков.
          */
         virtual int childrenCount() const = 0;
         
         /**
-         * Получить потомка по номеру.
+         * \brief Получить потомка по номеру.
          *
          * \param index номер потомка
          */
         virtual Node *child(int index) const = 0;
         
         /**
-         * Добавить потомка.
+         * \brief Добавить потомка.
          *
          * \param node потомок
          */
         virtual void addChild(std::unique_ptr<Node> &&node) = 0;
         
         /**
-         * Родитель узла дерева.
+         * \brief Родитель узла дерева.
          *
          * \return nullptr если узел является корнем дерева
          */
@@ -117,19 +115,11 @@ public:
     class Group : public Node
     {
     private:
-        /**
-         * Узлы-потомки.
-         */
+        /// Узлы-потомки.
         std::vector<std::unique_ptr<Node>> m_nodes;
-        
-        /**
-         * Название группы команд.
-         */
+        /// Название группы команд.
         std::string m_name;
-        
-        /**
-         * Родитель узла.
-         */
+        /// Родитель узла.
         Node *m_parent;
     public:
         /**
@@ -144,7 +134,7 @@ public:
         {}
 
         /**
-         * Название группы команд.
+         * \brief Название группы команд.
          */
         virtual std::string name() const override {
             return m_name;
@@ -181,19 +171,11 @@ public:
     class Leaf : public Node
     {
     private:
-        /**
-         * Мнемоника команды.
-         */
+        /// Мнемоника команды.
         std::string m_name;
-        
-        /**
-         * Опкод команды.
-         */
+        /// Опкод команды.
         CodeWord m_opcode;
-        
-        /**
-         * Родитель узла.
-         */
+        /// Родитель узла.
         Node *m_parent;
     public:
         /**
@@ -209,14 +191,14 @@ public:
         {}
         
         /**
-         * Мнемоника команды.
+         * \brief Мнемоника команды.
          */
         virtual std::string name() const override {
             return m_name;
         }
 
         /**
-         * Опкод команды.
+         * \brief Опкод команды.
          */
         virtual CodeWord opcode() const override {
             return m_opcode;
@@ -243,9 +225,7 @@ public:
         }
     };
 private:
-    /**
-     * Корень дерева.
-     */
+    /// Корень дерева.
     std::unique_ptr<Node> m_root;
 public:
     /**
@@ -259,7 +239,7 @@ public:
     {}
 
     /**
-     * Получить корень дерева.
+     * \brief Получить корень дерева.
      */
     Node *root() const {
         return m_root.get();

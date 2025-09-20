@@ -46,71 +46,36 @@ const int Device_CPU = 1;
 class MicroprocessorUnit : public Device
 {
 private:
-    /**
-     * \brief Массив регистров общего назначения (РОН0-РОН7).
-     */
+    /// Массив регистров общего назначения (РОН0-РОН7).
     std::array<std::shared_ptr<Register>, 8> m_registers;
-    
-    /**
-     * \brief Рабочий регистр (РР).
-     */
+    /// Рабочий регистр (РР).
     std::shared_ptr<Register> m_WR; 
-    
-    /**
-     * \brief Расширенный рабочий регистр (РРР).
-     */
+    /// Расширенный рабочий регистр (РРР).
     std::shared_ptr<Register> m_XWR;
     
-    /**
-     * \brief Временное хранилище для значения РРР. 
-     */
+    /// Временное хранилище для значения РРР. 
     short m_bufXWR; 
-    
-    /**
-     * \brief Временное хранилище для значения шины адреса. 
-     */
+    /// Временное хранилище для значения шины адреса. 
     short m_bufDA;
 
-    /**
-     * \brief Шина микроинструкций.
-     */
+    /// Шина микроинструкций.
     std::shared_ptr<PinGroup> m_MI;
-    
-    /**
-     * \brief Входной перенос (ВхПАЛУ).
-     */
+    /// Входной перенос (ВхПАЛУ).
     std::shared_ptr<SinglePin> m_CarryIn;
 
-    /**
-     * \brief Входной пин P0. Отвечает за позицию БМП.
-     */
+    /// Входной пин P0. Отвечает за позицию БМП.
     std::shared_ptr<SinglePin> m_P0; 
-    
-    /**
-     * \brief Входной пин !ПСч (инверсный перенос счёта в РОН7).
-     */
+    /// Входной пин !ПСч (инверсный перенос счёта в РОН7).
     std::shared_ptr<SinglePin> m_INVPCI; 
-    
-    /**
-     * \brief Входной пин ИНКР (счёт в РОН7).
-     */
+    /// Входной пин ИНКР (счёт в РОН7).
     std::shared_ptr<SinglePin> m_INC; 
-    
-    /**
-     * \brief Входной пин ПР (приоритет выдачи регистра РОН7).
-     */
+    /// Входной пин ПР (приоритет выдачи регистра РОН7).
     std::shared_ptr<SinglePin> m_PR;
-    
-    /**
-     * \brief Входная шина БМП.
-     */
+    /// Входная шина БМП.
     std::shared_ptr<PinGroup> m_DI;
 
-    /**
-     * \brief Выходная шина БМП.
-     */
+    /// Выходная шина БМП.
     std::shared_ptr<PinGroup> m_DO; 
-    
     /**
      * \brief Шина адреса БМП.
      *
@@ -118,80 +83,37 @@ private:
      * данные на ней становятся доступны только на следующей инструкции.
      */
     std::shared_ptr<PinGroup> m_DA; 
-    
-    /**
-     * \brief Группа выходных флагов.
-     */
-    std::shared_ptr<PinGroup> m_OutFlags;
-    
-    /**
-     * \brief Флаг выходного переноса из старшей тетрады (ПАЛУ3).
-     */
-    std::shared_ptr<SinglePin> m_CO3; 
-    
-    /**
-     * \brief Флаг выходного переноса из третьей тетрады (ПАЛУ2).
-     */
-    std::shared_ptr<SinglePin> m_CO2; 
-    
-    /**
-     * \brief Флаг выходного переноса из второй тетрады (ПАЛУ1).
-     */
-    std::shared_ptr<SinglePin> m_CO1; 
-    
-    /**
-     * \brief Флаг выходного переноса из младшей тетрады (ПАЛУ0).
-     */
-    std::shared_ptr<SinglePin> m_CO0;
-    
-    /**
-     * \brief Инверсный флаг сдвига влево из РР (!СДЛ1).
-     */
-    std::shared_ptr<SinglePin> m_INV_WRLFT;
 
-    /**
-     * \brief Инверсный флаг сдвига вправо из РР (!СДП1).
-     */
+    /// Группа выходных флагов.
+    std::shared_ptr<PinGroup> m_OutFlags;
+    /// Флаг выходного переноса из старшей тетрады (ПАЛУ3).
+    std::shared_ptr<SinglePin> m_CO3; 
+    /// Флаг выходного переноса из третьей тетрады (ПАЛУ2).
+    std::shared_ptr<SinglePin> m_CO2; 
+    /// Флаг выходного переноса из второй тетрады (ПАЛУ1).
+    std::shared_ptr<SinglePin> m_CO1; 
+    /// Флаг выходного переноса из младшей тетрады (ПАЛУ0).
+    std::shared_ptr<SinglePin> m_CO0;
+    /// Инверсный флаг сдвига влево из РР (!СДЛ1).
+    std::shared_ptr<SinglePin> m_INV_WRLFT;
+    /// Инверсный флаг сдвига вправо из РР (!СДП1).
     std::shared_ptr<SinglePin> m_INV_WRRT;
-    
-    /**
-     * \brief Инверсный флаг сдвига влево из РРР (!СДЛ2).
-     */
+    /// Инверсный флаг сдвига влево из РРР (!СДЛ2).
     std::shared_ptr<SinglePin> m_INV_XWRLFT;
-    
-    /**
-     * \brief Инверсный флаг сдвига вправо из РРР (!СДП2).
-     */
+    /// Инверсный флаг сдвига вправо из РРР (!СДП2).
     std::shared_ptr<SinglePin> m_INV_XWRRT;
-    
-    /**
-     * \brief Младший разряд регистра РРР.
-     */
+    /// Младший разряд регистра РРР.
     std::shared_ptr<SinglePin> m_XWR0;
-    
-    /**
-     * \brief Старший разряд регистра РРР.
-     */
+    /// Старший разряд регистра РРР.
     std::shared_ptr<SinglePin> m_XWR3;
-    
-    /**
-     * \brief Старший бит шины A (аргумент 1) АЛУ БМП.
-     */
+    /// Старший бит шины A (аргумент 1) АЛУ БМП.
     std::shared_ptr<SinglePin> m_A15;
-    
-    /**
-     * \brief Старший бит шины B (аргумент 2) АЛУ БМП.
-     */
+    /// Старший бит шины B (аргумент 2) АЛУ БМП.
     std::shared_ptr<SinglePin> m_B15;
 
-    /**
-     * \brief Декодер микрокоманды БМП.
-     */
+    /// Декодер микрокоманды БМП.
     std::shared_ptr<CommandDecoder> m_CommandDecoder; 
-    
-    /**
-     * \brief Декодер входного переноса БМП.
-     */
+    /// Декодер входного переноса БМП.
     std::shared_ptr<CommandDecoder> m_CarryInDecoder;
 
     /**

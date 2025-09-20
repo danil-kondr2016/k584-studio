@@ -49,49 +49,23 @@ public:
      * \brief Результат выполнения.
      */
     enum class ExecutionResult {
-            /**
-             * \brief Успех.
-             */
-        Success, 
-            /**
-             * \brief Требование ввода.
-             */
-        RequireInput, 
-            /**
-             * \brief Неверная инструкция.
-             */
-        InvalidInstruction    
+        Success, ///< успех
+        RequireInput, ///< требование ввода
+        InvalidInstruction ///< неверная инструкция
     };
 
 private:
-    /**
-     * \brief Входное значение с внешней системы.
-     */
+    /// Входное значение с внешней системы.
     std::optional<BaseValue> m_inputValue;
-
-    /**
-     * \brief Блок микропроцессоров (БМП).
-     */
+    /// Блок микропроцессоров (БМП).
     std::shared_ptr<MicroprocessorUnit> m_CPU;
-    
-    /**
-     * \brief Блок микропрограммного управления (БМУ).
-     */
+    /// Блок микропрограммного управления (БМУ).
     std::shared_ptr<MicroprogramController> m_MPC;
-    
-    /**
-     * \brief Мультиплексор логических условий (МЛУ).
-     */
+    /// Мультиплексор логических условий (МЛУ).
     std::shared_ptr<LogicalMuxer> m_LM;
-    
-    /**
-     * \brief Блок магистральных приёмопередатчиков (БМПП).
-     */
+    /// Блок магистральных приёмопередатчиков (БМПП).
     std::shared_ptr<BusTransceiver> m_BT;
-    
-    /**
-     * \brief Связь с внешней системой.
-     */
+    /// Связь с внешней системой.
     std::shared_ptr<ExternalSystem> m_ES;
 
     /**
@@ -100,19 +74,16 @@ private:
      * шина данных БМУ.
      */
     std::shared_ptr<PinGroup> m_Input;
-    
     /**
      * \brief Выходная шина. 
      * К ней подключена шина данных М2 БМПП и выходная 
      * шина БМП.
      */
     std::shared_ptr<PinGroup> m_Output;
-    
     /**
      * \brief Внешняя шина. Соединена с шиной М3 БМПП.
      */
     std::shared_ptr<PinGroup> m_External;
-    
     /**
      * \brief Шина адреса. Соединена с шиной адреса БМУ.
      */
@@ -131,21 +102,15 @@ private:
      * </table>
      */
     std::shared_ptr<PinGroup> m_Control;
-    
     /**
      * \brief Внешняя шина управляющих сигналов. Является частью внешней шины.
      * \see m_Control
      */
     std::shared_ptr<PinGroup> m_ExternalCtl;
     
-    /**
-     * \brief Постоянное запоминающее устройство.
-     */
+    /// Постоянное запоминающее устройство.
     std::unique_ptr<ReadOnlyMemory> m_ROM;
-    
-    /**
-     * \brief Декодер полной микрокоманды.
-     */
+    /// Декодер полной микрокоманды.
     std::unique_ptr<FullMicrocodeWordDecoder> m_Decoder;
 
     /**

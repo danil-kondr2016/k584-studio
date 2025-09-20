@@ -38,21 +38,13 @@ private:
      */
     bool get_input();
 protected:
-    /**
-     * \brief Компьютер.
-     */
+    /// Компьютер.
     Computer *m_computer;
     
-    /**
-     * \brief Мьютекс для ожидания ввода.
-     */
+    /// Мьютекс для ожидания ввода.
     std::mutex m_inputMutex;
-    
-    /**
-     * \brief Условная переменная о наличии ввода.
-     */
+    /// Условная переменная о наличии ввода.
     std::condition_variable m_waitInput;
-    
     /**
      * \brief Поток-запускатель.
      *
@@ -60,9 +52,7 @@ protected:
      */
     std::thread m_runner;
     
-    /**
-     * \brief Флаг выполнения.
-     */
+    /// Флаг выполнения.
     std::atomic_bool m_isRunning;
 
 public:
@@ -76,24 +66,13 @@ public:
     {
     }
 
-    /**
-     * \brief Сигнал "Неверная инструкция".
-     */
+    /// Сигнал "Неверная инструкция".
     sigc::signal<void(int)> invalidInstruction;
-    
-    /**
-     * \brief Сигнал "Исполнение завершено".
-     */
+    /// Сигнал "Исполнение завершено".
     sigc::signal<void()> executionTerminated;
-    
-    /**
-     * \brief Сигнал "Требуется ввод".
-     */
+    /// Сигнал "Требуется ввод".
     sigc::signal<void()> inputRequired;
-    
-    /**
-     * \brief Сигнал "Состояние изменено".
-     */
+    /// Сигнал "Состояние изменено".
     sigc::signal<void()> stateChanged;    
 
     /**

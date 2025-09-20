@@ -62,111 +62,103 @@ class K584DataAdapter
     };
 
     /**
-     * ПЗУ, с которым работает адаптер.
+     * \brief ПЗУ, с которым работает адаптер.
      */
     ReadOnlyMemory *m_ROM;
     
     /**
-     * Декодер микрокоманд, с которым будет работать адаптер.
+     * \brief Декодер микрокоманд, с которым будет работать адаптер.
      */
     FullMicrocodeWordDecoder *m_Decoder;
     
     /**
-     * Версия формата.
+     * \brief Версия формата.
      */
     uint64_t m_version;
     
     /**
-     * Описатели упаковки команд для каждого из устройств.
+     * \brief Описатели упаковки команд для каждого из устройств.
      */
     std::map<ObjID, PackingDescriptor> m_packingDescriptors;
 
     /**
-     * Загрузить все секции файла из элемента CBOR.
+     * \brief Загрузить все секции файла из элемента CBOR.
      *
      * \param item элемент CBOR
      */
     void loadAllSections(cbor_item_t *item);
 
     /**
-     * Загрузить заголовок из элемента CBOR.
+     * \brief Загрузить заголовок из элемента CBOR.
      *
      * \param item элемент CBOR
      */
     void loadHeader(cbor_item_t *item);
-    
     /**
-     * Загрузить описатели упаковки команд из элемента CBOR.
+     * \brief Загрузить описатели упаковки команд из элемента CBOR.
      *
      * \param item элемент CBOR
      */
     void loadPackingDescriptors(cbor_item_t *item);
-    
     /**
-     * Загрузить секцию кода из элемента CBOR.
+     * \brief Загрузить секцию кода из элемента CBOR.
      *
      * \param item элемент CBOR
      */
     void loadCodeSection(cbor_item_t *item);
 
     /**
-     * Загрузить микрокод из элемента CBOR.
+     * \brief Загрузить микрокод из элемента CBOR.
      *
      * \param item элемент CBOR
      */
     void loadMicrocode(cbor_item_t *item);
-    
     /**
-     * Загрузить комментарии из элемента CBOR.
+     * \brief Загрузить комментарии из элемента CBOR.
      *
      * \param item элемент CBOR
      */
     void loadComments(cbor_item_t *item);
-    
     /**
-     * Загрузить точки останова из элемента CBOR.
+     * \brief Загрузить точки останова из элемента CBOR.
      *
      * \param item элемент CBOR
      */
     void loadBreakpoints(cbor_item_t *item);
 
     /**
-     * Записать заголовок в файл.
+     * \brief Записать заголовок в файл.
      *
      * \param output файл или устройство
      */
     void saveHeader(IODevice *output);
-    
     /**
-     * Записать описатели упаковки команд в файл.
+     * \brief Записать описатели упаковки команд в файл.
      *
      * \param output файл или устройство
      */
     void savePackingDescriptors(IODevice *output);
-    
     /**
-     * Записать секцию кода в файл.
+     * \brief Записать секцию кода в файл.
      *
      * \param output файл или устройство
      */
     void saveCodeSection(IODevice *output);
 
     /**
-     * Записать микрокод в файл.
+     * \brief Записать микрокод в файл.
      *
      * \param output файл или устройство
      */
     void saveMicrocode(IODevice *output);
-    
     /**
-     * Записать комментарии в файл.
+     * \brief Записать комментарии в файл.
      *
      * \param output файл или устройство
      */
     void saveComments(IODevice *output);
-    
     /**
-     * Записать точки останова в файл.
+     * \brief Записать точки останова в файл.
      *
      * \param output файл или устройство
      */
@@ -182,7 +174,7 @@ public:
     K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder);
 
     /**
-     * Загрузить данные из файла.
+     * \brief Загрузить данные из файла.
      *
      * \todo при отделении библиотеки из состава K584 Studio никаких 
      * исключений не выбрасывать за бинарную границу
@@ -192,9 +184,8 @@ public:
      * \throw TooBigFileError если размер файла превышает 100 МБ
      */
     void loadData(IODevice *input);
-    
     /**
-     * Сохранить данные в файл.
+     * \brief Сохранить данные в файл.
      *
      * \param output файл
      */
