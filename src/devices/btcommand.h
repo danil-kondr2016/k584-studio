@@ -161,6 +161,11 @@ public:
 
     virtual int mainField() const override {return 0;}
 
+    /**
+     * \brief Сгенерировать мнемокод для опкода БМПП.
+     * \param opcode опкод БМПП
+     * \return мнемокод инструкции БМПП в кодировке UTF-8
+     */
     static std::string mnemonics(unsigned opcode);
 
     virtual std::string fieldRepresentation(int index, CodeWord value, RepresentationType type) const override {
