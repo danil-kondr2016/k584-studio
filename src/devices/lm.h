@@ -27,35 +27,51 @@ namespace ObjectID {
 const int Device_LM = 3;
 }
 
+/**
+ * \brief Мультиплексор логических условий.
+ *
+ * МЛУ принимает команду, состоящую из двух 4-битных частей, каждая из
+ * которых отвечает за соответствующий выход мультиплексора. 
+ * 
+ * У МЛУ 14 входов и 2 выхода. Выходы МЛУ являются входами БМУ.
+ */
 class LogicalMuxer : public Device
 {
 private:
     // Inputs
-    std::shared_ptr<SinglePin> m_CO3;
-    std::shared_ptr<SinglePin> m_CO2;
-    std::shared_ptr<SinglePin> m_CO1;
-    std::shared_ptr<SinglePin> m_CO0;
-    std::shared_ptr<SinglePin> m_INV_WRLFT;
-    std::shared_ptr<SinglePin> m_INV_WRRT;
-    std::shared_ptr<SinglePin> m_INV_XWRLFT;
-    std::shared_ptr<SinglePin> m_INV_XWRRT;
-    std::shared_ptr<SinglePin> m_XWR0;
-    std::shared_ptr<SinglePin> m_XWR3;
-    std::shared_ptr<SinglePin> m_A15;
-    std::shared_ptr<SinglePin> m_B15;
-    std::shared_ptr<SinglePin> m_DT;
-    std::shared_ptr<SinglePin> m_DR;
+    std::shared_ptr<SinglePin> m_CO3; ///< ПАЛУ3
+    std::shared_ptr<SinglePin> m_CO2; ///< ПАЛУ2
+    std::shared_ptr<SinglePin> m_CO1; ///< ПАЛУ1
+    std::shared_ptr<SinglePin> m_CO0; ///< ПАЛУ0
+    std::shared_ptr<SinglePin> m_INV_WRLFT; ///< !СДЛ1
+    std::shared_ptr<SinglePin> m_INV_WRRT; ///< !СДП1
+    std::shared_ptr<SinglePin> m_INV_XWRLFT; ///< !СДЛ2
+    std::shared_ptr<SinglePin> m_INV_XWRRT; ///< !СДП2
+    std::shared_ptr<SinglePin> m_XWR0; ///< РРР0
+    std::shared_ptr<SinglePin> m_XWR3; ///< РРР3
+    std::shared_ptr<SinglePin> m_A15; ///< A15
+    std::shared_ptr<SinglePin> m_B15; ///< B15
+    std::shared_ptr<SinglePin> m_DT; ///< СД
+    std::shared_ptr<SinglePin> m_DR; ///< ППД2
 
     // Outputs
-    std::shared_ptr<SinglePin> m_M0;
-    std::shared_ptr<SinglePin> m_M1;
+    std::shared_ptr<SinglePin> m_M0; ///< М0
+    std::shared_ptr<SinglePin> m_M1; ///< М1
 
     // Command
-    std::shared_ptr<PinGroup> m_MI;
+    std::shared_ptr<PinGroup> m_MI; ///< Шина микрокоманд.
+    ///< Декодер микрокоманды.
     std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
+    /**
+     * \brief Получить значение на выходе МЛУ по коду этого значения.
+     * \param channelCode код значения
+     * \param[out] ok правильность значения
+     * \return значение на выходе МЛУ
+     */
     bool value(int channelCode, bool *ok=nullptr) const;
 public:
+    /// Конструктор мультиплексора логических условий.
     LogicalMuxer();
 
     std::string name() const override {
@@ -94,14 +110,23 @@ public:
         return m_CommandDecoder;
     }
 
+    /**
+     * \brief Получить ссылку на шину микрокоманд.
+     */
     std::shared_ptr<SinglePin> MI() const {
         return m_MI;
     }
 
+    /**
+     * \brief Получить ссылку на выход M0.
+     */
     std::shared_ptr<SinglePin> M0() const {
         return m_M0;
     }
 
+    /**
+     * \brief Получить ссылку на выход M1.
+     */
     std::shared_ptr<SinglePin> M1() const {
         return m_M1;
     }
