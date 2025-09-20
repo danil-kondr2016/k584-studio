@@ -23,30 +23,66 @@
 #include <cstdint>
 #include <string>
 
+/// Базовое значение.
 typedef unsigned long long BaseValue;
 const int MAX_NAMED_VALUE_WIDTH = 64;
 
+/**
+ * \brief Именованное значение.
+ */
 class NamedValue
 {
 private:
-    std::string m_name;
+    std::string m_name; ///< название значения
 public:
+    /// Тип именованного значения.
     enum class Type {
-        Numeric, Boolean, OutFlag, PinGroup, Mnemonics, Command
+        Numeric, ///< числовое значение
+        Boolean, ///< булево значение
+        OutFlag, ///< выходной флаг
+        PinGroup, ///< шина
+        Mnemonics,
+        Command
     };
 
+    /**
+     * Конструктор именованного значения.
+     * \param name название
+     */
     NamedValue(std::string name) : m_name(name)
     {}
 
+    /**
+     * \brief Получить название именованного значения.
+     */
     std::string name() const {
         return m_name;
     }
 
+    /**
+     * \brief Тип именованного значения.
+     */
     virtual Type type() const = 0;
+    /**
+     * \brief Ширина именованного значения.
+     */
     virtual int width() const = 0;
+    /**
+     * \brief Получить значение.
+     */
     virtual BaseValue value() const = 0;
+    /**
+     * \brief Установить значение.
+     * \param newValue новое значение
+     */
     virtual void setValue(BaseValue newValue) = 0;
+    /**
+     * \brief Сбросить значение.
+     */
     virtual void reset() = 0;
+    /**
+     * Виртуальный деструктор по умолчанию.
+     */
     virtual ~NamedValue() = default;
 };
 
