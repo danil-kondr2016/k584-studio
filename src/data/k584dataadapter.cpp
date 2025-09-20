@@ -16,6 +16,9 @@
  * You should have received a copy of the GNU General Public License
  * along with K584 Studio. If not, see <https://www.gnu.org/licenses/>.
  */
+/**
+ * \file k584dataadapter.cpp
+ */
 
 #include "k584dataadapter.h"
 
@@ -28,10 +31,15 @@
 
 #include <cbor.h>
 
+/// Тег \p k584head: заголовок файла К584.
 constexpr uint64_t TAG_K584_HEAD = 0x6B35383468656164ULL;
+/// Тег \p k584dec: дескрипторы декодирования кода.
 constexpr uint64_t TAG_K584_DEC = 0x6B35383464656320ULL;
+/// Тег \p k584code: микрокод.
 constexpr uint64_t TAG_K584_CODE = 0x6B353834636F6465ULL;
+/// Тег 0xD9F7 (55799): объект CBOR.
 constexpr uint64_t TAG_CBOR = 55799ULL;
+/// Тег 71: массив чисел в формате uint64le.
 constexpr uint64_t TAG_UINT64LE_ARRAY = 71ULL;
 
 /**
