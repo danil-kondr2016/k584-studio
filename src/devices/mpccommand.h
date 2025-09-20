@@ -27,32 +27,83 @@
 
 #include <map>
 
+/**
+ * \brief Декодер команды для блока микропрограммного управления.
+ *
+ * Микрокоманда БМУ состоит из трёх полей: Ф - двухразрядное поле,
+ * определяющее один из четырёх режимов работы БМУ, А - поле шириной
+ * 10 разрядов, определяющее алгоритм образования адреса, Р -
+ * двухразрядное поле, опредляющее приём-выдачу информации в регистре
+ * команд БМУ.
+ *
+ * Старшие биты поля А практически не задействуются в микрокоманде,
+ * во многих случаях они передаются как есть, за исключением команд
+ * с переключением регистров.
+ *
+ * Пользователю поля Ф, А и Р не представляются именно в таком виде,
+ * вместо этого микрокоманда делится на два столбца: мнемонический
+ * (непосредственно микрокоманда) и числовой (аргумент микрокоманды
+ * или адрес при принудительной адресации).
+ */
 class MPCCommand : public CommandDecoder
 {
     using ObjID = ObjectID::ObjectID;
 public:
+    /// Маска поля Р микрокоманды
     static const int R_FIELD_MASK = 3;
 
+    /// Маска поля А микрокоманды
     static const int A_FIELD_MASK = 0x3FF;
+    /// Смещение поля А микрокоманды
     static const int A_FIELD_SHIFT = 2;
 
+    /// Маска поля Ф микрокоманды
     static const int F_FIELD_SHIFT = 12;
+    /// Смещение поля Ф микрокоманды
     static const int F_FIELD_MASK = 3;
 
+    /// Конструктор декодера команды БМУ.
+    /// \param deviceId идентификатор декодера
     MPCCommand(ObjID deviceId) : CommandDecoder(deviceId)
     {}
 
+    /**
+     * \brief Наноинструкция БМУ.
+     */
     struct Nanoinstruction {
+        /**
+         * \brief Тип операции БМУ.
+         */
         enum class Operation : std::uint8_t {
-            NONE, ADM, ADS, ATR, ATM, ATS, PT, APS,
-            OUT, PTR, AB, MPS, IN
+            NONE, ///< ничего
+            ADM,  ///< АДМ
+            ADS,  ///< АДС
+            ATR,  ///< АТР
+            ATM,  ///< АТМ
+            ATS,  ///< АТС
+            PT,   ///< ПТ
+            APS,  ///< АПС
+            OUT,  ///< Вых
+            PTR,  ///< ПТР
+            AB,   ///< АБ
+            MPS,  ///< ВМП
+            IN    ///< Вх
         };
 
+        /// Тип операции.
         Operation command;
+        /// Смещение аргумента.
         std::uint8_t offset;
+        /// Маска аргумента микрокоманды.
         std::uint16_t mask;
+        /// Флаг использования регистров.
         bool uses_register;
 
+        /**
+         * \brief Получить название операции.
+         * \param op операция
+         * \return название операции в кодировке UTF-8
+         */
         static std::string operationToString(Operation op) {
             static std::map<Operation, std::string> operationNames = {
                 {Operation::NONE, ""},
@@ -74,6 +125,7 @@ public:
         }
     };
 
+    /// Таблица наноинструкций БМУ.
     static const std::array<Nanoinstruction, 32> lookup_table;
 
     virtual int width() const override {
@@ -112,6 +164,11 @@ public:
         return "";
     }
 
+    /**
+     * \brief Получить мнемокод инструкции БМУ.
+     * \param command опкод БМУ
+     * \result мнемокод инструкции БМУ
+     */
     static std::string mnemonics(unsigned command);
 
     virtual std::string fieldRepresentation(int index, CodeWord value, RepresentationType type) const override;
