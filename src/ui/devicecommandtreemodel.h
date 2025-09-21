@@ -28,22 +28,81 @@
 #include "devices/device.h"
 #include "devices/commandtree.h"
 
+/**
+ * \brief Модель дерева команд.
+ */
 class DeviceCommandTreeModel : public QAbstractItemModel
 {
     Q_OBJECT
+    /// Деревья команд.
     std::vector<std::shared_ptr<CommandTree>> m_commands;
 public:
+    /**
+     * Конструктор модели.
+     * \param parent объект-родитель
+     */
     explicit DeviceCommandTreeModel(QObject *parent = nullptr);
 
+    /**
+     * \brief Добавить дерево команд устройства.
+     * \param device ссылка на устройство
+     */
     void addDevice(std::shared_ptr<Device> device);
+    /**
+     * \brief Количество строк.
+     * \param parent объект-родитель
+     */
     int rowCount(const QModelIndex &parent) const override;
+    /**
+     * \brief Количество столбцов.
+     * \param parent объект-родитель
+     */
     int columnCount(const QModelIndex &parent) const override;
+    /**
+     * \brief Получить данные.
+     * \param index индекс элемента
+     * \param role роль данных
+     * \result данные или пустой объект QVariant
+     */
     QVariant data(const QModelIndex &index, int role) const override;
+    /**
+     * \brief Родительский элемент.
+     * \param child индекс элемента
+     * \result индекс родительского элемента (пустой QModelIndex)
+     */
     QModelIndex parent(const QModelIndex &child) const override;
+    /**
+     * \brief Получить индекс элемента.
+     * \param row строка
+     * \param column столбец
+     * \param parent индекс родительского элемента
+     * \result индекс элемента
+     */
     QModelIndex index(int row, int column, const QModelIndex &parent) const override;
+    /**
+     * \brief Получить флаги элемента.
+     * \param index индекс элемента
+     * \result флаги элемента
+     */
     Qt::ItemFlags flags(const QModelIndex &index) const override;
 
+    /**
+     * \brief Получить список MIME-типов модели.
+     * \result список из одного элемента:
+     * \p application/vnd.k584-studio.command
+     */
     QStringList mimeTypes() const override;
+    /**
+     * \brief Сформировать пакет данных для отправки в модель
+     * ComputerCodeModel (при перетаскивании команд).
+     *
+     * Пакет данных имеет тип \p application/vnd.k584-studio.command
+     * и содержит данные следующего формата:
+     * - идентификатор декодера команд: uint32
+     * - опкод: uint64
+     * \param indexes перетаскиваемые элементы
+     * \result пакет данных
+     */
     QMimeData *mimeData(const QModelIndexList &indexes) const override;
 };
 

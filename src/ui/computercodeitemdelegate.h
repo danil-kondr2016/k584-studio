@@ -26,23 +26,57 @@
 #include <QApplication>
 #include <QtSvg/QSvgRenderer>
 
+/**
+ * \namespace ComputerCode
+ * \brief Пространство имён для ролей данных ComputerCodeModel.
+ * @{
+ */
 namespace ComputerCode {
 
+/**
+ * \brief Роль данных ComputerCodeModel.
+ */
 enum Role {
-    CursorState = Qt::UserRole + 1,
-    BreakpointState,
+    CursorState = Qt::UserRole + 1, ///< состояние курсора
+    BreakpointState, ///< состояние точки останова
 };
 
 }
+/** @} */
 
+/**
+ * \brief Делегат элементов для программного кода микроЭВМ.
+ *
+ * Используется вместе с QTreeView и ComputerCodeModel.
+ * \see ComputerCodeModel
+ */
 class ComputerCodeItemDelegate : public QStyledItemDelegate
 {
     Q_OBJECT
 
-    QSvgRenderer *m_cursorRenderer, *m_breakpointRenderer, *m_cursorAndBreakpointRenderer;
+    /// Отрисовщик иконки курсора.
+    QSvgRenderer *m_cursorRenderer;
+    /// Отрисовщик иконки точки останова.
+    QSvgRenderer *m_breakpointRenderer;
+    /// Отрисовщик иконки точки останова с курсором.
+    QSvgRenderer *m_cursorAndBreakpointRenderer;
 private:
+    /**
+     * \brief Нарисовать SVG-иконку.
+     * \param painter рисователь элемента
+     * \param option параметры элемента
+     * \param renderer отрисовщик иконки
+     */
     void drawSvg(QPainter *painter, const QStyleOptionViewItem& option, QSvgRenderer *renderer) const;
 
+    /**
+     * \brief Получить прямоугольник для галочки.
+     * 
+     * По умолчанию галочка размещается в левой стороне клетки.
+     * Данная функция размещает её по центру.
+     * \param option параметры элемента
+     * \result прямоугольник для галочки
+     */
     QRect checkBoxRect(const QStyleOptionViewItem& option) const
     {
         const QWidget *widget = option.widget;
@@ -60,10 +94,35 @@ private:
         return QRect(x, y, checkBoxRect.width(), checkBoxRect.height());
     }
 protected:
+    /**
+     * \brief Обработчик события редактора.
+     * 
+     * Вызывается при редактировании элемента, а также при событиях мыши внутри элемента.
+     * \param event событие
+     * \param model модель данных
+     * \param option параметры элемента
+     * \param index индекс элемента
+     * \result true, если событие обработано, false - если нет
+     */
     bool editorEvent(QEvent *event, QAbstractItemModel *model, const QStyleOptionViewItem &option, const QModelIndex &index) override;
 public:
+    /**
+     * Конструктор делегата.
+     * \param parent объект-родитель
+     */
     explicit ComputerCodeItemDelegate(QObject *parent = nullptr);
+    /**
+     * \brief Нарисовать элемент.
+     * \param painter рисователь элемента
+     * \param option параметры элемента
+     * \param index индекс элемента
+     */
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+    /**
+     * \brief Указать размер элемента.
+     * \param option параметры элемента
+     * \param index индекс элемента
+     */
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 };
 

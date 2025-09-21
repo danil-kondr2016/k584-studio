@@ -26,17 +26,35 @@ namespace Ui {
 class AboutDialog;
 }
 
+/**
+ * \brief Диалоговое окно "О программе".
+ */
 class AboutDialog : public QDialog
 {
     Q_OBJECT
+    /// Строка версии, отображаемая в окне.
     QString versionStringText;
 
 public:
+    /**
+     * Конструктор диалогового окна.
+     * \param parent объект-родитель
+     */
     explicit AboutDialog(QWidget *parent = nullptr);
+    /**
+     * Деструктор.
+     */
     ~AboutDialog();
 
+    /**
+     * \brief Изменить строку версии.
+     * \param version строка версии
+     */
     void setVersionString(QString version);
 private:
+    /**
+     * Элементы графического интерфейса.
+     */
     Ui::AboutDialog *ui;
 };
 

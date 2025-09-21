@@ -26,24 +26,68 @@ namespace Ui {
 class InputDialog;
 }
 
+/**
+ * \brief Диалоговое окно ввода значения.
+ * 
+ * Диалоговое окно выглядит, как показано на рисунке ниже.
+ * \image html external_input.png
+ *
+ * Элементы окна:
+ * 1. поле ввода двоичного значения
+ * 2. поле ввода десятичного значения
+ * 3. галочки, или поле ввода двоичного значения при помощи мыши
+ */
 class InputDialog : public QDialog
 {
     Q_OBJECT
+    /// Значение.
     quint16 m_value;
 public:
+    /**
+     * Конструктор диалогового окна.
+     * \param parent окно-родитель
+     */
     explicit InputDialog(QWidget *parent = nullptr);
+    /**
+     * Деструктор.
+     */
     ~InputDialog();
 
+    /**
+     * \brief Получить введённое значение.
+     */
     quint16 value() const;
 
 private:
+    /**
+     * Элементы графического интерфейса.
+     */
     Ui::InputDialog *ui;
 
 public Q_SLOTS:
+    /**
+     * \brief Изменить введённое значение.
+     * \param newValue новое значение
+     */
     void setValue(quint16 newValue);
+    /**
+     * \brief Обновить после изменения поля ввода двоичного числа.
+     * \param newText новый текст
+     */
     void updateBinaryLineEdit(QString newText);
+    /**
+     * \brief Обновить после изменения поля ввода десятичного числа.
+     * \param newText новый текст
+     */
     void updateDecimalLineEdit(QString newText);
+    /**
+     * \brief Обновить после изменения состояния галочек.
+     * \param newText новый текст
+     */
     void updateCheckboxes(bool);
+    /**
+     * \brief Обновить окно.
+     */
     void updateVisual();
 };
 
