@@ -45,33 +45,22 @@ const ObjectID Device_BT_OE_Decoder = Create(Device_BT, Type::CommandFieldDecode
  * микропроцессоры в управлении промышленным оборудованием", а также
  * в справочнике Хвоща "Микропроцессоры и микроЭВМ в системах 
  * автоматического управления".
+ *
+ * \see BTCommand
  */
 class BusTransceiver : public Device
 {
 private:
-    /**
-     * Регистр РР1.
-     */
+    /// Регистр РР1.
     std::shared_ptr<Register> m_R1;
-
-    /**
-     * Регистр РР2.
-     */
+    /// Регистр РР2.
     std::shared_ptr<Register> m_R2;
     
-    /**
-     * Магистраль М1.
-     */
+    /// Магистраль М1.
     std::shared_ptr<PinGroup> m_M1;
-    
-    /**
-     * Магистраль М2.
-     */
+    /// Магистраль М2.
     std::shared_ptr<PinGroup> m_M2;
-    
-    /**
-     * Магистраль М3, соединяется с внешней системой.
-     */
+    /// Магистраль М3, соединяется с внешней системой.
     std::shared_ptr<PinGroup> m_M3;
     
     /**
@@ -86,31 +75,28 @@ private:
      */
     std::shared_ptr<PinGroup> m_M3X;
     
-    /**
-     * Шина микроинструкций.
-     */
+    /// Шина микроинструкций.
     std::shared_ptr<PinGroup> m_MI;
     
     /**
-     * Сигнал "Разрешение вывода". При его установке осуществляется вывод
+     * \brief Сигнал "Разрешение вывода". 
+     * \details При его установке осуществляется вывод
      * на магистраль М3.
      */
     std::shared_ptr<SinglePin> m_OE;
-    std::shared_ptr<SinglePin> m_DTM, m_DRA;
 
-    /**
-     * Декодер для сигнала "Разрешение вывода".
-     */
+    /// \deprecated
+    std::shared_ptr<SinglePin> m_DTM;
+    /// \deprecated
+    std::shared_ptr<SinglePin> m_DRA;
+
+    /// Декодер для сигнала "Разрешение вывода".
     std::shared_ptr<CommandDecoder> m_OEDecoder;
     
-    /**
-     * Декодер для микрокоманды БМПП.
-     */
+    /// Декодер для микрокоманды БМПП.
     std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
-    /**
-     * Выполнить \a наноинструкцию.
-     */
+    /// Выполнить \a наноинструкцию.
     bool executeNanoinstruction(BTCommand::Nanoinstruction &instr);
 public:
     /**
@@ -167,58 +153,64 @@ public:
     }
 
     /**
-     * Получить доступ к магистрали М1.
+     * \brief Получить доступ к магистрали М1.
      */
     std::shared_ptr<PinGroup> M1() const {
         return m_M1;
     }
 
     /**
-     * Получить доступ к магистрали М2.
+     * \brief Получить доступ к магистрали М2.
      */
     std::shared_ptr<PinGroup> M2() const {
         return m_M2;
     }
 
     /**
-     * Получить доступ к магистрали М3.
+     * \brief Получить доступ к магистрали М3.
      */
     std::shared_ptr<PinGroup> M3() const {
         return m_M3;
     }
 
     /**
-     * Получить доступ к старшим битам магистрали М2.
+     * \brief Получить доступ к старшим битам магистрали М2.
      */
     std::shared_ptr<PinGroup> M2X() const {
         return m_M2X;
     }
 
     /**
-     * Получить доступ к старшим битам магистрали М3.
+     * \brief Получить доступ к старшим битам магистрали М3.
      */
     std::shared_ptr<PinGroup> M3X() const {
         return m_M3X;
     }
 
     /**
-     * Получить доступ к шине микроинструкций.
+     * \brief Получить доступ к шине микроинструкций.
      */
     std::shared_ptr<PinGroup> MI() const {
         return m_MI;
     }
 
     /**
-     * Получить доступ к сигналу "Разрешение вывода".
+     * \brief Получить доступ к сигналу "Разрешение вывода".
      */
     std::shared_ptr<SinglePin> outputEnable() const {
         return m_OE;
     }
-
+ 
+    /**
+     * \deprecated
+     */
     std::shared_ptr<SinglePin> dataTransmissionMaintenance() const {
         return m_DTM;
     }
 
+    /**
+     * \deprecated
+     */
     std::shared_ptr<SinglePin> dataReceivingAcknowledgement() const {
         return m_DRA;
     }
