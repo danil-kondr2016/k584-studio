@@ -34,6 +34,7 @@
  */
 class BTCommand : public CommandDecoder
 {
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
 public:
     /**

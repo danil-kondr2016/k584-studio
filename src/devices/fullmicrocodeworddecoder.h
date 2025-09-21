@@ -45,6 +45,7 @@
  */
 class FullMicrocodeWordDecoder
 {
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
     /**
      * \brief Описатель упаковки команды для устройства в одно кодовое слово.

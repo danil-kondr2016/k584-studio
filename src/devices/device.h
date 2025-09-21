@@ -37,6 +37,7 @@
 class Device
 {
 private:
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
     /**
      * \brief Идентификатор объекта.

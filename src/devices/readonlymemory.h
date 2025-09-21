@@ -46,6 +46,7 @@ const int N_INSTRUCTIONS = 1024;
  */
 class ReadOnlyMemory
 {
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
     
     /// Массив кодовых слов

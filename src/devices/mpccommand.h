@@ -47,6 +47,7 @@
  */
 class MPCCommand : public CommandDecoder
 {
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
 public:
     /// Маска поля Р микрокоманды

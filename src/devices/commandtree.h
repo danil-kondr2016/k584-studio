@@ -33,6 +33,7 @@
  */
 class CommandTree
 {
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
 public:
     /**
@@ -47,7 +48,7 @@ public:
         /**
          * Конструктор узла дерева.
          *
-         * \param objectID идентификатор декодера команд, связанного с деревом
+         * \param objectId идентификатор декодера команд, связанного с деревом
          */
         Node(ObjID objectId)
             : m_objectId(objectId)
@@ -126,7 +127,7 @@ public:
          * Конструктор группы микрокоманд.
          *
          * \param name название узла
-         * \param objectID идентификатор декодера команд, связанного с деревом
+         * \param objectId идентификатор декодера команд, связанного с деревом
          * \param parent родитель
          */
         Group(std::string name, ObjID objectId, Node *parent=nullptr)
@@ -183,7 +184,7 @@ public:
          *
          * \param name мнемоника
          * \param opcode опкод команды
-         * \param objectID идентификатор декодера команд, связанного с деревом
+         * \param objectId идентификатор декодера команд, связанного с деревом
          * \param parent родитель
          */
         Leaf(std::string name, CodeWord opcode, ObjID objectId, Node *parent=nullptr)

@@ -21,6 +21,7 @@
 
 #include <stdexcept>
 
+/// Сокращение для ObjectID::ObjectID.
 using ObjID = ObjectID::ObjectID;
 
 CodeWord ReadOnlyMemory::microcodeWord(int address) const

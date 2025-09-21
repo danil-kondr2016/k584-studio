@@ -82,7 +82,6 @@ public Q_SLOTS:
     void updateDecimalLineEdit(QString newText);
     /**
      * \brief Обновить после изменения состояния галочек.
-     * \param newText новый текст
      */
     void updateCheckboxes(bool);
     /**

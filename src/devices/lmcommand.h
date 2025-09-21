@@ -30,6 +30,7 @@
  */
 class LMCommand : public CommandDecoder
 {
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
 public:
     /// Конструктор декодера.

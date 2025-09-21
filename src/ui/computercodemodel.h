@@ -151,7 +151,7 @@ public:
     /**
      * \brief Изменить опкод устройства.
      * \param address адрес
-     * \param objectID идентификатор декодера микрокоманды
+     * \param objectId идентификатор декодера микрокоманды
      * \param opcode опкод
      */
     void setOpcode(int address, ObjectID::ObjectID objectId, CodeWord opcode);

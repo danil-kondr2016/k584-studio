@@ -30,6 +30,7 @@
  */
 class CPUCommand : public CommandDecoder
 {
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
 public:
     /**

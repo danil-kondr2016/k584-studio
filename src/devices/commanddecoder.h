@@ -37,6 +37,7 @@
 class CommandDecoder
 {
 private:
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
     /**
      * \brief Идентификатор объекта.
@@ -160,6 +161,7 @@ public:
 class BooleanCommandDecoder : public CommandDecoder
 {
 private:
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
     
     /**
