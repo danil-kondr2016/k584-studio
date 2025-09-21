@@ -31,9 +31,14 @@
  */
 class QtIODeviceImpl : public IODevice
 {
+    /// Устройство ввода-вывода Qt.
     QIODevice *m_ioDevice;
 
 public:
+    /**
+     * Конструктор прокладки между Qt и IODevice.
+     * \param device устройство ввода-вывода
+     */
     QtIODeviceImpl(QIODevice *device)
     : m_ioDevice(device)
     {

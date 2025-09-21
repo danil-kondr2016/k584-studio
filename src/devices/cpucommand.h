@@ -205,6 +205,9 @@ public:
      * таблицы наноинструкций. 
      */
     struct InstructionDescription {
+        /**
+         * \brief Операция.
+         */
         enum class Operation  {
             ALU, ///< инструкция АЛУ
             SUM, ///< сумма
@@ -228,6 +231,9 @@ public:
             DI   ///< шина входа (ШИНвх)
         };
 
+        /**
+         * \brief Переменная (регистр-приёмник).
+         */
         enum class Variable {
             REG, ///< регистр общего назначения
             WR,  ///< рабочий регистр (РР)
@@ -271,6 +277,10 @@ public:
     class InstructionDescriptionTable : public std::array<InstructionDescription, instruction_kinds>
     {
     public:
+        /**
+         * Конструктор таблицы.
+         * \param array инициализатор
+         */
         InstructionDescriptionTable(std::initializer_list<InstructionDescription> array);
     };
 
@@ -286,6 +296,10 @@ public:
          */
         void generateNanoinstruction(InstructionDescription &descr);
     public:
+        /**
+         * Конструктор таблицы наноинструкций.
+         * \param table таблица описания инструкций
+         */
         NanoinstructionTable(InstructionDescriptionTable &table);
     };
 

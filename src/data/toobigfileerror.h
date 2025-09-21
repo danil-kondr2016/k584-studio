@@ -29,9 +29,17 @@
 class TooBigFileError : public std::runtime_error
 {
 public:
+    /**
+     * Конструктор исключения.
+     * \param what текст
+     */
     explicit TooBigFileError(const std::string &what) : std::runtime_error(what)
     {}
 
+    /**
+     * Конструктор исключения.
+     * \param what текст
+     */
     explicit TooBigFileError(const char *what) : std::runtime_error(what)
     {}
 };

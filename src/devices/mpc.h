@@ -58,7 +58,7 @@ private:
     std::shared_ptr<PinGroup> m_Address; ///< Шина адреса
 
     std::shared_ptr<PinGroup> m_MI; ///< Шина микроинструкций
-    ///< Декодер команды БМУ
+    /// Декодер команды БМУ
     std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
     bool m_useRMA2; ///< Флаг использования РАМК2

@@ -60,7 +60,7 @@ private:
 
     // Command
     std::shared_ptr<PinGroup> m_MI; ///< Шина микрокоманд.
-    ///< Декодер микрокоманды.
+    /// Декодер микрокоманды.
     std::shared_ptr<CommandDecoder> m_CommandDecoder;
 
     /**

@@ -83,6 +83,12 @@ public:
 
     virtual int mainField() const override {return 0;}
 
+    /**
+     * \brief Получить мнемокод инструкции мультиплексора логических условий.
+     * \param opcode опкод микроинструкции
+     * \param formatM1 формирование команды для M1
+     * \result мнемокод инструкции МЛУ в кодировке UTF-8
+     */
     static std::string mnemonics(unsigned opcode, bool formatM1=true);
 
     virtual std::string fieldRepresentation(int index, CodeWord value, RepresentationType type) const override {

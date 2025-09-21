@@ -51,14 +51,19 @@
  */
 class K584DataAdapter
 {
+    /// Сокращение для ObjectID::ObjectID.
     using ObjID = ObjectID::ObjectID;
     /**
      * \brief Описатель упаковки команды для устройства в одно кодовое 
      * слово.
+     *
+     * \todo объединить с FullMicrocodeWordDecoder::PackingDescriptor
+     * в одну структуру
+     * \see FullMicrocodeWordDecoder::PackingDescriptor
      */
     struct PackingDescriptor {
-        CodeWord mask;
-        int shift;
+        CodeWord mask; ///< маска поля кодового слова
+        int shift; ///< смещение поля кодового слова
     };
 
     /**
