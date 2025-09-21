@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License
  * along with K584 Studio. If not, see <https://www.gnu.org/licenses/>.
  */
+/** \file codeword.h */
 
 #ifndef CODEWORD_H
 #define CODEWORD_H
