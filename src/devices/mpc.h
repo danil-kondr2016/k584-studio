@@ -42,6 +42,7 @@ const int Device_MPC = 2;
  * Полное описание работы микросхемы К584ВУ1 дано в книге Хвоща С. Т.
  * "Инжекционные микропроцессоры в управлении промышленным
  * оборудованием".
+ * \see MPCCommand
  */
 class MicroprogramController : public Device
 {

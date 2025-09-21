@@ -34,6 +34,7 @@ const int Device_LM = 3;
  * которых отвечает за соответствующий выход мультиплексора. 
  * 
  * У МЛУ 14 входов и 2 выхода. Выходы МЛУ являются входами БМУ.
+ * \see LMCommand
  */
 class LogicalMuxer : public Device
 {
