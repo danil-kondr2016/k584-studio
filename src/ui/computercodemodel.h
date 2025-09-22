@@ -36,6 +36,10 @@
 
 #include <QList>
 
+/** \addtogroup ui
+ * @{
+ */
+
 /**
  * \brief Модель данных для ПЗУ компьютера.
  *
@@ -225,5 +229,7 @@ Q_SIGNALS:
      */
     void fileLoaded(QString file);
 };
+
+/** @} */
 
 #endif // COMPUTERCODEMODEL_H

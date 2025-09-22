@@ -34,6 +34,10 @@
 
 #include "data/instruction.h"
 
+/** \addtogroup devices
+ * @{
+ */
+
 /// Максимальное количество инструкций
 const int N_INSTRUCTIONS = 1024;
 
@@ -221,5 +225,7 @@ public:
      */
     void insertInstructions(int address, const std::vector<Instruction> &instruction);
 };
+
+/** @} */
 
 #endif // READONLYMEMORY_H

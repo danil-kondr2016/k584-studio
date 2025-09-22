@@ -7,6 +7,10 @@
 
 #include <sigc++/signal.h>
 
+/** \addtogroup devices
+ * @{
+ */
+
 namespace ObjectID {
 const int Device_External = 5;
 const ObjectID Device_External_Ready_Decoder = Create(Device_External, Type::CommandFieldDecoder, 1);
@@ -228,5 +232,7 @@ public:
      */
     sigc::signal<void()> hasOutput;
 };
+
+/** @} */
 
 #endif

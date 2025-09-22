@@ -25,6 +25,10 @@
 #include "commanddecoder.h"
 #include "objectid.h"
 
+/** \addtogroup commands
+ * @{
+ */
+
 /**
  * \brief Декодер команды для мультиплексора логических условий.
  *
@@ -33,15 +37,12 @@
  *
  * <table>
  * <caption id="lm_commands">Команды мультиплексора логических условий</caption>
- * <thead>
  * <tr>
  * <th>Адрес</th>
  * <th>Логическое условие</th>
  * <th>Источник</th>
  * <th>Назначение</th>
  * </tr>
- * </thead>
- * <tbody>
  * <tr><td>0000</td><td>0</td><td>МЛУ</td><td>Логический нуль</td></tr>
  * <tr><td>0001</td><td>1</td><td>МЛУ</td><td>Логическая единица</td></tr>
  * <tr><td>0010</td><td>!ПАЛУ3</td><td>БМП</td><td>Перенос из старшей тетрады</td></tr>
@@ -58,7 +59,6 @@
  * <tr><td>1101</td><td>!B15</td><td>БМП</td><td>Старший бит шины B АЛУ</td></tr>
  * <tr><td>1110</td><td>!СД</td><td>БМПП</td><td>Инверсный сигнал сопровождения данных</td></tr>
  * <tr><td>1111</td><td>!ППД</td><td>БМПП</td><td>Инверсный сигнал подтверждения приёма данных</td></tr>
- * </tbody>
  * </table>
  */
 class LMCommand : public CommandDecoder
@@ -157,5 +157,7 @@ public:
 
     virtual std::shared_ptr<CommandTree> commandTree() const override;
 };
+
+/** @} */
 
 #endif // LMCOMMAND_H

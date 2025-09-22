@@ -28,6 +28,10 @@
 
 #include <sigc++/sigc++.h>
 
+/** \addtogroup devices
+ * @{
+ */
+
 /**
  * \brief Исполнитель для компьютера.
  */
@@ -159,5 +163,7 @@ public:
             m_runner.join();
     }
 };
+
+/** @} */
 
 #endif

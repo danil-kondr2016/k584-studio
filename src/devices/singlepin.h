@@ -27,6 +27,10 @@
 
 #include "namedvalue.h"
 
+/** \addtogroup devparts
+ * @{
+ */
+
 class PinGroup;
 
 /**
@@ -219,5 +223,7 @@ public:
         }
     }
 };
+
+/** @} */
 
 #endif // SINGLEPIN_H

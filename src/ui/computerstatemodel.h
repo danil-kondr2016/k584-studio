@@ -27,6 +27,10 @@
 #include "devices/commanddecoder.h"
 #include "devices/device.h"
 
+/** \addtogroup ui
+ * @{
+ */
+
 /**
  * \brief Модель состояния компьютера.
  */
@@ -163,5 +167,7 @@ public Q_SLOTS:
      */
     void onExecutionTerminated();
 };
+
+/** @} */
 
 #endif // COMPUTERSTATEMODEL_H

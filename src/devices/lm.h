@@ -23,6 +23,10 @@
 #include "device.h"
 #include "singlepin.h"
 
+/** \addtogroup devices
+ * @{
+ */
+
 namespace ObjectID {
 const int Device_LM = 3;
 }
@@ -151,5 +155,7 @@ public:
         m_M1->reset();
     }
 };
+
+/** @} */
 
 #endif // LM_H

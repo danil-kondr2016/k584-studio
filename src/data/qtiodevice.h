@@ -24,6 +24,10 @@
 
 #include <QIODevice>
 
+/** \addtogroup data
+ * @{
+ */
+
 /**
  * \brief Реализация интерфейса IODevice для Qt.
  *
@@ -79,5 +83,7 @@ public:
     	return m_ioDevice->write(data, size);
     }
 };
+
+/** @} */
 
 #endif // QTIODEVICE_H

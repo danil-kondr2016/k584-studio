@@ -29,6 +29,10 @@
 
 #include "codeword.h"
 
+/** \addtogroup commands
+ * @{
+ */
+
 /**
  * \brief Декодер полного кодового слова.
  *
@@ -300,5 +304,7 @@ public:
         return result;
     }
 };
+
+/** @} */
 
 #endif // FULLMICROCODEWORDDECODER_H

@@ -25,6 +25,10 @@
 #include "register.h"
 #include "singlepin.h"
 
+/** \addtogroup devices
+ * @{
+ */
+
 namespace ObjectID {
 const int Device_MPC = 2;
 }
@@ -144,5 +148,7 @@ public:
         m_useRMA2 = false;
     }
 };
+
+/** @} */
 
 #endif // MPC_H

@@ -27,6 +27,10 @@
 
 #include <map>
 
+/** \addtogroup commands
+ * @{
+ */
+
 /**
  * \brief Декодер команды для блока микропрограммного управления.
  *
@@ -71,7 +75,6 @@
  *
  * <table>
  * <caption id="mpc_cmd">Система микрокоманд БМУ К584ВУ1</caption>
- * <tbody>
  * <tr>
  * <th rowspan="2">Мнемоническое обозначение</th>
  * <th colspan="10">Содержимое A-поля</th>
@@ -106,12 +109,10 @@
  * <td colspan="29">Примечания: 1. C<sub>9</sub>–C<sub>0</sub> — код на выходе СОА. Впоследствии может модифицироваться в БМА. 2. P<sub>9</sub>–P<sub>0</sub> — содержимое рабочего РАМК. 3. A<sub>9</sub>–A<sub>0</sub> — содержимое РМК<sub>11</sub> — РМК<sub>2</sub>. 4. B<sub>7</sub>–B<sub>0</sub> — содержимое РКС или РКМ согласно таблице \ref mpc_f "Режим работы блока микропрограммного управления". 5. X — произвольное значение бита (0 или 1).</td></tr>
  * <tr>
  * <td colspan="29">* — происходит переключение РАМК.</td></tr>
- * </tbody>
  * </table>
  *
  * <table>
  * <caption id="mpc_r">Управление работой регистра команд БМУ</caption>
- * <tbody>
  * <tr>
  * <th colspan="2">Содержимое P-поля</th>
  * <th rowspan="2">Функция</th>
@@ -122,7 +123,6 @@
  * <tr><td>0</td><td>1</td><td>Запись данных в РКС и РКМ из D (РК:=ШД)</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
  * <tr><td>1</td><td>0</td><td>Считывание РКМ в младшие разряды D (ШД7-0 := РКМ)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>B<sub>7</sub></td><td>B<sub>6</sub></td><td>B<sub>5</sub></td><td>B<sub>4</sub></td><td>B<sub>3</sub></td><td>B<sub>2</sub></td><td>B<sub>1</sub></td><td>B<sub>0</sub></td></tr>
  * <tr><td>1</td><td>1</td><td>Считывание РКМ в старшие разряды D (ШД15-8 := РКМ)</td><td>B<sub>7</sub></td><td>B<sub>6</sub></td><td>B<sub>5</sub></td><td>B<sub>4</sub></td><td>B<sub>3</sub></td><td>B<sub>2</sub></td><td>B<sub>1</sub></td><td>B<sub>0</sub></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
- * </tbody>
  * </table>
  *
  * Пользователю поля Ф, А и Р не представляются именно в таком виде,
@@ -267,5 +267,7 @@ public:
 
     virtual std::vector<CodeWord> fieldValues(CodeWord value) const override;
 };
+
+/** @} */
 
 #endif // MPCCOMMAND_H

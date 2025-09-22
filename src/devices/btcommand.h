@@ -29,6 +29,10 @@
 
 #include <fmt/format.h>
 
+/** \addtogroup commands
+ * @{
+ */
+
 /**
  * \brief Декодер команды для блока магистрального приёмопередатчика.
  *
@@ -222,5 +226,7 @@ public:
 
     virtual std::shared_ptr<CommandTree> commandTree() const override;
 };
+
+/** @} */
 
 #endif // BTCOMMAND_H

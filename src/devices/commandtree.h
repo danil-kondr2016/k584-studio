@@ -28,6 +28,10 @@
 #include "objectid.h"
 #include "codeword.h"
 
+/** \addtogroup commands
+ * @{
+ */
+
 /**
  * \brief Дерево команд.
  */
@@ -246,5 +250,7 @@ public:
         return m_root.get();
     }
 };
+
+/** @} */
 
 #endif // COMMANDTREE_H

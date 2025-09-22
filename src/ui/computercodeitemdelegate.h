@@ -26,6 +26,10 @@
 #include <QApplication>
 #include <QtSvg/QSvgRenderer>
 
+/** \addtogroup ui
+ * @{
+ */
+
 /**
  * \namespace ComputerCode
  * \brief Пространство имён для ролей данных ComputerCodeModel.
@@ -125,5 +129,7 @@ public:
      */
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 };
+
+/** @} */
 
 #endif // COMPUTERCODEITEMDELEGATE_H

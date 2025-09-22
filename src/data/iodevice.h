@@ -23,6 +23,10 @@
 #include <cstdint>
 #include <vector>
 
+/** \addtogroup data
+ * @{
+ */
+
 /**
  * \brief Интерфейс для устройств ввода-вывода. 
  * 
@@ -86,5 +90,7 @@ public:
      */
     virtual ~IODevice() = default;
 };
+
+/** @} */
 
 #endif // IODEVICE_H

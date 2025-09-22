@@ -27,6 +27,10 @@
 
 #include "objectid.h"
 
+/** \addtogroup devices
+ * @{
+ */
+
 namespace ObjectID {
 const int Device_CPU = 1;
 }
@@ -351,5 +355,7 @@ public:
         return m_CarryIn;
     }
 };
+
+/** @} */
 
 #endif // CPU_H

@@ -40,6 +40,14 @@
 
 #include <memory>
 
+/**
+ * \defgroup ui Графический интерфейс
+ *
+ * Графический интерфейс пользователя используется для
+ * взаимодействия с программой и основан на фреймворке Qt.
+ * @{
+ */
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
@@ -336,4 +344,7 @@ private:
         Q_EMIT invalidInstruction(IP);
     }
 };
+
+/** @} */
+
 #endif // MAINWINDOW_H

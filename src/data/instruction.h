@@ -24,6 +24,10 @@
 
 #include "devices/codeword.h"
 
+/** \addtogroup data
+ * @{
+ */
+
 /**
  * \brief Структура, описывающая одну инструкцию. 
  *
@@ -42,6 +46,8 @@ struct Instruction {
     : code(code), comment(comment), breakpoint(breakpoint)
     {}
 };
+
+/** @} */
 
 #endif // INSTRUCTION_H
 

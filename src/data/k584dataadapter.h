@@ -29,11 +29,20 @@
 
 #include <map>
 
+/** \defgroup data Импорт и экспорт данных
+ *
+ * Программа K584 Studio получает данные из внешней среды и
+ * отдаёт данные в виде файлов и элементов буфера обмена. Для хранения
+ * кода используется файл в формате K584, который содержит объект
+ * CBOR и описывается соответствующей схемой CDDL (см. K584DataAdapter).
+ * @{
+ */
+
 /**
  * \brief Класс-адаптер для импорта и экспорта файлов в формате K584.
  *
  * Файлы K584 являются объектами CBOR и описываются схемой CDDL:
- * \verbatim
+ * \code
  * ; CDDL scheme for K584 file format
  * FILE = #6.55799(k584-data)
  *
@@ -47,7 +56,7 @@
  *   ? comments: {* address => text},
  *   ? breakpoints: [* address]
  * })
- * \endverbatim
+ * \endcode
  */
 class K584DataAdapter
 {
@@ -196,5 +205,7 @@ public:
      */
     void saveData(IODevice *output);
 };
+
+/** @} */
 
 #endif // K584DATAADAPTER_H

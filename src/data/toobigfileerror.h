@@ -23,6 +23,10 @@
 #include <stdexcept>
 #include <string>
 
+/** \addtogroup data
+ * @{
+ */
+
 /**
  * \brief Исключение "Слишком большой файл".
  */
@@ -43,5 +47,7 @@ public:
     explicit TooBigFileError(const char *what) : std::runtime_error(what)
     {}
 };
+
+/** @} */
 
 #endif // TOOBIGFILEERROR_H

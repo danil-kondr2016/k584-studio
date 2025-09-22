@@ -25,6 +25,10 @@
 
 #include "namedvalue.h"
 
+/** \addtogroup devparts
+ * @{
+ */
+
 /**
  * \brief Регистр устройства.
  */
@@ -82,5 +86,7 @@ public:
         m_value = m_defaultValue;
     }
 };
+
+/** @} */
 
 #endif

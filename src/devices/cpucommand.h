@@ -25,6 +25,10 @@
 
 #include <map>
 
+/** \addtogroup commands
+ * @{
+ */
+
 /**
  * \brief Декодер микрокоманды блока микропроцессоров.
  *
@@ -501,5 +505,6 @@ public:
     virtual std::shared_ptr<CommandTree> commandTree() const override;
 };
 
+/** @} */
 
 #endif // CPUCOMMAND_H

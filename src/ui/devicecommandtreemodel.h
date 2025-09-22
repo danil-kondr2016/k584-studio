@@ -28,6 +28,10 @@
 #include "devices/device.h"
 #include "devices/commandtree.h"
 
+/** \addtogroup ui
+ * @{
+ */
+
 /**
  * \brief Модель дерева команд.
  */
@@ -105,5 +109,7 @@ public:
      */
     QMimeData *mimeData(const QModelIndexList &indexes) const override;
 };
+
+/** @} */
 
 #endif // DEVICECOMMANDTREEMODEL_H

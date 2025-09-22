@@ -22,8 +22,13 @@
 
 #include <cstdint>
 
+/** \addtogroup devices
+ * @{
+ */
+
 /**
  * \namespace ObjectID
+ * \brief Идентификаторы объектов.
  * \details Каждому устройству, каждой составной части устройства и
  * каждому декодеру команд присваивается свой идентификатор.
  * Идентификатор объекта является 32-битным целым беззнаковым числом
@@ -116,6 +121,7 @@ static inline int GetSubdevice(ObjectID objectId)
 
 };
 
+/** @} */
 /** @} */
 
 #endif // OBJECTID_H

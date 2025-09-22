@@ -16,6 +16,11 @@
  * You should have received a copy of the GNU General Public License
  * along with K584 Studio. If not, see <https://www.gnu.org/licenses/>.
  */
+/** \file main.cpp
+ * \brief Главный файл приложения
+ *
+ *
+ */
 
 #include "ui/mainwindow.h"
 #include "version.h"
@@ -27,6 +32,21 @@
 #include <QStyleFactory>
 #include <QTranslator>
 
+/**
+ * \brief Точка входа приложения.
+ *
+ * Запуск приложения начинается с функции main. Здесь создаётся
+ * объект приложения, задаются параметры приложения с тем, чтобы
+ * среда рабочего стола правильно его распознала, обрабатываются
+ * аргументы и загружается главное окно.
+ *
+ * Здесь подгружаются стили окна, языковые строки и иконки 
+ * пользовательского интерфейса, встроенные в приложение.
+ *
+ * \param argc количество аргументов
+ * \param argv аргументы
+ * \return 0 при успешном выполнении, не 0 - при ошибке
+ */
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);

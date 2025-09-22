@@ -23,6 +23,10 @@
 #include <stdexcept>
 #include <string>
 
+/** \addtogroup data
+ * @{
+ */
+
 /**
  * \brief Исключение "Неверный формат файла".
  */
@@ -43,5 +47,7 @@ public:
     explicit InvalidFormatError(const char *what) : std::runtime_error(what)
     {}
 };
+
+/** @} */
 
 #endif // INVALIDFORMATERROR_H

@@ -27,6 +27,10 @@
 // Since unsinged long long is at least 64 bits, it will be OK to
 // use 64 as a constant.
 
+/** \addtogroup commands
+ * @{
+ */
+
 /**
  * \brief Кодовое слово.	
  */
@@ -36,5 +40,7 @@ typedef unsigned long long CodeWord;
  * \brief Максимальная ширина кодового слова.
  */
 constexpr int CODEWORD_WIDTH = 64;
+
+/** @} */
 
 #endif // CODEWORD_H

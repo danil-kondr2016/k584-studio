@@ -29,6 +29,10 @@
 
 #include "objectid.h"
 
+/** \addtogroup devices
+ * @{
+ */
+
 namespace ObjectID {
 const int Device_BT = 4;
 const ObjectID Device_BT_OE_Decoder = Create(Device_BT, Type::CommandFieldDecoder, 1);
@@ -215,5 +219,7 @@ public:
         return m_DRA;
     }
 };
+
+/** @} */
 
 #endif // BT_H

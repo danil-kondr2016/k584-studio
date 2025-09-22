@@ -22,6 +22,10 @@
 
 #include <QDialog>
 
+/** \addtogroup ui
+ * @{
+ */
+
 namespace Ui {
 class InputDialog;
 }
@@ -89,5 +93,7 @@ public Q_SLOTS:
      */
     void updateVisual();
 };
+
+/** @} */
 
 #endif // INPUTDIALOG_H
