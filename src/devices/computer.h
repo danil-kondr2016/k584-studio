@@ -122,11 +122,8 @@ private:
      *
      * \param opcode опкод
      * \param outputEnable сигнал "Разрешение вывода"
-     * \param takeInput не используется
-     *
-     * \todo убрать параметр takeInput
      */
-    ExecutionResult executeBT(unsigned opcode, bool outputEnable, bool takeInput=true);
+    ExecutionResult executeBT(unsigned opcode, bool outputEnable);
     
     /**
      * \brief Взять данные с шины данных БМУ.
