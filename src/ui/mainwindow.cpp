@@ -330,7 +330,12 @@ bool MainWindow::saveIntoFile(QString filePath)
         rom->saveIntoFile(filePath);
         currentFile = filePath;
     }
-    catch (QException &exception) {
+    catch (const QException &exception) {
+        qDebug() << exception.what();
+        QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
+        return false;
+    }
+    catch (const std::exception &exception) {
         qDebug() << exception.what();
         QMessageBox::critical(this, "Ошибка", QString("Не удалось сохранить файл %1").arg(filePath));
         return false;
