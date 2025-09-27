@@ -26,10 +26,15 @@
 #include "toobigfileerror.h"
 
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <limits>
+#include <random>
 #include <sstream>
 
 #include <cbor.h>
+
+#include <fmt/format.h>
 
 /// Тег \p k584head: заголовок файла К584.
 constexpr uint64_t TAG_K584_HEAD = 0x6B35383468656164ULL;
@@ -473,13 +478,13 @@ void K584DataAdapter::loadCodeSection(cbor_item_t *item)
         cbor_decref(&item);
 }
 
-void K584DataAdapter::loadData(IODevice *input)
+void K584DataAdapter::loadData(const std::filesystem::path &inputPath)
 {
-    if (input->isSequential()) {
+    if (!std::filesystem::is_regular_file(inputPath)) {
         throw InvalidFormatError("sequential file");
     }
 
-    if (input->size() > 100LL*1024*1024) {
+    if (std::filesystem::file_size(inputPath) > 100LL*1024*1024) {
         throw TooBigFileError("Too big file: size of input is more than 100 MB");
     }
 
@@ -487,7 +492,9 @@ void K584DataAdapter::loadData(IODevice *input)
 
     try {
         {
-            auto data = input->readAll();
+            std::ifstream input(inputPath);
+            std::vector<char> data(std::filesystem::file_size(inputPath), 0);
+            input.read(data.data(), data.size());
 
             struct cbor_load_result result;
             cbor = cbor_load(reinterpret_cast<cbor_data>(data.data()), data.size(), &result);
@@ -513,7 +520,7 @@ void K584DataAdapter::loadData(IODevice *input)
         cbor_decref(&cbor);
 }
 
-void K584DataAdapter::saveHeader(IODevice *output)
+void K584DataAdapter::saveHeader(std::ostream &output)
 {
     static const std::string version_str("version");
     uint8_t buf[128] = {0};
@@ -526,10 +533,10 @@ void K584DataAdapter::saveHeader(IODevice *output)
     pos += version_str.size();
     pos += cbor_encode_uint(1, &buf[pos], width - pos);
 
-    output->write(reinterpret_cast<const char *>(buf), pos);
+    output.write(reinterpret_cast<const char *>(buf), pos);
 }
 
-void K584DataAdapter::savePackingDescriptors(IODevice *output)
+void K584DataAdapter::savePackingDescriptors(std::ostream &output)
 {
     uint8_t buf[32] = {0};
     std::ostringstream sdata;
@@ -555,10 +562,10 @@ void K584DataAdapter::savePackingDescriptors(IODevice *output)
     }
 
     std::string data = sdata.str();
-    output->write(data.data(), data.size());
+    output.write(data.data(), data.size());
 }
 
-void K584DataAdapter::saveMicrocode(IODevice *output)
+void K584DataAdapter::saveMicrocode(std::ostream &output)
 {
     int code_size = 0;
     CodeWord default_code_word = m_Decoder->defaultValue();
@@ -572,11 +579,11 @@ void K584DataAdapter::saveMicrocode(IODevice *output)
     size_t width;
 
     width = cbor_encode_string_start(code_str.size(), buf, 32);
-    output->write(reinterpret_cast<const char *>(buf), width);
-    output->write(code_str.data(), code_str.size());
+    output.write(reinterpret_cast<const char *>(buf), width);
+    output.write(code_str.data(), code_str.size());
 
     width = cbor_encode_tag(TAG_UINT64LE_ARRAY, buf, 32);
-    output->write(reinterpret_cast<const char *>(buf), width);
+    output.write(reinterpret_cast<const char *>(buf), width);
 
     std::string code;
     {
@@ -589,57 +596,57 @@ void K584DataAdapter::saveMicrocode(IODevice *output)
     }
 
     width = cbor_encode_bytestring_start(code.size(), buf, 32);
-    output->write(reinterpret_cast<const char *>(buf), width);
-    output->write(code.data(), code.size());
+    output.write(reinterpret_cast<const char *>(buf), width);
+    output.write(code.data(), code.size());
 }
 
-void K584DataAdapter::saveComments(IODevice *output)
+void K584DataAdapter::saveComments(std::ostream &output)
 {
     static const std::string comments_str("comments");
     uint8_t buf[32] = {0};
     size_t width;
 
     width = cbor_encode_string_start(comments_str.size(), buf, 32);
-    output->write(reinterpret_cast<const char *>(buf), width);
-    output->write(comments_str.data(), comments_str.size());
+    output.write(reinterpret_cast<const char *>(buf), width);
+    output.write(comments_str.data(), comments_str.size());
 
     width = cbor_encode_map_start(m_ROM->commentedWordsCount(), buf, 32);
-    output->write(reinterpret_cast<const char *>(buf), width);
+    output.write(reinterpret_cast<const char *>(buf), width);
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
         std::string comment = m_ROM->comment(i);
         if (!comment.empty()) {
             width = cbor_encode_uint(i, buf, 32);
-            output->write(reinterpret_cast<const char *>(buf), width);
+            output.write(reinterpret_cast<const char *>(buf), width);
 
             width = cbor_encode_string_start(comment.size(), buf, 32);
-            output->write(reinterpret_cast<const char *>(buf), width);
-            output->write(comment.data(), comment.size());
+            output.write(reinterpret_cast<const char *>(buf), width);
+            output.write(comment.data(), comment.size());
         }
     }
 }
 
-void K584DataAdapter::saveBreakpoints(IODevice *output)
+void K584DataAdapter::saveBreakpoints(std::ostream &output)
 {
     static const std::string breakpoints_str("breakpoints");
     uint8_t buf[32] = {0};
     size_t width;
 
     width = cbor_encode_string_start(breakpoints_str.size(), buf, 32);
-    output->write(reinterpret_cast<const char *>(buf), width);
-    output->write(breakpoints_str.data(), breakpoints_str.size());
+    output.write(reinterpret_cast<const char *>(buf), width);
+    output.write(breakpoints_str.data(), breakpoints_str.size());
 
     width = cbor_encode_array_start(m_ROM->breakpointsCount(), buf, 32);
-    output->write(reinterpret_cast<const char *>(buf), width);
+    output.write(reinterpret_cast<const char *>(buf), width);
 
     for (int i = 0; i < N_INSTRUCTIONS; i++) {
         if (m_ROM->breakpoint(i)) {
             width = cbor_encode_uint(i, buf, 32);
-            output->write(reinterpret_cast<const char *>(buf), width);
+            output.write(reinterpret_cast<const char *>(buf), width);
         }
     }
 }
 
-void K584DataAdapter::saveCodeSection(IODevice *output)
+void K584DataAdapter::saveCodeSection(std::ostream &output)
 {
     int map_entries_count = 1;
     bool has_comments = (m_ROM->commentedWordsCount() > 0);
@@ -654,10 +661,10 @@ void K584DataAdapter::saveCodeSection(IODevice *output)
     size_t width;
 
     width = cbor_encode_tag(TAG_K584_CODE, buf, 32);
-    output->write(reinterpret_cast<const char *>(buf), width);
+    output.write(reinterpret_cast<const char *>(buf), width);
 
     width = cbor_encode_map_start(map_entries_count, buf, 32);
-    output->write(reinterpret_cast<const char *>(buf), width);
+    output.write(reinterpret_cast<const char *>(buf), width);
 
     saveMicrocode(output);
     if (has_comments)
@@ -666,18 +673,38 @@ void K584DataAdapter::saveCodeSection(IODevice *output)
         saveBreakpoints(output);
 }
 
-void K584DataAdapter::saveData(IODevice *output)
+void K584DataAdapter::saveData(const std::filesystem::path &outputPath)
 {
     uint8_t buf[16] = {0};
     size_t result;
 
-    result = cbor_encode_tag(TAG_CBOR, buf, 16);
-    output->write(reinterpret_cast<const char *>(buf), result);
+    std::random_device rd;
+    std::uniform_int_distribution<uint32_t> dist;
+    std::filesystem::path tempPath;
 
-    result = cbor_encode_array_start(3, buf, 16);
-    output->write(reinterpret_cast<const char *>(buf), result);
+    do {
+        tempPath = outputPath.parent_path() / fmt::format("{0:08X}.tmp", dist(rd));
+    }
+    while (std::filesystem::exists(tempPath));
 
-    saveHeader(output);
-    savePackingDescriptors(output);
-    saveCodeSection(output);
+    try {
+        std::ofstream output(tempPath);
+        output.exceptions(output.failbit | output.badbit);
+
+        result = cbor_encode_tag(TAG_CBOR, buf, 16);
+        output.write(reinterpret_cast<const char *>(buf), result);
+
+        result = cbor_encode_array_start(3, buf, 16);
+        output.write(reinterpret_cast<const char *>(buf), result);
+
+        saveHeader(output);
+        savePackingDescriptors(output);
+        saveCodeSection(output);
+    }
+    catch(...) {
+        std::filesystem::remove(tempPath);
+        throw;
+    }
+
+    std::filesystem::rename(tempPath, outputPath);
 }

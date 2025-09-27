@@ -27,11 +27,9 @@
 #include <QGuiApplication>
 #include <QClipboard>
 
-#include <QFile>
-#include <QSaveFile>
+#include <QFileInfo>
 
 #include "computercodeitemdelegate.h"
-#include "data/qtiodevice.h"
 
 ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunner *runner, QObject *parent)
     : QAbstractItemModel{parent}
@@ -363,16 +361,12 @@ void ComputerCodeModel::loadFile(QString path)
 {
     m_Runner->resetComputer();
 
-    QFile file(path);
+    QFileInfo file(path);
     if (!file.exists()) {
         throw std::runtime_error("file is not exists");
     }
 
-    if (!file.open(QIODeviceBase::ReadOnly))
-        throw std::runtime_error("failed to open file to read");
-
-    QtIODeviceImpl device(&file);
-    m_DataAdapter->loadData(&device);
+    m_DataAdapter->loadData(file.filesystemAbsoluteFilePath());
 
     Q_EMIT codeLoaded();
     Q_EMIT fileLoaded(path);
@@ -380,13 +374,8 @@ void ComputerCodeModel::loadFile(QString path)
 
 void ComputerCodeModel::saveIntoFile(QString path)
 {
-    QSaveFile file(path);
-    if (!file.open(QIODeviceBase::WriteOnly))
-        throw std::runtime_error("failed to open file to write");
-
-    QtIODeviceImpl device(&file);
-    m_DataAdapter->saveData(&device);
-    file.commit();
+    QFileInfo file(path);
+    m_DataAdapter->saveData(file.filesystemAbsoluteFilePath());
 
     Q_EMIT codeLoaded();
     Q_EMIT fileLoaded(path);

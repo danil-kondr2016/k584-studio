@@ -27,6 +27,8 @@
 
 #include <cbor.h>
 
+#include <filesystem>
+#include <iostream>
 #include <map>
 
 /** \defgroup data Импорт и экспорт данных
@@ -145,38 +147,38 @@ class K584DataAdapter
      *
      * \param output файл или устройство
      */
-    void saveHeader(IODevice *output);
+    void saveHeader(std::ostream &output);
     /**
      * \brief Записать описатели упаковки команд в файл.
      *
      * \param output файл или устройство
      */
-    void savePackingDescriptors(IODevice *output);
+    void savePackingDescriptors(std::ostream &output);
     /**
      * \brief Записать секцию кода в файл.
      *
      * \param output файл или устройство
      */
-    void saveCodeSection(IODevice *output);
+    void saveCodeSection(std::ostream &output);
 
     /**
      * \brief Записать микрокод в файл.
      *
      * \param output файл или устройство
      */
-    void saveMicrocode(IODevice *output);
+    void saveMicrocode(std::ostream &output);
     /**
      * \brief Записать комментарии в файл.
      *
      * \param output файл или устройство
      */
-    void saveComments(IODevice *output);
+    void saveComments(std::ostream &output);
     /**
      * \brief Записать точки останова в файл.
      *
      * \param output файл или устройство
      */
-    void saveBreakpoints(IODevice *output);
+    void saveBreakpoints(std::ostream &output);
 
 public:
     /**
@@ -193,17 +195,17 @@ public:
      * \todo при отделении библиотеки из состава K584 Studio никаких 
      * исключений не выбрасывать за бинарную границу
      *
-     * \param input файл
+     * \param inputPath путь к файлу
      * \throw InvalidFormatError если формат файла неверный
      * \throw TooBigFileError если размер файла превышает 100 МБ
      */
-    void loadData(IODevice *input);
+    void loadData(const std::filesystem::path &inputPath);
     /**
      * \brief Сохранить данные в файл.
      *
-     * \param output файл
+     * \param outputPath путь к файлу
      */
-    void saveData(IODevice *output);
+    void saveData(const std::filesystem::path &outputPath);
 };
 
 /** @} */
