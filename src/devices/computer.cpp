@@ -56,17 +56,6 @@ void Computer::setAddress(int newAddress)
     m_Address->setValue(newAddress);
 }
 
-void Computer::setInput(int inputValue)
-{
-    m_inputValue = inputValue;
-    m_ES->setData();
-}
-
-void Computer::cancelInput()
-{
-    m_inputValue.reset();
-}
-
 Computer::ExecutionResult Computer::executeBT(unsigned opcode, bool outputEnable)
 {
     std::shared_ptr<PinGroup> M1, M2, M3, MI, M2X, M3X;
@@ -194,7 +183,7 @@ Computer::ExecutionResult Computer::executeES()
     return ExecutionResult::Success;
 }
 
-Computer::ExecutionResult Computer::executeSingleInstruction()
+Computer::ExecutionResult Computer::executeSingleInstruction(const std::optional<BaseValue> &inputValue)
 {
     // Выполнять команды будем в отдельном потоке, как в X584-CP. Так
     // более удобно, не нужно думать о том, как обрабатывать события,
@@ -209,12 +198,6 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     CodeWord codeWord = m_ROM->microcodeWord(IP);
 
     std::map<ObjectID::ObjectID, CodeWord> values = m_Decoder->decodeValues(codeWord);
-    // Получаем:
-    // 0 - МИ БМПП
-    // 1 - МИ БМП
-    // 2 - ВхПАЛУ
-    // 3 - МИ МЛУ
-    // 4 - МИ БМУ
     ObjectID::ObjectID bt_cmd_id = m_BT->command()->objectId();
     ObjectID::ObjectID mpc_cmd_id = m_MPC->command()->objectId();
     ObjectID::ObjectID cpu_cmd_id = m_CPU->command()->objectId();
@@ -224,8 +207,8 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     m_Input->reset();
     m_Output->reset();
     m_Control->reset();
-    if (m_inputValue) {
-        m_External->setValue(*m_inputValue);
+    if (inputValue) {
+        m_External->setValue(*inputValue);
     }
     else {
         m_External->reset();
@@ -255,7 +238,10 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     // Выполняем команды внешней системы
     auto es_result = executeES();
     if (es_result != ExecutionResult::Success) {
-        return es_result;
+        if ((es_result == ExecutionResult::RequireInput && !inputValue) || es_result != ExecutionResult::RequireInput)
+            return es_result;
+        else if (es_result == ExecutionResult::RequireInput && inputValue)
+            m_ES->setData();
     }
 
     // Если команда для БМУ предполагает выдачу РКМ на шину данных,
@@ -285,6 +271,8 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     }
     executeBT(values[bt_cmd_id], values[ObjectID::Device_BT_OE_Decoder]);
 
+    if (m_ROM->breakpoint(address()))
+        return ExecutionResult::Breakpoint;
     return ExecutionResult::Success;
 }
 
@@ -300,5 +288,4 @@ void Computer::resetComputer()
     m_External->reset();
     m_Control->reset();
     m_ExternalCtl->reset();
-    m_inputValue.reset();
 }

@@ -26,18 +26,18 @@ bool ComputerRunner::get_input()
     m_waitInput.wait(lock);
 
     lock.unlock();
-    return m_computer->hasInput();
+    return m_inputValue.has_value();
 }
 
 void ComputerRunner::singleStep()
 {
     if (!m_computer->wantsInput())
-        m_computer->cancelInput();
+        m_inputValue.reset();
     std::thread(
         [this] {
             bool end = false;
             while (!end) {
-                auto result = m_computer->executeSingleInstruction();
+                auto result = m_computer->executeSingleInstruction(m_inputValue);
                 switch (result) {
                 case Computer::ExecutionResult::InvalidInstruction:
                     invalidInstruction.emit(m_computer->address());
@@ -81,9 +81,9 @@ void ComputerRunner::executeUntil(int address)
 
             if (result != ExecResult::RequireInput)
                 if (!m_computer->wantsInput())
-                    m_computer->cancelInput();
+                    m_inputValue.reset();
 
-            result = m_computer->executeSingleInstruction();
+            result = m_computer->executeSingleInstruction(m_inputValue);
             if (result == ExecResult::InvalidInstruction) {
                 invalidInstruction.emit(m_computer->address());
                 break;
@@ -93,8 +93,7 @@ void ComputerRunner::executeUntil(int address)
                     break;
                 continue;
             }
-
-            if (m_computer->rom()->breakpoint(m_computer->address()))
+            if (result == ExecResult::Breakpoint)
                 break;
         }
         while (m_computer->address() != address);
@@ -120,5 +119,6 @@ void ComputerRunner::resetComputer()
         m_runner.join();
 
     m_computer->resetComputer();
+    m_inputValue.reset();
     stateChanged.emit();
 }

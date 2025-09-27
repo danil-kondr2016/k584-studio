@@ -59,6 +59,9 @@ protected:
     /// Флаг выполнения.
     std::atomic_bool m_isRunning;
 
+    /// Входное значение.
+    std::optional<BaseValue> m_inputValue;
+
 public:
     /**
      * Конструктор исполнителя компьютера.
@@ -95,7 +98,7 @@ public:
      */
     void setInput(int inputValue)
     {
-        m_computer->setInput(inputValue);
+        m_inputValue = inputValue;
         m_waitInput.notify_all();
     }
 
@@ -104,7 +107,7 @@ public:
      */
     void cancelInput()
     {
-        m_computer->cancelInput();
+        m_inputValue.reset();
         m_waitInput.notify_all();
         if (m_runner.joinable())
             m_runner.join();
