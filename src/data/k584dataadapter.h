@@ -20,8 +20,6 @@
 #ifndef K584DATAADAPTER_H
 #define K584DATAADAPTER_H
 
-#include "iodevice.h"
-
 #include "devices/readonlymemory.h"
 #include "devices/fullmicrocodeworddecoder.h"
 

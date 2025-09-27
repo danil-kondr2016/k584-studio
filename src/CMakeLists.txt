@@ -46,9 +46,6 @@ set(PROJECT_SOURCES
         resources.qrc
         # Version
         version.h
-        # IODevice abstraction
-        data/iodevice.h
-        data/qtiodevice.h
         # Exceptions
         data/invalidformaterror.h
         data/toobigfileerror.h
