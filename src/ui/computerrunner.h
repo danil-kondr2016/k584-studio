@@ -20,22 +20,23 @@
 #ifndef COMPUTERRUNNER_H
 #define COMPUTERRUNNER_H
 
-#include "computer.h"
+#include "devices/computer.h"
 
 #include <atomic>
 #include <condition_variable>
 #include <thread>
 
-#include <sigc++/sigc++.h>
+#include <QObject>
 
-/** \addtogroup devices
+/** \addtogroup ui
  * @{
  */
 
 /**
  * \brief Исполнитель для компьютера.
  */
-class ComputerRunner {
+class ComputerRunner: public QObject {
+    Q_OBJECT
 private:
     /**
      * \brief Получить входное значение.
@@ -68,19 +69,12 @@ public:
      *
      * \param computer компьютер
      */
-    ComputerRunner(Computer *computer)
-    : m_computer(computer)
+    ComputerRunner(Computer *computer, QObject *parent=nullptr)
+    : QObject(parent)
+    , m_computer(computer)
     {
     }
 
-    /// Сигнал "Неверная инструкция".
-    sigc::signal<void(int)> invalidInstruction;
-    /// Сигнал "Исполнение завершено".
-    sigc::signal<void()> executionTerminated;
-    /// Сигнал "Требуется ввод".
-    sigc::signal<void()> inputRequired;
-    /// Сигнал "Состояние изменено".
-    sigc::signal<void()> stateChanged;    
 
     /**
      * \brief Установить адрес текущей микроинструкции.
@@ -89,7 +83,7 @@ public:
     void setAddress(int newAddress)
     {
         m_computer->setAddress(newAddress);
-        stateChanged.emit();
+        Q_EMIT stateChanged();
     }
 
     /**
@@ -165,6 +159,24 @@ public:
         if (m_runner.joinable())
             m_runner.join();
     }
+Q_SIGNALS:
+    /**
+     * \brief Сигнал "Неверная инструкция".
+     * \param IP указатель инструкции
+     */
+    void invalidInstruction(int IP);
+    /**
+     * \brief Сигнал "Исполнение завершено".
+     */
+    void executionTerminated();
+    /**
+     * \brief Сигнал "Требуется ввод".
+     */
+    void inputRequired();
+    /**
+     * \brief Сигнал "Состояние изменено".
+     */
+    void stateChanged();
 };
 
 /** @} */

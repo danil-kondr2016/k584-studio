@@ -13,7 +13,6 @@ set(PROJECT_SOURCES
         devices/register.h
         devices/singlepin.h
         devices/computer.h devices/computer.cpp
-        devices/computerrunner.h devices/computerrunner.cpp
         devices/readonlymemory.h devices/readonlymemory.cpp
         devices/externalsystem.h devices/externalsystem.cpp
         # Command decoder classes
@@ -29,6 +28,8 @@ set(PROJECT_SOURCES
         ui/devicecommandtreemodel.h ui/devicecommandtreemodel.cpp
         ui/computercodemodel.h ui/computercodemodel.cpp
         ui/computercodeitemdelegate.h ui/computercodeitemdelegate.cpp
+        # Computer runner
+        ui/computerrunner.h ui/computerrunner.cpp
         # Main window form
         ui/mainwindow.cpp
         ui/mainwindow.h

@@ -26,11 +26,12 @@
 #include <QVector>
 #include <QMap>
 
+#include "computerrunner.h"
+
 #include "data/k584dataadapter.h"
 #include "devices/computer.h"
 #include "devices/fullmicrocodeworddecoder.h"
 #include "devices/readonlymemory.h"
-#include "devices/computerrunner.h"
 #include "devices/objectid.h"
 #include "devices/codeword.h"
 

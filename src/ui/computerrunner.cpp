@@ -21,7 +21,7 @@
 
 bool ComputerRunner::get_input()
 {
-    inputRequired.emit();
+    Q_EMIT inputRequired();
     std::unique_lock lock(m_inputMutex);
     m_waitInput.wait(lock);
 
@@ -40,7 +40,7 @@ void ComputerRunner::singleStep()
                 auto result = m_computer->executeSingleInstruction(m_inputValue);
                 switch (result) {
                 case Computer::ExecutionResult::InvalidInstruction:
-                    invalidInstruction.emit(m_computer->address());
+                    Q_EMIT invalidInstruction(m_computer->address());
                     [[fallthrough]];
                 default:
                     end = true;
@@ -54,8 +54,8 @@ void ComputerRunner::singleStep()
                 }
             }
 
-            executionTerminated.emit();
-            stateChanged.emit();
+            Q_EMIT executionTerminated();
+            Q_EMIT stateChanged();
         }
     ).detach();
 }
@@ -85,7 +85,7 @@ void ComputerRunner::executeUntil(int address)
 
             result = m_computer->executeSingleInstruction(m_inputValue);
             if (result == ExecResult::InvalidInstruction) {
-                invalidInstruction.emit(m_computer->address());
+                Q_EMIT invalidInstruction(m_computer->address());
                 break;
             }
             if (result == ExecResult::RequireInput) {
@@ -99,8 +99,8 @@ void ComputerRunner::executeUntil(int address)
         while (m_computer->address() != address);
 
         m_isRunning = false;
-        executionTerminated.emit();
-        stateChanged.emit();
+        Q_EMIT executionTerminated();
+        Q_EMIT stateChanged();
     });
 }
 
@@ -109,7 +109,7 @@ void ComputerRunner::terminateExecution()
     m_isRunning.store(false);
     if (m_runner.joinable())
         m_runner.join();
-    stateChanged.emit();
+    Q_EMIT stateChanged();
 }
 
 void ComputerRunner::resetComputer()
@@ -120,5 +120,5 @@ void ComputerRunner::resetComputer()
 
     m_computer->resetComputer();
     m_inputValue.reset();
-    stateChanged.emit();
+    Q_EMIT stateChanged();
 }

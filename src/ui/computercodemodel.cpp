@@ -42,8 +42,8 @@ ComputerCodeModel::ComputerCodeModel(Computer *computer, ComputerRunner *runner,
     , m_DataAdapter(new K584DataAdapter(m_ROM, m_Decoder))
     , m_insertMode(false)
 {
-    runner->executionTerminated.connect(sigc::mem_fun(*this, &ComputerCodeModel::onExecutionTerminated));
-    runner->stateChanged.connect(sigc::mem_fun(*this, &ComputerCodeModel::onExecutionTerminated));
+    connect(runner, &ComputerRunner::executionTerminated, this, &ComputerCodeModel::onExecutionTerminated);
+    connect(runner, &ComputerRunner::stateChanged, this, &ComputerCodeModel::onExecutionTerminated);
     connect(this, &ComputerCodeModel::codeLoaded, this, &ComputerCodeModel::onExecutionTerminated);
 }
 
