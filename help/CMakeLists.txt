@@ -21,10 +21,6 @@ if (BUILD_HELP)
         ${DOC_SOURCE_DIR}/images/*.svg
     )
 
-    foreach(f ${DOC_IMAGES})
-        message(NOTICE "Found image: ${f}")
-    endforeach()
-
     add_custom_command(
         OUTPUT ${DOC_OUTPUT_DIR}/index.html
         COMMAND ${ASCIIDOCTOR} -b html5
