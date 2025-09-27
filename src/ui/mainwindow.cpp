@@ -217,6 +217,7 @@ void MainWindow::pauseExecution()
 void MainWindow::resetComputer()
 {
     runner->resetComputer();
+    ui->microcodeView->scrollTo(rom->index(0, 0, QModelIndex()));
 }
 
 void MainWindow::onExecutionTerminated()

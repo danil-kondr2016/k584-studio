@@ -178,7 +178,6 @@ private Q_SLOTS:
     void pauseExecution();
     /**
      * \brief Сбросить микроЭВМ.
-     * \bug при сбрасывании не прокручивается на адрес 0
      */
     void resetComputer();
     /**
