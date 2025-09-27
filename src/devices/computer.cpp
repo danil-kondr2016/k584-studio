@@ -255,7 +255,6 @@ Computer::ExecutionResult Computer::executeSingleInstruction()
     // Выполняем команды внешней системы
     auto es_result = executeES();
     if (es_result != ExecutionResult::Success) {
-        m_ES->lockReady();
         return es_result;
     }
 

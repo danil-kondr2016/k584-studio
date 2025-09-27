@@ -64,12 +64,8 @@ private:
     ///
     bool m_ReadyCurrent = false;
 
-    /// \brief Флаг намерения принять данные от пользователя.
-    ///
+    /// Флаг намерения принять данные от пользователя.
     bool m_WantsInput = false;
-    /// \brief Блокировка состояния сигнала ГТ.
-    /// \todo является костылём, нужно научиться обходиться без него
-    bool m_Lock = false;
 
     /// \brief Сигнал "Готовность системы" (ГТ)
     ///
@@ -139,7 +135,6 @@ public:
 
     void reset() override {
         m_ReadyPrev = m_ReadyCurrent = false;
-        m_Lock = false;
         m_WantsInput = false;
         m_Ready->reset();
         m_TX->reset();
@@ -215,14 +210,6 @@ public:
     void resetData() {
         m_DS->reset();
         m_DTA->reset();
-    }
-
-    /**
-     * \brief Заблокировать отслеживание сигнала ГТ на одну инструкцию.
-     * \todo является жёстким костылём, нужно как-то обойтись без него
-     */
-    void lockReady() {
-        m_Lock = true;
     }
 
     /**
