@@ -81,6 +81,7 @@ CMakeLists.txt.user*
 /build*/
 /winbuild/
 .cache/
+out/
 
 # Temporary files
 .$*.drawio.bkp
