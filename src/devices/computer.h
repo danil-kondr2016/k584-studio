@@ -54,13 +54,12 @@ public:
      */
     enum class ExecutionResult {
         Success, ///< успех
+        Breakpoint, ///< точка останова
         RequireInput, ///< требование ввода
         InvalidInstruction ///< неверная инструкция
     };
 
 private:
-    /// Входное значение с внешней системы.
-    std::optional<BaseValue> m_inputValue;
     /// Блок микропроцессоров (БМП).
     std::shared_ptr<MicroprocessorUnit> m_CPU;
     /// Блок микропрограммного управления (БМУ).
@@ -122,11 +121,8 @@ private:
      *
      * \param opcode опкод
      * \param outputEnable сигнал "Разрешение вывода"
-     * \param takeInput не используется
-     *
-     * \todo убрать параметр takeInput
      */
-    ExecutionResult executeBT(unsigned opcode, bool outputEnable, bool takeInput=true);
+    ExecutionResult executeBT(unsigned opcode, bool outputEnable);
     
     /**
      * \brief Взять данные с шины данных БМУ.
@@ -265,13 +261,6 @@ public:
     }
 
     /**
-     * \brief Имеется ли значение на вводе.
-     */
-    bool hasInput() const {
-        return m_inputValue.has_value();
-    }
-
-    /**
      * \brief Требуется ли значение для внешней системы.
      */
     bool wantsInput() const {
@@ -283,7 +272,7 @@ public:
      *
      * Выполнение текущей микроинструкции начинается с того, что состояние
      * шин данных обнуляется. На внешнюю шину подаётся значение
-     * m_inputValue, если оно присутствует. Кроме того, на выходную шину
+     * inputValue, если оно присутствует. Кроме того, на выходную шину
      * отправляются сигналы ГТ, ПД, ППД.
      *
      * После этого исполняется команда для БМПП. Это необходимо для
@@ -313,15 +302,13 @@ public:
      * Если в процессе исполнения возникает ошибка, исполнение инструкции
      * прекращается.
      *
-     * \todo сделать проверку перед выполнением инструкции на вероятный
-     * запрос ввода
-     *
+     * \param inputValue входное значение
      * \return результат выполнения:
      * \li ExecutionResult::Success, если инструкция выполнена успешно
      * \li ExecutionResult::RequireInput, если требуется ввод значения
      * \li ExecutionResult::InvalidInstruction, если неверная инструкция
      */
-    ExecutionResult executeSingleInstruction();
+    ExecutionResult executeSingleInstruction(const std::optional<BaseValue> &inputValue=std::nullopt);
 
 public:
     /**
@@ -331,18 +318,6 @@ public:
      */
     void setAddress(int newAddress);
     
-    /**
-     * \brief Установить входное значение.
-     *
-     * \param inputValue значение
-     */
-    void setInput(int inputValue);
-    
-    /**
-     * \brief Убрать входное значение.
-     */
-    void cancelInput();
-
     /**
      * \brief Сбросить состояние компьютера.
      */

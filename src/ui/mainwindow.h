@@ -26,9 +26,9 @@
 #include "computerstatemodel.h"
 #include "devicecommandtreemodel.h"
 #include "computercodemodel.h"
+#include "computerrunner.h"
 #include "computerstatemodel.h"
 #include "devices/computer.h"
-#include "devices/computerrunner.h"
 #include "computercodeitemdelegate.h"
 #include "inputdialog.h"
 #include "aboutdialog.h"
@@ -98,7 +98,7 @@ private:
     /// Компьютер.
     std::unique_ptr<Computer> computer;
     /// Исполнитель кода компьютера.
-    std::unique_ptr<ComputerRunner> runner;
+    ComputerRunner *runner;
     /// Модель кода компьютера, связанная с ПЗУ.
     ComputerCodeModel *rom;
     /// Модель состояния компьютера.
@@ -296,53 +296,6 @@ private Q_SLOTS:
      * \param IP указатель инструкции
      */
     void onInvalidInstruction(int IP);
-
-Q_SIGNALS:
-    /**
-     * \brief Сигнал "Требуется ввод".
-     * \note Сигнал используется как прокси-сигнал между libsigc++ и Qt
-     * из-за различий в их моделях сигнализации.
-     */
-    void inputRequired();
-    /**
-     * \brief Сигнал "Исполнение прекращено".
-     * \note Сигнал используется как прокси-сигнал между libsigc++ и Qt
-     * из-за различий в их моделях сигнализации.
-     */
-    void executionTerminated();
-    /**
-     * \brief Сигнал "Неправильная инструкция".
-     * \note Сигнал используется как прокси-сигнал между libsigc++ и Qt
-     * из-за различий в их моделях сигнализации.
-     * \param IP указатель инструкции
-     */
-    void invalidInstruction(int IP);
-
-private:
-    /**
-     * \brief Выкинуть сигнал "Требуется ввод".
-     * \note Метод используется для связи между сигналами libsigc++ и Qt.
-     */
-    void reemitInputRequired() {
-        Q_EMIT inputRequired();
-    }
-
-    /**
-     * \brief Выкинуть сигнал "Исполнение прекращено".
-     * \note Метод используется для связи между сигналами libsigc++ и Qt.
-     */
-    void reemitExecutionTerminated() {
-        Q_EMIT executionTerminated();
-    }
-
-    /**
-     * \brief Выкинуть сигнал "Неправильная инструкция".
-     * \note Метод используется для связи между сигналами libsigc++ и Qt.
-     * \param IP указатель инструкции
-     */
-    void reemitInvalidInstruction(int IP) {
-        Q_EMIT invalidInstruction(IP);
-    }
 };
 
 /** @} */

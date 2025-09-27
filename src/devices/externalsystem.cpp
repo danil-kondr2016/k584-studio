@@ -26,19 +26,14 @@ void ExternalSystem::setData() {
     // ставим сигнал ППД
     if (m_TX->value()) {
         m_DTA->setValue(true);
-        hasOutput.emit();
     }
 }
 
 bool ExternalSystem::execute()
 {
     // Обнаружение фронта и среза
-    if (!m_Lock) {
-        m_ReadyPrev = m_ReadyCurrent;
-        m_ReadyCurrent = m_Ready->value();
-    }
-
-    m_Lock = false;
+    m_ReadyPrev = m_ReadyCurrent;
+    m_ReadyCurrent = m_Ready->value();
 
     // Выдача данных на ЭВМ по срезу сигнала ГТ
     if (!m_WantsInput) {

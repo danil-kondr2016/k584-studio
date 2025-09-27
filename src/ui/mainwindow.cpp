@@ -46,8 +46,8 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
     , codeDelegate(new ComputerCodeItemDelegate(this))
     , computer(new Computer)
-    , runner(new ComputerRunner(computer.get()))
-    , rom(new ComputerCodeModel(computer.get(), runner.get(), this))
+    , runner(new ComputerRunner(computer.get(), this))
+    , rom(new ComputerCodeModel(computer.get(), runner, this))
     , deviceStates(new ComputerStateModel(this))
     , deviceCommands(new DeviceCommandTreeModel(this))
     , microcodeSelectionModel(new QItemSelectionModel(rom))
@@ -71,18 +71,15 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->logicalMuxer().lock());
     deviceCommands->addDevice(computer->microprogramController().lock());
 
-    runner->inputRequired.connect(sigc::mem_fun(*this, &MainWindow::reemitInputRequired));
-    runner->executionTerminated.connect(sigc::mem_fun(*this, &MainWindow::reemitExecutionTerminated));
-    connect(this, &MainWindow::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
-    connect(this, &MainWindow::executionTerminated, this, &MainWindow::onExecutionTerminated);
+    connect(runner, &ComputerRunner::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
+    connect(runner, &ComputerRunner::executionTerminated, this, &MainWindow::onExecutionTerminated);
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
     connect(rom, &ComputerCodeModel::codeLoaded, this, &MainWindow::onCodeLoaded);
     connect(rom, &ComputerCodeModel::fileLoaded, this, &MainWindow::onFileLoaded);
     connect(rom, &ComputerCodeModel::linesPasted, this, &MainWindow::selectCodeRows);
     connect(ui->about_qt, &QAction::triggered, &QApplication::aboutQt);
-    connect(this, &MainWindow::inputRequired, this, &MainWindow::provideInput);
-    runner->invalidInstruction.connect(sigc::mem_fun(*this, &MainWindow::reemitInvalidInstruction));
-    connect(this, &MainWindow::invalidInstruction, this, &MainWindow::onInvalidInstruction);
+    connect(runner, &ComputerRunner::inputRequired, this, &MainWindow::provideInput);
+    connect(runner, &ComputerRunner::invalidInstruction, this, &MainWindow::onInvalidInstruction);
 
     QClipboard *clipboard = QGuiApplication::clipboard();
     connect(clipboard, &QClipboard::changed, this, &MainWindow::enablePasteButton);

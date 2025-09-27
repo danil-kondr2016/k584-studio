@@ -21,26 +21,26 @@
 
 bool ComputerRunner::get_input()
 {
-    inputRequired.emit();
+    Q_EMIT inputRequired();
     std::unique_lock lock(m_inputMutex);
     m_waitInput.wait(lock);
 
     lock.unlock();
-    return m_computer->hasInput();
+    return m_inputValue.has_value();
 }
 
 void ComputerRunner::singleStep()
 {
     if (!m_computer->wantsInput())
-        m_computer->cancelInput();
+        m_inputValue.reset();
     std::thread(
         [this] {
             bool end = false;
             while (!end) {
-                auto result = m_computer->executeSingleInstruction();
+                auto result = m_computer->executeSingleInstruction(m_inputValue);
                 switch (result) {
                 case Computer::ExecutionResult::InvalidInstruction:
-                    invalidInstruction.emit(m_computer->address());
+                    Q_EMIT invalidInstruction(m_computer->address());
                     [[fallthrough]];
                 default:
                     end = true;
@@ -54,8 +54,8 @@ void ComputerRunner::singleStep()
                 }
             }
 
-            executionTerminated.emit();
-            stateChanged.emit();
+            Q_EMIT executionTerminated();
+            Q_EMIT stateChanged();
         }
     ).detach();
 }
@@ -81,11 +81,11 @@ void ComputerRunner::executeUntil(int address)
 
             if (result != ExecResult::RequireInput)
                 if (!m_computer->wantsInput())
-                    m_computer->cancelInput();
+                    m_inputValue.reset();
 
-            result = m_computer->executeSingleInstruction();
+            result = m_computer->executeSingleInstruction(m_inputValue);
             if (result == ExecResult::InvalidInstruction) {
-                invalidInstruction.emit(m_computer->address());
+                Q_EMIT invalidInstruction(m_computer->address());
                 break;
             }
             if (result == ExecResult::RequireInput) {
@@ -93,15 +93,14 @@ void ComputerRunner::executeUntil(int address)
                     break;
                 continue;
             }
-
-            if (m_computer->rom()->breakpoint(m_computer->address()))
+            if (result == ExecResult::Breakpoint)
                 break;
         }
         while (m_computer->address() != address);
 
         m_isRunning = false;
-        executionTerminated.emit();
-        stateChanged.emit();
+        Q_EMIT executionTerminated();
+        Q_EMIT stateChanged();
     });
 }
 
@@ -110,7 +109,7 @@ void ComputerRunner::terminateExecution()
     m_isRunning.store(false);
     if (m_runner.joinable())
         m_runner.join();
-    stateChanged.emit();
+    Q_EMIT stateChanged();
 }
 
 void ComputerRunner::resetComputer()
@@ -120,5 +119,6 @@ void ComputerRunner::resetComputer()
         m_runner.join();
 
     m_computer->resetComputer();
-    stateChanged.emit();
+    m_inputValue.reset();
+    Q_EMIT stateChanged();
 }
