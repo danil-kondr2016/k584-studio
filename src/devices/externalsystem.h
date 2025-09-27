@@ -5,8 +5,6 @@
 #include "device.h"
 #include "singlepin.h"
 
-#include <sigc++/signal.h>
-
 /** \addtogroup devices
  * @{
  */
@@ -57,40 +55,32 @@ const ObjectID Device_External_DRA_Decoder = Create(Device_External, Type::Comma
 class ExternalSystem : public Device
 {
 private:
-    /// \brief Предыдущее значение сигнала ГТ.
-    ///
+    /// Предыдущее значение сигнала ГТ.
     bool m_ReadyPrev = false;
-    /// \brief Текущее значение сигнала ГТ.
-    ///
+    /// Текущее значение сигнала ГТ.
     bool m_ReadyCurrent = false;
 
     /// Флаг намерения принять данные от пользователя.
     bool m_WantsInput = false;
 
-    /// \brief Сигнал "Готовность системы" (ГТ)
-    ///
+    /// Сигнал "Готовность системы" (ГТ)
     std::shared_ptr<SinglePin> m_Ready;
-    /// \brief Сигнал "Передача данных" (ПД)
-    ///
+    /// Сигнал "Передача данных" (ПД)
     std::shared_ptr<SinglePin> m_TX;
-    /// \brief Сигнал "Подтверждение приёма данных" (ППД1)
-    ///
+    /// Сигнал "Подтверждение приёма данных" (ППД1)
     std::shared_ptr<SinglePin> m_DRA;
     /// \brief Сигнал "Подтверждение передачи данных" (ППД2)
-    /// Выдаётся внешней системой и идёт на МЛУ.
+    /// \details Выдаётся внешней системой и идёт на МЛУ.
     std::shared_ptr<SinglePin> m_DTA;
-    /// \brief Сигнал "Сопровождение данных" (СД)
-    /// Выдаётся внешней системой и идёт на МЛУ.
+    /// \brief Сигнал "Сопровождение данных" (СД).
+    /// \details Выдаётся внешней системой и идёт на МЛУ.
     std::shared_ptr<SinglePin> m_DS;
 
-    /// \brief Декодер значения сигнала ГТ
-    ///
+    /// Декодер значения сигнала ГТ.
     std::shared_ptr<BooleanCommandDecoder> m_ReadyDecoder;
-    /// \brief Декодер значения сигнала ПД
-    ///
+    /// Декодер значения сигнала ПД.
     std::shared_ptr<BooleanCommandDecoder> m_TXDecoder;
-    /// \brief Декодер значения сигнала ППД1 (ППД)
-    ///
+    /// Декодер значения сигнала ППД1 (ППД).
     std::shared_ptr<BooleanCommandDecoder> m_DRADecoder;
 
 public:
@@ -211,13 +201,6 @@ public:
         m_DS->reset();
         m_DTA->reset();
     }
-
-    /**
-     * \brief Сигнал "Данные получены внешней системой"
-     * \todo при разделении библиотеки нужно что-то с ним делать, его
-     * нельзя пробрасывать через бинарную границу
-     */
-    sigc::signal<void()> hasOutput;
 };
 
 /** @} */

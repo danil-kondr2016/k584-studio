@@ -26,7 +26,6 @@ void ExternalSystem::setData() {
     // ставим сигнал ППД
     if (m_TX->value()) {
         m_DTA->setValue(true);
-        hasOutput.emit();
     }
 }
 
