@@ -52,10 +52,8 @@ protected:
     std::condition_variable m_waitInput;
     /**
      * \brief Поток-запускатель.
-     *
-     * \todo заменить std::thread на std::jthread
      */
-    std::thread m_runner;
+    std::jthread m_runner;
     
     /// Флаг выполнения.
     std::atomic_bool m_isRunning;
@@ -152,13 +150,6 @@ public:
      */
     void terminateExecution();
 
-    /**
-     * Деструктор.
-     */
-    virtual ~ComputerRunner() {
-        if (m_runner.joinable())
-            m_runner.join();
-    }
 Q_SIGNALS:
     /**
      * \brief Сигнал "Неверная инструкция".
