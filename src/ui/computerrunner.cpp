@@ -70,14 +70,18 @@ void ComputerRunner::executeUntil(int address)
     if (m_runner.joinable())
         m_runner.join();
 
-    m_isRunning.store(true);
-
-    m_runner = std::thread();
-    m_runner = std::thread([this, address] {
+    m_runner = std::jthread();
+    m_runner = std::jthread([this, address] (std::stop_token stoken) {
         ExecResult result = ExecResult::Success;
         do {
-            if (!m_isRunning.load())
+            if (stoken.stop_requested()) {
+                m_isRunning.store(false);
                 break;
+            }
+            else {
+                if (!m_isRunning.load())
+                    m_isRunning.store(true);
+            }
 
             if (result != ExecResult::RequireInput)
                 if (!m_computer->wantsInput())
@@ -98,7 +102,6 @@ void ComputerRunner::executeUntil(int address)
         }
         while (m_computer->address() != address);
 
-        m_isRunning = false;
         Q_EMIT executionTerminated();
         Q_EMIT stateChanged();
     });
@@ -106,19 +109,23 @@ void ComputerRunner::executeUntil(int address)
 
 void ComputerRunner::terminateExecution()
 {
-    m_isRunning.store(false);
-    if (m_runner.joinable())
+    if (m_runner.joinable()) {
+        m_runner.request_stop();
         m_runner.join();
+    }
+    
     Q_EMIT stateChanged();
 }
 
 void ComputerRunner::resetComputer()
 {
-    terminateExecution();
-    if (m_runner.joinable())
+    if (m_runner.joinable()) {
+        m_runner.request_stop();
         m_runner.join();
+    }
 
     m_computer->resetComputer();
     m_inputValue.reset();
+
     Q_EMIT stateChanged();
 }
