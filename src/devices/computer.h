@@ -305,6 +305,8 @@ public:
      * \param inputValue входное значение
      * \return результат выполнения:
      * \li ExecutionResult::Success, если инструкция выполнена успешно
+     * \li ExecutionResult::Breakpoint, если инструкция выполнена успешно
+     * и на ней установлена точка останова
      * \li ExecutionResult::RequireInput, если требуется ввод значения
      * \li ExecutionResult::InvalidInstruction, если неверная инструкция
      */
