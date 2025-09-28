@@ -177,6 +177,8 @@ Computer::ExecutionResult Computer::executeES()
         m_ES->setData();
 
     m_ES->execute();
+    m_BT->dataStrobe()->setValue(m_ES->dataStrobe()->value());
+    m_BT->dataTransmissionAcknowledgement()->setValue(m_ES->dataTransmissionAcknowledgement()->value());
     if (m_ES->givesData() && !m_ES->hasInput())
         return ExecutionResult::RequireInput;
 

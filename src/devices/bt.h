@@ -89,10 +89,10 @@ private:
      */
     std::shared_ptr<SinglePin> m_OE;
 
-    /// \deprecated
-    std::shared_ptr<SinglePin> m_DTM;
-    /// \deprecated
-    std::shared_ptr<SinglePin> m_DRA;
+    /// Сигнал "Сопровождение данных".
+    std::shared_ptr<SinglePin> m_DS;
+    /// Сигнал "Подтверждение передачи данных".
+    std::shared_ptr<SinglePin> m_DTA;
 
     /// Декодер для сигнала "Разрешение вывода".
     std::shared_ptr<CommandDecoder> m_OEDecoder;
@@ -113,11 +113,11 @@ public:
     }
 
     std::vector<std::shared_ptr<SinglePin>> inputs() const override {
-        return {m_M1, m_M2, m_M3, m_DRA};
+        return {m_M1, m_M2, m_M3, m_DTA};
     }
 
     std::vector<std::shared_ptr<SinglePin>> outputs() const override {
-        return {m_M1, m_M2, m_M3, m_DTM};
+        return {m_M1, m_M2, m_M3, m_DS};
     }
 
     std::vector<std::shared_ptr<Register>> registers() const override {
@@ -129,7 +129,7 @@ public:
     }
 
     std::vector<std::shared_ptr<NamedValue>> deviceState() const override {
-        return {m_M1, m_M2, m_M3, m_MI, m_DTM, m_DRA, m_R1, m_R2};
+        return {m_M1, m_M2, m_M3, m_MI, m_DS, m_DTA, m_R1, m_R2};
     }
 
     std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const override {
@@ -152,8 +152,8 @@ public:
         m_R1->reset();
         m_R2->reset();
         m_OE->reset();
-        m_DTM->reset();
-        m_DRA->reset();
+        m_DS->reset();
+        m_DTA->reset();
     }
 
     /**
@@ -206,17 +206,19 @@ public:
     }
  
     /**
-     * \deprecated
+     * \brief Получить доступ к сигналу "Сопровождение данных".
+     * \note Сигнал СД передаётся с внешней системы.
      */
-    std::shared_ptr<SinglePin> dataTransmissionMaintenance() const {
-        return m_DTM;
+    std::shared_ptr<SinglePin> dataStrobe() const {
+        return m_DS;
     }
 
     /**
-     * \deprecated
+     * \brief Получить доступ к сигналу "Подтверждение передачи данных".
+     * \note Сигнал ППД2 передаётся с внешней системы.
      */
-    std::shared_ptr<SinglePin> dataReceivingAcknowledgement() const {
-        return m_DRA;
+    std::shared_ptr<SinglePin> dataTransmissionAcknowledgement() const {
+        return m_DTA;
     }
 };
 
