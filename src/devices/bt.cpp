@@ -47,8 +47,8 @@ bool BusTransceiver::executeNanoinstruction(BTCommand::Nanoinstruction &instr)
     if (instr.source == BUS::NONE)
         return true;
 
-    BaseValue value;
-    BaseValue valueX;
+    BaseValue value = 0;
+    BaseValue valueX = 0;
 
     switch (instr.source) {
     case BUS::M1: value = m_M1->value(); break;

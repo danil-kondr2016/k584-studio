@@ -144,8 +144,9 @@ void CPUCommand::NanoinstructionTable::generateNanoinstruction(InstructionDescri
     if (descr.arg2 == Argument::REG)
         reg = true;
 
-    Nanoinstruction::Variable var;
-    Nanoinstruction::Argument arg1, arg2;
+    Nanoinstruction::Variable var = Nanoinstruction::Variable::NONE;
+    Nanoinstruction::Argument arg1 = Nanoinstruction::Argument::NONE;
+    Nanoinstruction::Argument arg2 = Nanoinstruction::Argument::NONE;
 
     Nanoinstruction::Operation op;
     switch (descr.operation) {
