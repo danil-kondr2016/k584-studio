@@ -92,7 +92,7 @@ public:
     }
 
     virtual std::vector<std::shared_ptr<NamedValue>> deviceState() const override {
-        return {m_Data, m_Address, m_M0, m_M1, m_RMA1, m_RMA2, m_RIL, m_RIH};
+        return {m_Data, m_Address, m_MI, m_M0, m_M1, m_RMA1, m_RMA2, m_RIL, m_RIH};
     }
 
     virtual std::vector<std::shared_ptr<NamedValue>> microcodeInputs() const override {
