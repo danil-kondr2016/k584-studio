@@ -120,10 +120,10 @@ if(LINUX)
   cmake_host_system_information(RESULT distro_version QUERY DISTRIB_VERSION_ID)
 
   string(REPLACE "-" "~" CPACK_DEBIAN_PACKAGE_VERSION "${CPACK_PACKAGE_VERSION}")
-  set(CPACK_DEBIAN_PACKAGE_RELEASE "1~${distro_id}${distro_version}")
+  set(CPACK_DEBIAN_PACKAGE_RELEASE "2~${distro_id}${distro_version}")
 
   string(REPLACE "-" "~" CPACK_RPM_PACKAGE_VERSION "${CPACK_PACKAGE_VERSION}")
-  set(CPACK_RPM_PACKAGE_RELEASE "1~${distro_id}${distro_version}")
+  set(CPACK_RPM_PACKAGE_RELEASE "2~${distro_id}${distro_version}")
 
   string(REPLACE "-" "~" CPACK_ARCHIVE_PACKAGE_VERSION "${CPACK_PACKAGE_VERSION}")
   string(JOIN "-" CPACK_ARCHIVE_FILE_NAME "${CPACK_PACKAGE_NAME}" "${CPACK_PACKAGE_VERSION}" "${distro_id}" "${distro_version}")
