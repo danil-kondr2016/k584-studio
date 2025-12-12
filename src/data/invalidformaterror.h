@@ -35,14 +35,14 @@ class InvalidFormatError : public std::runtime_error
 public:
     /**
      * Конструктор исключения.
-     * \param what текст
+     * \param what текст исключения
      */
     explicit InvalidFormatError(const std::string &what) : std::runtime_error(what)
     {}
 
     /**
      * Конструктор исключения.
-     * \param what текст
+     * \param what текст исключения
      */
     explicit InvalidFormatError(const char *what) : std::runtime_error(what)
     {}

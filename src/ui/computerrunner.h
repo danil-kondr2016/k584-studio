@@ -66,6 +66,7 @@ public:
      * Конструктор исполнителя компьютера.
      *
      * \param computer компьютер
+     * \param parent объект-родитель
      */
     ComputerRunner(Computer *computer, QObject *parent=nullptr)
     : QObject(parent)

@@ -115,12 +115,12 @@ public:
     void addComputerStateValue(std::shared_ptr<NamedValue> computerStateValue);
     /**
      * \brief Количество строк.
-     * \param parent объект-родитель
+     * \param parent индекс родительского элемента
      */
     int rowCount(const QModelIndex &parent=QModelIndex()) const override;
     /**
      * \brief Количество столбцов.
-     * \param parent объект-родитель
+     * \param parent индекс родительского элемента
      */
     int columnCount(const QModelIndex &parent) const override;
     /**

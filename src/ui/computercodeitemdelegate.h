@@ -74,12 +74,12 @@ private:
     void drawSvg(QPainter *painter, const QStyleOptionViewItem& option, QSvgRenderer *renderer) const;
 
     /**
-     * \brief Получить прямоугольник для галочки.
+     * \brief Получить размеры прямоугольника для галочки.
      * 
      * По умолчанию галочка размещается в левой стороне клетки.
      * Данная функция размещает её по центру.
      * \param option параметры элемента
-     * \result прямоугольник для галочки
+     * \result размеры прямоугольника для галочки
      */
     QRect checkBoxRect(const QStyleOptionViewItem& option) const
     {
@@ -123,7 +123,10 @@ public:
      */
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
     /**
-     * \brief Указать размер элемента.
+     * \brief Определить размер элемента.
+     *
+     * Метод используется моделью для определения размера ячейки таблицы.
+     *
      * \param option параметры элемента
      * \param index индекс элемента
      */

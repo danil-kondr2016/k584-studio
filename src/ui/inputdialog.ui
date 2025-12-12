@@ -381,7 +381,7 @@
    <sender>checkBox_1</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>25</x>
@@ -397,7 +397,7 @@
    <sender>checkBox_2</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>42</x>
@@ -413,7 +413,7 @@
    <sender>checkBox_3</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>66</x>
@@ -429,7 +429,7 @@
    <sender>checkBox_4</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>81</x>
@@ -445,7 +445,7 @@
    <sender>checkBox_6</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>128</x>
@@ -461,7 +461,7 @@
    <sender>checkBox_7</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>149</x>
@@ -477,7 +477,7 @@
    <sender>checkBox_8</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>167</x>
@@ -493,7 +493,7 @@
    <sender>checkBox_9</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>192</x>
@@ -509,7 +509,7 @@
    <sender>checkBox_10</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>209</x>
@@ -525,7 +525,7 @@
    <sender>checkBox_11</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>230</x>
@@ -541,7 +541,7 @@
    <sender>checkBox_12</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>247</x>
@@ -557,7 +557,7 @@
    <sender>checkBox_13</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>270</x>
@@ -573,7 +573,7 @@
    <sender>checkBox_14</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>294</x>
@@ -589,7 +589,7 @@
    <sender>checkBox_15</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>315</x>
@@ -605,7 +605,7 @@
    <sender>checkBox_16</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>333</x>
@@ -621,7 +621,7 @@
    <sender>checkBox_5</sender>
    <signal>clicked(bool)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateCheckboxes(bool)</slot>
+   <slot>updateAfterChangingCheckboxes(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>107</x>
@@ -637,7 +637,7 @@
    <sender>binaryLineEdit</sender>
    <signal>textEdited(QString)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateBinaryLineEdit(QString)</slot>
+   <slot>updateAfterBinaryLineEdit(QString)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>135</x>
@@ -653,7 +653,7 @@
    <sender>decimalLineEdit</sender>
    <signal>textEdited(QString)</signal>
    <receiver>InputDialog</receiver>
-   <slot>updateDecimalLineEdit(QString)</slot>
+   <slot>updateAfterDecimalLineEdit(QString)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>327</x>
@@ -667,8 +667,8 @@
   </connection>
  </connections>
  <slots>
-  <slot>updateBinaryLineEdit(QString)</slot>
-  <slot>updateDecimalLineEdit(QString)</slot>
-  <slot>updateCheckboxes(bool)</slot>
+  <slot>updateAfterBinaryLineEdit(QString)</slot>
+  <slot>updateAfterDecimalLineEdit(QString)</slot>
+  <slot>updateAfterChangingCheckboxes(bool)</slot>
  </slots>
 </ui>

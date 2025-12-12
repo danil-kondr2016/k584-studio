@@ -78,12 +78,12 @@ public:
 
     /**
      * \brief Количество строк.
-     * \param parent объект-родитель
+     * \param parent индекс родительского элемента
      */
     int rowCount(const QModelIndex &parent) const override;
     /**
      * \brief Количество столбцов.
-     * \param parent объект-родитель
+     * \param parent индекс родительского элемента
      */
     int columnCount(const QModelIndex &parent) const override;
     /**
@@ -214,18 +214,18 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     /**
-     * \brief Строки вставлены.
+     * \brief Сигнал "Строки вставлены".
      * \param start начальный адрес
      * \param count количество вставленных строк
      */
     void linesPasted(int start, int count);
 
     /**
-     * \brief Код загружен.
+     * \brief Сигнал "Код загружен".
      */
     void codeLoaded();
     /**
-     * \brief Файл загружен.
+     * \brief Сигнал "Файл загружен".
      * \param file путь к файлу
      */
     void fileLoaded(QString file);

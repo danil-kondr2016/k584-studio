@@ -145,7 +145,7 @@ public:
     virtual CodeWord value(const std::vector<CodeWord> &fieldValues) const = 0;
     
     /**
-     * \brief Значение поля по умолчанию.
+     * \brief Значение микрокоманды по умолчанию.
      */
     virtual CodeWord defaultValue() const = 0;
 

@@ -76,7 +76,10 @@ public:
         return m_value;
     }
 
-    /// Выставить значение регистра.
+    /**
+     * \brief Установить значение регистра.
+     * \param newValue новое значение регистра
+     */
     void setValue(BaseValue newValue) override {
         m_value = newValue & m_mask;
     }

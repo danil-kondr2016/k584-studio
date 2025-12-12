@@ -29,9 +29,9 @@
  */
 
 /**
- * \brief Структура, описывающая одну инструкцию. 
+ * \brief Структура, описывающая одну микрокоманду. 
  *
- * Используется при передаче инструкций между буфером обмена и 
+ * Используется при передаче микрокоманд между буфером обмена и 
  * приложением.
  */
 struct Instruction {
@@ -41,6 +41,9 @@ struct Instruction {
 
     /**
      * Конструктор структуры.
+     * \param code кодовое слово
+     * \param comment комментарий в кодировке UTF-8
+     * \param breakpoint флаг останова
      */
     Instruction(CodeWord code, std::string comment, bool breakpoint)
     : code(code), comment(comment), breakpoint(breakpoint)

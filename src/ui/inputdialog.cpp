@@ -68,7 +68,7 @@ void InputDialog::updateVisual()
     ui->decimalLineEdit->setCursorPosition(cursorPos);
 }
 
-void InputDialog::updateBinaryLineEdit(QString)
+void InputDialog::updateAfterBinaryLineEdit(QString)
 {
     QString displayText = ui->binaryLineEdit->displayText();
     QString text = "";
@@ -99,7 +99,7 @@ void InputDialog::updateBinaryLineEdit(QString)
     updateVisual();
 }
 
-void InputDialog::updateDecimalLineEdit(QString)
+void InputDialog::updateAfterDecimalLineEdit(QString)
 {
     QString displayText = ui->decimalLineEdit->displayText();
     QString text = "";
@@ -125,7 +125,7 @@ void InputDialog::updateDecimalLineEdit(QString)
     updateVisual();
 }
 
-void InputDialog::updateCheckboxes(bool)
+void InputDialog::updateAfterChangingCheckboxes(bool)
 {
     int newValue = 0;
     for (int i = 0; i < 16; i++) {

@@ -115,7 +115,7 @@ class K584DataAdapter
      */
     void loadPackingDescriptors(cbor_item_t *item);
     /**
-     * \brief Загрузить секцию кода из элемента CBOR.
+     * \brief Загрузить секцию с кодом из элемента CBOR.
      *
      * \param item элемент CBOR
      */
@@ -153,7 +153,7 @@ class K584DataAdapter
      */
     void savePackingDescriptors(std::ostream &output);
     /**
-     * \brief Записать секцию кода в файл.
+     * \brief Записать секцию с кодом в файл.
      *
      * \param output файл или устройство
      */
@@ -188,7 +188,11 @@ public:
     K584DataAdapter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder *decoder);
 
     /**
-     * \brief Загрузить данные из файла.
+     * \brief Загрузить файл в формате K584 в ПЗУ.к
+     * 
+     * При загрузке файла в формате K584 из него будут извлечены
+     * все микроинструкции, все комментарии и все сохранённые точки
+     * останова.
      *
      * \todo при отделении библиотеки из состава K584 Studio никаких 
      * исключений не выбрасывать за бинарную границу
@@ -199,7 +203,7 @@ public:
      */
     void loadData(const std::filesystem::path &inputPath);
     /**
-     * \brief Сохранить данные в файл.
+     * \brief Сохранить содержимое ПЗУ в файл.
      *
      * \param outputPath путь к файлу
      */

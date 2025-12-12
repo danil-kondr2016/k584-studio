@@ -75,19 +75,22 @@ public Q_SLOTS:
      */
     void setValue(quint16 newValue);
     /**
-     * \brief Обновить после изменения поля ввода двоичного числа.
+     * \brief Обновить диалоговое окно после изменения поля ввода 
+     * двоичного числа.
+     *
      * \param newText новый текст
      */
-    void updateBinaryLineEdit(QString newText);
+    void updateAfterBinaryLineEdit(QString newText);
     /**
-     * \brief Обновить после изменения поля ввода десятичного числа.
+     * \brief Обновить диалоговое окно после изменения поля ввода 
+     * десятичного числа.
      * \param newText новый текст
      */
-    void updateDecimalLineEdit(QString newText);
+    void updateAfterDecimalLineEdit(QString newText);
     /**
-     * \brief Обновить после изменения состояния галочек.
+     * \brief Обновить диалоговое оконо после изменения состояния галочек.
      */
-    void updateCheckboxes(bool);
+    void updateAfterChangingCheckboxes(bool);
     /**
      * \brief Обновить окно.
      */

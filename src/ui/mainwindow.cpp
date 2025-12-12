@@ -141,7 +141,7 @@ void MainWindow::initHelpPath()
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    if (!trySaveChanges())
+    if (!askForSavingChanges())
         event->ignore();
     else
         event->accept();
@@ -267,7 +267,7 @@ void MainWindow::loadFile(QString filePath)
 
 void MainWindow::newFile()
 {
-    if (!trySaveChanges())
+    if (!askForSavingChanges())
         return;
 
     rom->clearCode();
@@ -281,7 +281,7 @@ QString MainWindow::defaultPath()
 
 void MainWindow::openFile()
 {
-    if (!trySaveChanges())
+    if (!askForSavingChanges())
         return;
 
     QString filePath = QFileDialog::getOpenFileName(this, "Открыть файл", defaultPath(), "Файлы K584 Studio (*.k584);;Все файлы (*.*)");
@@ -299,7 +299,7 @@ QString MainWindow::getSaveFileName()
     return filePath;
 }
 
-bool MainWindow::trySaveChanges()
+bool MainWindow::askForSavingChanges()
 {
     if (isWindowModified()) {
         QMessageBox::StandardButton answer = QMessageBox::warning(
