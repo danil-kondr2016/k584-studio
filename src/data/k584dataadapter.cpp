@@ -180,7 +180,7 @@ void K584DataAdapter::loadAllSections(cbor_item_t *item)
                 break;
         }
 
-        if (!valid)
+        if (!valid || mandatoryRead < 3)
             throw InvalidFormatError("invalid format");
     }
     catch (...) {
