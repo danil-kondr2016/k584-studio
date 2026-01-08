@@ -492,7 +492,7 @@ void K584DataAdapter::loadData(const std::filesystem::path &inputPath)
 
     try {
         {
-            std::ifstream input(inputPath);
+            std::ifstream input(inputPath, std::ios::binary);
             std::vector<char> data(std::filesystem::file_size(inputPath), 0);
             input.read(data.data(), data.size());
 
@@ -688,7 +688,7 @@ void K584DataAdapter::saveData(const std::filesystem::path &outputPath)
     while (std::filesystem::exists(tempPath));
 
     try {
-        std::ofstream output(tempPath);
+        std::ofstream output(tempPath, std::ios::binary);
         output.exceptions(output.failbit | output.badbit);
 
         result = cbor_encode_tag(TAG_CBOR, buf, 16);
