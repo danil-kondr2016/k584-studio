@@ -67,8 +67,10 @@ void ComputerRunner::executeUntil(int address)
     if (m_isRunning.load())
         return;
 
-    if (m_runner.joinable())
+    if (m_runner.joinable()) {
+        m_runner.request_stop();
         m_runner.join();
+    }
 
     m_runner = std::jthread();
     m_runner = std::jthread([this, address] (std::stop_token stoken) {
@@ -104,6 +106,9 @@ void ComputerRunner::executeUntil(int address)
 
         Q_EMIT executionTerminated();
         Q_EMIT stateChanged();
+
+        if (m_isRunning.load())
+            m_isRunning.store(false);
     });
 }
 
@@ -113,7 +118,7 @@ void ComputerRunner::terminateExecution()
         m_runner.request_stop();
         m_runner.join();
     }
-    
+
     Q_EMIT stateChanged();
 }
 
