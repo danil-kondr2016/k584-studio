@@ -21,6 +21,7 @@ if ( -not $msys2_found ) {
 	Invoke-WebRequest -Uri https://github.com/msys2/msys2-installer/releases/download/nightly-x86_64/msys2-base-x86_64-latest.sfx.exe -OutFile msys2.exe
 	.\msys2.exe -y -owinbuild\
 	Remove-Item msys2.exe | Out-Null
+	Copy-Item -Recurse -Force ".\packaging\windows\pacman.d" "$msys2_root\etc"
 }
 
 & "$msys2_root\usr\bin\bash" -lc ' '

@@ -1,0 +1,3 @@
+distributions/*.sh text eol=lf
+packaging/windows/pacman.d/* text eol=lf
+*.k584 -text
