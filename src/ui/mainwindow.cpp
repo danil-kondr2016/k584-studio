@@ -193,7 +193,7 @@ void MainWindow::provideInput()
 
 void MainWindow::startExecution()
 {
-    runner->executeUntil(-1);
+    runner->executeUntil(-2);
     enableControlElements(false);
 }
 

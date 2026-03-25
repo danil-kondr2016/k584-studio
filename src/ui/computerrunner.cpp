@@ -75,6 +75,9 @@ void ComputerRunner::executeUntil(int address)
     m_runner = std::jthread();
     m_runner = std::jthread([this, address] (std::stop_token stoken) {
         ExecResult result = ExecResult::Success;
+        int previous_address = m_computer->address();
+        int current_address = m_computer->address();
+
         do {
             if (stoken.stop_requested()) {
                 m_isRunning.store(false);
@@ -99,7 +102,12 @@ void ComputerRunner::executeUntil(int address)
                     break;
                 continue;
             }
+
+            previous_address = current_address;
+            current_address = m_computer->address();
             if (result == ExecResult::Breakpoint)
+                break;
+            if (address == -2 && previous_address == (N_INSTRUCTIONS - 1) && current_address == 0)
                 break;
         }
         while (m_computer->address() != address);
