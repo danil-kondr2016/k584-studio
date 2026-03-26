@@ -1,3 +1,4 @@
-distributions/*.sh text eol=lf
 packaging/windows/pacman.d/* text eol=lf
 *.k584 -text
+*.sh text eol=lf
+*.ps1 text eol=crlf
