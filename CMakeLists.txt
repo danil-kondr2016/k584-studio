@@ -1,5 +1,4 @@
-cmake_minimum_required(VERSION 3.21)
-cmake_policy(CMP0207 4.3)
+cmake_minimum_required(VERSION 3.21...4.3)
 
 project(K584Studio VERSION 1.0.6 LANGUAGES CXX)
 

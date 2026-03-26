@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.25...4.3)
 
 function(find_all_dependencies dep_output)
     if (NOT WIN32)
