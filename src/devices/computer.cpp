@@ -284,6 +284,7 @@ void Computer::resetComputer()
     m_BT->reset();
     m_MPC->reset();
     m_LM->reset();
+    m_ES->reset();
     m_Input->reset();
     m_Output->reset();
     m_Address->reset();
