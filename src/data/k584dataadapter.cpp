@@ -34,8 +34,6 @@
 
 #include <cbor.h>
 
-#include <fmt/format.h>
-
 /// Тег \p k584head: заголовок файла К584.
 constexpr uint64_t TAG_K584_HEAD = 0x6B35383468656164ULL;
 /// Тег \p k584dec: дескрипторы декодирования кода.
@@ -675,19 +673,24 @@ void K584DataAdapter::saveCodeSection(std::ostream &output)
 
 void K584DataAdapter::saveData(const std::filesystem::path &outputPath)
 {
-    uint8_t buf[16] = {0};
-    size_t result;
-
     std::random_device rd;
     std::uniform_int_distribution<uint32_t> dist;
     std::filesystem::path tempPath;
 
     do {
-        tempPath = outputPath.parent_path() / fmt::format("{0:08X}.tmp", dist(rd));
+        auto temp_id = dist(rd);
+        std::ostringstream name;
+
+        name << std::hex << std::setw(8) << std::setfill('0') << std::uppercase << temp_id;
+        name << std::nouppercase << std::dec << ".tmp";
+
+        tempPath = outputPath.parent_path() / name.str();
     }
     while (std::filesystem::exists(tempPath));
 
     try {
+        uint8_t buf[16] = {0};
+        size_t result;
         std::ofstream output(tempPath, std::ios::binary);
         output.exceptions(output.failbit | output.badbit);
 
