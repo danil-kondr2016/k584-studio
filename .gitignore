@@ -85,3 +85,6 @@ out/
 
 # Temporary files
 .$*.drawio.bkp
+
+# K584 Studio Doxygen-generated docs
+/docs/
