@@ -138,7 +138,7 @@
      <x>0</x>
      <y>0</y>
      <width>800</width>
-     <height>30</height>
+     <height>22</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuReset">
@@ -149,6 +149,8 @@
     <addaction name="open"/>
     <addaction name="save"/>
     <addaction name="save_as"/>
+    <addaction name="separator"/>
+    <addaction name="export_docx"/>
     <addaction name="separator"/>
     <addaction name="exit"/>
    </widget>
@@ -489,6 +491,11 @@
     <enum>QAction::MenuRole::NoRole</enum>
    </property>
   </action>
+  <action name="export_docx">
+   <property name="text">
+    <string>Экспорт в DOCX</string>
+   </property>
+  </action>
  </widget>
  <resources>
   <include location="../resources.qrc"/>
@@ -798,6 +805,22 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>export_docx</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>exportIntoWord()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>singleStep()</slot>
@@ -818,5 +841,6 @@
   <slot>about()</slot>
   <slot>microcodeViewContextMenu(QPoint)</slot>
   <slot>openHelp()</slot>
+  <slot>exportIntoWord()</slot>
  </slots>
 </ui>

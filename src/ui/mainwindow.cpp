@@ -39,6 +39,8 @@
 #include "data/invalidformaterror.h"
 #include "version.h"
 
+#include "data/k584wordexporter.h"
+
 static const QString UNNAMED("Безымянный.k584");
 
 MainWindow::MainWindow(QWidget *parent)
@@ -299,6 +301,14 @@ QString MainWindow::getSaveFileName()
     return filePath;
 }
 
+QString MainWindow::getExportFileName()
+{
+    QString filePath = QFileDialog::getSaveFileName(this, "Экспорт в DOCX", defaultPath(), "Документы Microsoft Word (*.docx);;Все файлы (*.*)");
+    if (!filePath.endsWith(".docx"))
+        filePath += ".docx";
+    return filePath;
+}
+
 bool MainWindow::askForSavingChanges()
 {
     if (isWindowModified()) {
@@ -363,6 +373,16 @@ void MainWindow::saveAs()
 {
     QString filePath = getSaveFileName();
     saveIntoFile(filePath);
+}
+
+void MainWindow::exportIntoWord()
+{
+    QString filePath = getExportFileName();
+    auto rom = computer.get()->rom();
+    auto decoder = computer.get()->commandDecoder();
+    K584WordExporter exporter(rom, decoder);
+    QFileInfo path(filePath);
+    exporter.saveInto(path.filesystemAbsoluteFilePath(), displayCurrentFileName().toStdString());
 }
 
 QString MainWindow::displayCurrentFileName()

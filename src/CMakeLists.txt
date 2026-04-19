@@ -54,6 +54,29 @@ set(PROJECT_SOURCES
         data/instruction.h
 )
 
+set(MINIDOCX_THIRD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/minidocx/3rdparty" CACHE PATH "3rdparty")
+set(ZIP_DIR         "${MINIDOCX_THIRD_PARTY_DIR}/zip-0.2.1"         CACHE PATH "zip")
+set(PUGIXML_DIR     "${MINIDOCX_THIRD_PARTY_DIR}/pugixml-1.13"      CACHE PATH "pugixml")
+
+add_library(zip INTERFACE)
+set_target_properties(zip PROPERTIES
+  INTERFACE_INCLUDE_DIRECTORIES "${ZIP_DIR}"
+  INTERFACE_SOURCES             "${ZIP_DIR}/zip.c"
+)
+
+add_library(pugixml INTERFACE)
+set_target_properties(pugixml PROPERTIES
+  INTERFACE_INCLUDE_DIRECTORIES "${PUGIXML_DIR}"
+  INTERFACE_SOURCES             "${PUGIXML_DIR}/pugixml.cpp"
+)
+
+add_library(minidocx STATIC)
+target_sources(minidocx PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/minidocx/src/minidocx.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/minidocx/src/minidocx.hpp")
+target_include_directories(minidocx PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/minidocx/src")
+target_link_libraries(minidocx PRIVATE zip pugixml)
+
 configure_file(
   version.h.in
   ${CMAKE_CURRENT_BINARY_DIR}/version.h
@@ -68,12 +91,14 @@ endif()
 qt_add_executable(K584Studio
     MANUAL_FINALIZATION
     ${PROJECT_SOURCES}
+    data/k584wordexporter.h data/k584wordexporter.cpp
 )
 
 target_link_libraries(K584Studio PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)
 target_link_libraries(K584Studio PRIVATE cbor)
 target_link_libraries(K584Studio PRIVATE fmt::fmt)
 target_link_libraries(K584Studio PRIVATE ${SIGC_LIBRARIES})
+target_link_libraries(K584Studio PRIVATE minidocx)
 target_include_directories(K584Studio PRIVATE ${SIGC_INCLUDE_DIRS})
 target_include_directories(K584Studio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 

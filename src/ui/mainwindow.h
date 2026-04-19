@@ -143,6 +143,10 @@ private:
      * \brief Получить путь к сохраняемому файлу.
      */
     QString getSaveFileName();
+    /**
+     * \brief Получить путь к экспортируемому документу.
+     */
+    QString getExportFileName();
 
     /**
      * \brief Найти руководство пользователя.
@@ -244,6 +248,10 @@ private Q_SLOTS:
      * \brief Сохранить файл с другим именем (Сохранить как...)
      */
     void saveAs();
+    /**
+     * \brief Экспортировать файл в Word.
+     */
+    void exportIntoWord();
 
 
     /**
