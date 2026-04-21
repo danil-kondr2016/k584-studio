@@ -28,7 +28,7 @@ K584WordExporter::K584WordExporter(ReadOnlyMemory *rom, FullMicrocodeWordDecoder
     , m_Decoder(decoder)
 {}
 
-void K584WordExporter::saveInto(const std::filesystem::path &outputPath, const std::string &fileTitle)
+bool K584WordExporter::saveInto(const std::filesystem::path &outputPath, const std::string &fileTitle)
 {
     Document docx;
 
@@ -118,5 +118,5 @@ void K584WordExporter::saveInto(const std::filesystem::path &outputPath, const s
 
     std::u8string u8path = outputPath.generic_u8string();
     std::string u8rawpath((char *)u8path.data(), u8path.size());
-    docx.Save(u8rawpath);
+    return docx.Save(u8rawpath);
 }

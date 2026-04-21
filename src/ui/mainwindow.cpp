@@ -382,7 +382,18 @@ void MainWindow::exportIntoWord()
     auto decoder = computer.get()->commandDecoder();
     K584WordExporter exporter(rom, decoder);
     QFileInfo path(filePath);
-    exporter.saveInto(path.filesystemAbsoluteFilePath(), displayCurrentFileName().toStdString());
+
+    bool result = exporter.saveInto(path.filesystemAbsoluteFilePath(), displayCurrentFileName().toStdString());
+    if (result) {
+        QMessageBox::information(this,
+                                 QString("Экспорт в DOCX"),
+                                 QString("Микропрограмма успешно экспортирована в файл %1").arg(filePath));
+    }
+    else {
+        QMessageBox::critical(this,
+                              QString("Экспорт в DOCX"),
+                              QString("Произошла ошибка при экспорте микропрограммы в файл"));
+    }
 }
 
 QString MainWindow::displayCurrentFileName()

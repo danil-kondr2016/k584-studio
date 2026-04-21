@@ -60,8 +60,9 @@ public:
     /**
      * \brief Экспортировать содержимое ПЗУ в файл DOCX.
      * \param outputPath путь к документу
+     * \return true, если удалось сохранить файл DOCX, false, если нет
      */
-    void saveInto(const std::filesystem::path &outputPath, const std::string &fileTitle);
+    bool saveInto(const std::filesystem::path &outputPath, const std::string &fileTitle);
 };
 
 /** @} */
