@@ -74,6 +74,7 @@ MainWindow::MainWindow(QWidget *parent)
     deviceCommands->addDevice(computer->microprogramController().lock());
 
     connect(runner, &ComputerRunner::executionTerminated, deviceStates, &ComputerStateModel::onExecutionTerminated);
+    connect(runner, &ComputerRunner::stateChanged, deviceStates, &ComputerStateModel::onExecutionTerminated);
     connect(runner, &ComputerRunner::executionTerminated, this, &MainWindow::onExecutionTerminated);
     connect(rom, &ComputerCodeModel::dataChanged, this, &MainWindow::onCodeChanged);
     connect(rom, &ComputerCodeModel::codeLoaded, this, &MainWindow::onCodeLoaded);
