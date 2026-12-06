@@ -37,7 +37,7 @@ K584 Studio является открытой и свободной програ
 лицензией GNU GPL v3. Программа разработана студентом группы ИВТ-221 Данилой А.
 Кондратенко в 2025 году.
 
-Программа использует библиотеки https://github.com/fmtlib/fmt[fmt], 
+Программа использует библиотеки 
 https://github.com/PJK/libcbor[libcbor] 
 и https://github.com/totravel/minidocx[minidocx], 
 выпущенные под лицензией MIT.

@@ -4,7 +4,7 @@ RUN apt-get install -y --reinstall ca-certificates
 RUN apt-get install -y --no-install-recommends \
 	build-essential git cmake ninja-build asciidoctor pkg-config \
 	qt6-base-dev qt6-svg-dev \
-	libcbor-dev libfmt-dev && \
+	libcbor-dev && \
 	apt-get clean
 WORKDIR /src/k584-studio
 USER 1000:1000

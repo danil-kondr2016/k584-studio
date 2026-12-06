@@ -23,6 +23,8 @@ set(PROJECT_SOURCES
         devices/btcommand.h  devices/btcommand.cpp
         devices/fullmicrocodeworddecoder.h
         devices/commandtree.h
+        # Command decoder utilities
+        devices/format.h devices/format.cpp
         # Data models
         ui/computerstatemodel.h ui/computerstatemodel.cpp
         ui/devicecommandtreemodel.h ui/devicecommandtreemodel.cpp
@@ -96,7 +98,6 @@ qt_add_executable(K584Studio
 
 target_link_libraries(K584Studio PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)
 target_link_libraries(K584Studio PRIVATE cbor)
-target_link_libraries(K584Studio PRIVATE fmt::fmt)
 target_link_libraries(K584Studio PRIVATE ${SIGC_LIBRARIES})
 target_link_libraries(K584Studio PRIVATE minidocx)
 target_include_directories(K584Studio PRIVATE ${SIGC_INCLUDE_DIRS})

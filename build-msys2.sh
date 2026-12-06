@@ -21,7 +21,6 @@ pacman --needed --noconfirm -S git \
 	$MINGW_PACKAGE_PREFIX-{toolchain,cmake,ninja,qt6-base,qt6-svg} \
 	$MINGW_PACKAGE_PREFIX-qt6-{tools,translations} \
 	$MINGW_PACKAGE_PREFIX-libcbor \
-	$MINGW_PACKAGE_PREFIX-fmt \
 	$MINGW_PACKAGE_PREFIX-asciidoctor \
 	$MINGW_PACKAGE_PREFIX-nsis \
 	|| die Failed to install dependencies

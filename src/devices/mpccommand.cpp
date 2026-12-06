@@ -19,7 +19,7 @@
 
 #include "mpccommand.h"
 
-#include <fmt/format.h>
+#include "format.h"
 
 using Nanoinstruction = MPCCommand::Nanoinstruction;
 using OP = Nanoinstruction::Operation;
@@ -183,16 +183,16 @@ std::string MPCCommand::fieldRepresentation(int index, CodeWord value, Represent
         break;
     case RepresentationType::Binary:
         switch (index) {
-        case 0: return fmt::format("{1:0{0}b}", width(), value);
-        case 1: return fmt::format("{1:0{0}b}", 10, value);
+        case 0: return format_hex(value, width());
+        case 1: return format_bin(value, 10);
         }
 	[[fallthrough]];
     case RepresentationType::Decimal:
         return std::to_string(value);
     case RepresentationType::Hexadecimal:
         switch (index) {
-        case 0: return fmt::format("{1:0{0}x}", (width()+3)/4, value);
-        case 1: return fmt::format("{1:0{0}x}", 3, value);
+        case 0: return format_hex(value, (width()+3)/4);
+        case 1: return format_bin(value, 3);
         }
     default:;
     }

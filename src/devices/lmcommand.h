@@ -20,10 +20,10 @@
 #ifndef LMCOMMAND_H
 #define LMCOMMAND_H
 
-#include <fmt/format.h>
-
 #include "commanddecoder.h"
 #include "objectid.h"
+
+#include "format.h"
 
 /** \addtogroup commands
  * @{
@@ -135,9 +135,9 @@ public:
         case RepresentationType::Decimal:
             return std::to_string(value);
         case RepresentationType::Hexadecimal:
-            return fmt::format("{1:0{0}x}", 2, value);
+            return format_hex(value, 2);
         case RepresentationType::Binary:
-            return fmt::format("{1:0{0}b}", 8, value);
+            return format_bin(value, 8);
         }
 
         throw std::logic_error("invalid type");
