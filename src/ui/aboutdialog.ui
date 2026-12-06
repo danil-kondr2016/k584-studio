@@ -30,6 +30,7 @@
      </property>
      <property name="font">
       <font>
+       <pointsize>12</pointsize>
        <bold>true</bold>
        <stylestrategy>PreferDefault</stylestrategy>
       </font>
@@ -54,7 +55,7 @@
       </sizepolicy>
      </property>
      <property name="text">
-      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Программа K584 Studio, версия %1&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Программа K584 Studio, версия %1&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
      </property>
      <property name="textFormat">
       <enum>Qt::TextFormat::AutoText</enum>
@@ -70,10 +71,10 @@
       </sizepolicy>
      </property>
      <property name="text">
-      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Программно-логическая модель комплекта микросхем серии К584&lt;/p&gt;&lt;p&gt;Разработал студент Омского государственного технического университета&lt;/p&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Данила А. Кондратенко, ст. гр. ИВТ-221&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Большое спасибо за найденные ошибки&lt;/p&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Артёму Сихварту, ст. гр. ИВТ-232&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Предложения и отчёты об ошибках просьба направлять в Git-репозиторий проекта:&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gitflic.ru/project/danila-kondr/k584-studio&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#005395;&quot;&gt;https://gitflic.ru/project/danila-kondr/k584-studio&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Программа разработана с использованием фреймворка Qt, доступного на территории Российской Федерации в репозиториях MSYS2 (Windows), Alt Linux, Astra Linux, РЕД ОС или в виде исходных кодов&lt;/p&gt;&lt;p align=&quot;center&quot;&gt;(c) 2025-2026&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Программно-логическая модель комплекта микросхем серии К584&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Разработал студент Омского государственного технического университета&lt;/p&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Данила А. Кондратенко, ст. гр. ИВТ-221&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Большое спасибо за найденные ошибки&lt;/p&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Артёму Сихварту, ст. гр. ИВТ-232&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Предложения и отчёты об ошибках просьба направлять в Git-репозиторий проекта:&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gitflic.ru/project/danila-kondr/k584-studio&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#005395;&quot;&gt;https://gitflic.ru/project/danila-kondr/k584-studio&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Программа разработана с использованием фреймворка Qt, доступного на территории Российской Федерации в репозиториях MSYS2 (Windows), Alt Linux, Astra Linux, РЕД ОС или в виде исходных кодов. &lt;/p&gt;&lt;p&gt;K584 Studio является открытой и свободной программой и распространяется под лицензией GNU GPL v3. Программа использует библиотеки fmt, libcbor, minidocx, выпущенные под лицензией MIT. &lt;/p&gt;&lt;p align=&quot;center&quot;&gt;Copyright (c) 2025-2026 Danila A. Kondratenko&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
      </property>
      <property name="alignment">
-      <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+      <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
      </property>
      <property name="wordWrap">
       <bool>true</bool>
