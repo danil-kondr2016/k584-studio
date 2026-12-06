@@ -25,6 +25,7 @@
 #include "invalidformaterror.h"
 #include "toobigfileerror.h"
 
+#include <array>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -48,30 +49,30 @@ constexpr uint64_t TAG_UINT64LE_ARRAY = 71ULL;
 /**
  * Преобразовать массив из 8 байт в 64-битное целое беззнаковое число.
  *
- * \todo оптимизировать преобразование чисел из формата little-endian
+ * \note Как говорил Роб Пайк в своей статье "The Byte Order Fallacy"
+ * <https://commandcenter.blogspot.com/2012/04/byte-order-fallacy.html>,
+ * использование функций для изменения порядка байт, чтобы извлечь
+ * из массива некоторое число, неодопустимо и порочно.
  *
  * \param arr массив байт, описывающих число в формате little-endian
  * \result целое беззнаковое 64-битное число
  */
 static inline uint64_t array_to_uint64(const std::array<uint8_t, 8> &arr)
 {
-#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-    return *reinterpret_cast<const uint64_t *>(arr.data());
-#elif __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-    return __builtin_bswap64(*reinterpret_cast<const uint64_t *>(arr.data()));
-#else
     return arr[0] | (arr[1] << 8) | (arr[2] << 16) | (arr[3] << 24)
         | ((uint64_t)arr[4] << 32)
         | ((uint64_t)arr[5] << 40)
         | ((uint64_t)arr[6] << 48)
         | ((uint64_t)arr[7] << 56);
-#endif
 }
 
 /**
  * Преобразовать 64-битное целое беззнаковое число в массив.
  *
- * \todo оптимизировать преобразование чисел в формат little-endian
+ * \note Как говорил Роб Пайк в своей статье "The Byte Order Fallacy"
+ * <https://commandcenter.blogspot.com/2012/04/byte-order-fallacy.html>,
+ * использование функций для изменения порядка байт, чтобы извлечь
+ * из массива некоторое число, неодопустимо и порочно.
  *
  * \param x число, которое необходимо преобразовать
  * \result массив из 8 байт, описывающих число в формате little-endian
@@ -79,12 +80,6 @@ static inline uint64_t array_to_uint64(const std::array<uint8_t, 8> &arr)
 static inline std::array<uint8_t, 8> uint64_to_array(uint64_t x)
 {
     std::array<uint8_t, 8> result;
-#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-    std::memcpy(result.data(), reinterpret_cast<char *>(&x), sizeof(x));
-#elif __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-    x = __builtin_bswap64(x);
-    std::memcpy(result.data(), reinterpret_cast<char *>(&x), sizeof(x));
-#else
     result[0] = (x & 0xFF);
     result[1] = ((x>>8) & 0xFF);
     result[2] = ((x>>16) & 0xFF);
@@ -93,7 +88,6 @@ static inline std::array<uint8_t, 8> uint64_to_array(uint64_t x)
     result[5] = ((x>>40) & 0xFF);
     result[6] = ((x>>48) & 0xFF);
     result[7] = ((x>>56) & 0xFF);
-#endif
     return result;
 }
 
