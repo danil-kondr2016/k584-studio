@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Danila A. Kondratenko
+ * Copyright (c) 2025, 2026 Danila A. Kondratenko
  * Copyright (c) 2005-2024 X584 developers
  *
  * This file is part of K584 Studio.
