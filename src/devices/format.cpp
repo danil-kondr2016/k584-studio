@@ -19,6 +19,8 @@
 
 #include "format.h"
 
+#include <climits>
+
 std::string format_hex(CodeWord word, size_t width)
 {
     static const char hex[] = "0123456789ABCDEF";
