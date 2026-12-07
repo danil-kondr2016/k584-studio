@@ -6,7 +6,7 @@ list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 add_compile_options ("-Wall" "-Wextra")
 
-set(PROJECT_FULL_VERSION "${PROJECT_VERSION}-pre.1")
+set(PROJECT_FULL_VERSION "${PROJECT_VERSION}")
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
@@ -38,6 +38,7 @@ include(CPackComponent)
 cpack_add_component(k584app DISPLAY_NAME "K584 Studio" REQUIRED)
 cpack_add_component(k584help DISPLAY_NAME "K584 Studio help")
 
+include(GNUInstallDirs)
 if(UNIX AND NOT APPLE)
 install(DIRECTORY packaging/linux/icons/hicolor
     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons
@@ -53,6 +54,17 @@ install(FILES packaging/linux/ru.danilakondr.K584Studio.xml
 )
 endif()
 
+if(UNIX)
+install(FILES README.md NEWS.md COPYING
+    DESTINATION ${CMAKE_INSTALL_DOCDIR}
+    COMPONENT k584help
+)
+endif()
+
+if(WIN32)
+install(FILES README.md NEWS.md COPYING DESTINATION .)
+endif()
+
 if(LINUX)
   cmake_host_system_information(RESULT distro_id QUERY DISTRIB_ID)
   if(${distro_id} STREQUAL "ubuntu")
@@ -64,45 +76,33 @@ if(LINUX)
 
   set(CPACK_PACKAGE_NAME "k584-studio")
 
-  set(CPACK_DEB_COMPONENT_INSTALL ON)
-  set(CPACK_DEBIAN_K584APP_PACKAGE_NAME "k584-studio")
-  set(CPACK_DEBIAN_K584HELP_PACKAGE_NAME "k584-studio-doc")
-  set(CPACK_DEBIAN_K584APP_FILE_NAME DEB-DEFAULT)
-  set(CPACK_DEBIAN_K584HELP_FILE_NAME DEB-DEFAULT)
+  set(CPACK_DEB_COMPONENT_INSTALL OFF)
+  set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
 
-  set(CPACK_RPM_COMPONENT_INSTALL ON)
-  set(CPACK_RPM_MAIN_COMPONENT k584app)
-  set(CPACK_RPM_K584APP_PACKAGE_NAME "k584-studio")
-  set(CPACK_RPM_K584HELP_PACKAGE_NAME "k584-studio-doc")
-  set(CPACK_RPM_K584APP_FILE_NAME RPM-DEFAULT)
-  set(CPACK_RPM_K584HELP_FILE_NAME RPM-DEFAULT)
-  set(CPACK_RPM_K584HELP_PACKAGE_ARCHITECTURE noarch)
+  set(CPACK_RPM_COMPONENT_INSTALL OFF)
+  set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
 
   if(${distro_id} STREQUAL "debian")
     set(CPACK_GENERATOR DEB TGZ)
-    set(CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS "libqt6core6 (>= 6.4.0), libqt6gui6 (>= 6.4.0), libqt6svg6 (>= 6.4.0), libqt6widgets6 (>= 6.4.0)")
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6core6 (>= 6.4.0), libqt6gui6 (>= 6.4.0), libqt6svg6 (>= 6.4.0), libqt6widgets6 (>= 6.4.0)")
 
     if(CBOR_VERSION VERSION_GREATER_EQUAL 0.12)
-      string(APPEND CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS ", libcbor0.12")
+      string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libcbor0.12")
     elseif(CBOR_VERSION VERSION_GREATER_EQUAL 0.11)
-      string(APPEND CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS ", libcbor0.11")
+      string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libcbor0.11")
     elseif(CBOR_VERSION VERSION_GREATER_EQUAL 0.10)
-      string(APPEND CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS ", libcbor0.10")
+      string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libcbor0.10")
     elseif(CBOR_VERSION VERSION_GREATER_EQUAL 0.9)
-      string(APPEND CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS ", libcbor0.9")
+      string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libcbor0.9")
     else()
-      string(APPEND CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS ", libcbor0.8")
+      string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libcbor0.8")
     endif()
-
-    string(APPEND CPACK_DEBIAN_K584APP_PACKAGE_DEPENDS ", k584-studio-doc")
   endif()
   if(${distro_id} STREQUAL "altlinux")
     set(CPACK_GENERATOR RPM TGZ)
-    set(CPACK_RPM_K584APP_PACKAGE_REQUIRES_POST "k584-studio-doc")
   endif()
   if(${distro_id} STREQUAL "fedora")
     set(CPACK_GENERATOR RPM TGZ)
-    set(CPACK_RPM_K584APP_PACKAGE_REQUIRES_POST "k584-studio-doc")
   endif()
 
   cmake_host_system_information(RESULT distro_id QUERY DISTRIB_ID)
@@ -123,6 +123,7 @@ elseif(WIN32)
   set(CPACK_NSIS_DISPLAY_NAME "K584 Studio")
   set(CPACK_PACKAGE_INSTALL_DIRECTORY "K584 Studio")
   set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/gpl-3.0.rtf")
+  set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
   set(CPACK_CREATE_DESKTOP_LINKS K584Studio)
   set(CPACK_PACKAGE_EXECUTABLES K584Studio "K584 Studio")
   set(CPACK_NSIS_INSTALLED_ICON_NAME "${CMAKE_INSTALL_BINDIR}\\\\K584Studio.exe")
